@@ -143,3 +143,12 @@ profile rejection and channel limit. The seek catalog, profiles and preview
 remain simulation data, with no device connection. Full profile settings,
 zone editing, native UI acceptance and hardware validation remain open. The
 commit containing this entry records these changes.
+
+### Pages deployment reliability
+
+The first `7c945f8` Pages deployment uploaded its artifact, but the deployment
+API returned no matching artifact immediately afterwards. Re-running that
+workflow produced two identically named artifacts and failed again. The Pages
+workflow now uses a distinct name per run attempt and waits for the named
+artifact to appear in the Actions API before deployment. The API wait is
+bounded; a later deployment result must be checked independently.
