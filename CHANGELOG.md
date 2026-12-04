@@ -5,6 +5,10 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Save the approved UI reference, document screen-level gaps, align the roadmap
+  with M0–M10, and begin the dark-theme home and A/B/C communication preview.
+- Add manual spherical distance/bearing and first-order Doppler calculators;
+  both are browser-only, without GPS, prediction, device control or RF.
 - Validate version 1 simulator backups before replacing local data, reject
   malformed station records and duplicate IDs, and ask before replacement.
 - Reject invalid APRS frequencies instead of silently saving a default.

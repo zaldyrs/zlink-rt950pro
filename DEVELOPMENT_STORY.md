@@ -99,3 +99,22 @@ generated test tones. Host tests check peak frequency, level, filter attenuation
 and invalid frames. Local browser checks showed the 3 kHz tone reduced by the
 500 Hz filter. This is not embedded DSP or a capture path; performance on the
 radio and all digital decoders remain unverified.
+
+## Approved UI and M0–M10 alignment — 2026-12-05
+
+Objective: reconcile the new master instruction and approved image with the
+existing independent project. Previously the roadmap used different milestone
+names and the preview used a monochrome green theme. Saved the supplied original
+image and recorded its SHA-256, documented all 18 reference screens and their
+gaps, aligned the roadmap with M0–M10, and began a dark-theme home and A/B/C
+communication preview. Existing simulator functions were retained. Added manual
+spherical APRS geometry and first-order satellite Doppler calculations with
+host tests; neither has a GPS, TLE, device or RF connection.
+
+All 16 web logic tests passed locally. The isolated browser could not reach the
+localhost preview (`ERR_CONNECTION_TIMED_OUT`); no visual acceptance or saved
+simulator screenshots are claimed. Browser validation on Pages is the next
+check. Original Ferrite and the physical radio were not modified. The project
+still lacks an embedded image, validated backup/recovery, hardware testing and
+installation authorization. The commit containing this entry is the traceable
+record of this change; M9/M10 are not complete.

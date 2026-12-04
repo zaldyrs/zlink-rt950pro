@@ -1,6 +1,6 @@
 # Z-Link OS for RT-950 Pro
 
-Z-Link OS is an **independent, non-flashing M0 project** for exploring a
+Z-Link OS is an **independent, non-flashing early-stage project** for exploring a
 future RT-950 Pro experience. Version `0.6.0-alpha.0` contains a browser
 simulator and a GitHub Pages Web Manager prototype; it does not contain a
 firmware image, a radio transport, a bootloader implementation, or any code
@@ -15,6 +15,10 @@ that writes to a radio.
   receiver memory favorites, CSV export and a 240×320 scope preview. These are
   not live RF, I/Q or calibrated measurements; see [SDR feasibility](docs/SDR_FEASIBILITY.md).
 - A browser-only audio FFT and adjustable low-pass using generated tones.
+- An approved visual reference and partial dark-theme home/communication preview;
+  most reference screens still need implementation and visual acceptance.
+- Manual coordinate distance/bearing and approximate Doppler calculators. They
+  do not provide GPS, satellite prediction or control a radio.
 - Browser-local configuration persistence and JSON export/import.
 - A hard-disabled firmware-update area. There is deliberately no WebUSB,
   WebSerial or flashing code.

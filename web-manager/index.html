@@ -55,12 +55,13 @@
           <p class="sim-note">Display values are a local simulation, not a radio readout.</p>
           <div class="handheld-shell" aria-label="240 by 320 radio UI simulator">
             <div class="radio-screen">
-              <div class="screen-status"><span>GPS · SIM</span><span>VOL 08</span></div>
+              <div class="screen-status"><span>Z-LINK · SIM</span><span>GPS — &nbsp; BT —</span></div>
               <div id="screen-mode-label" class="screen-title">COMMUNICATION</div>
               <div id="screen-body" class="screen-body"></div>
-              <div class="screen-softkeys"><span>MENU</span><span>SELECT</span><span>BACK</span></div>
+              <div class="screen-softkeys"><span>SIMULATION</span><span>TX OFF</span><span>HOME</span></div>
             </div>
             <div class="screen-controls" role="group" aria-label="Simulated physical keypad modes">
+              <button class="screen-button" data-screen-mode="home" type="button">HOME</button>
               <button class="screen-button" data-screen-mode="communication" type="button">COMM</button>
               <button class="screen-button" data-screen-mode="receiver" type="button">RX</button>
               <button class="screen-button" data-screen-mode="spectrum" type="button">SCOPE</button>
@@ -173,7 +174,7 @@
             </div>
             <div class="radar-controls">
               <label>Range<select id="radar-range"><option value="0.5">500 m</option><option value="1">1 km</option><option value="2">2 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="20">20 km</option><option value="50">50 km</option><option value="100">100 km</option></select></label>
-              <label>View<select id="radar-orientation"><option value="north">North up</option><option value="heading">Heading up</option></select></label>
+              <label>View<select id="radar-orientation"><option value="north">North up</option><option value="heading">Heading up (simulated 38°)</option></select></label>
               <button id="clear-stations" class="icon-button" type="button">Clear history</button>
             </div>
           </div>
@@ -181,6 +182,18 @@
             <canvas id="radar" width="520" height="520" aria-label="Simulated APRS Garmin-style radar"></canvas>
             <aside id="station-list" class="station-list" aria-label="Simulated APRS station list"></aside>
           </div>
+          <details>
+            <summary>Calculate distance and bearing from coordinates</summary>
+            <p class="sim-note">Manual calculation only. It does not read GPS or update the synthetic radar.</p>
+            <form id="geometry-form" class="form-grid">
+              <label>Own latitude °<input name="fromLat" type="number" step="any" min="-90" max="90" required></label>
+              <label>Own longitude °<input name="fromLon" type="number" step="any" min="-180" max="180" required></label>
+              <label>Station latitude °<input name="toLat" type="number" step="any" min="-90" max="90" required></label>
+              <label>Station longitude °<input name="toLon" type="number" step="any" min="-180" max="180" required></label>
+              <button class="button button-secondary" type="submit">Calculate</button>
+            </form>
+            <p id="geometry-result" role="status">Enter both positions to calculate.</p>
+          </details>
         </article>
 
         <article class="panel aprs-panel" aria-labelledby="aprs-heading">
@@ -225,6 +238,15 @@
             <button class="button button-secondary" type="submit">Save satellite plan</button>
           </form>
           <dl id="satellite-summary" class="split-summary"></dl>
+          <details>
+            <summary>Estimate Doppler from manual radial speed</summary>
+            <p class="sim-note">Positive speed means receding. Approximate calculation only: no TLE, live tracking, hardware step rounding, tuning or transmission.</p>
+            <form id="doppler-form" class="form-grid">
+              <label>Radial speed m/s<input name="speed" type="number" step="any" min="-20000" max="20000" required></label>
+              <button class="button button-secondary" type="submit">Estimate using saved plan</button>
+            </form>
+            <p id="doppler-result" role="status">Save a plan and enter a speed to estimate.</p>
+          </details>
         </article>
 
         <article class="panel firmware-panel" aria-labelledby="firmware-heading">

@@ -16,6 +16,8 @@
 | 2026-12-04 | Synthetic spectrum UI | Pass, local browser | Peak selection, tune, sweeps, peak hold, expanded view, 240×320 scope preview, WFM save/favorite/recall were exercised. No RF hardware tested. |
 | 2026-12-04 | Synthetic generator timing | Host only | Windows x64 Node v24.20.0, 2,000 × 101 bins: 73.70 ms total / 0.0369 ms mean; excludes rendering and hardware. |
 | 2026-12-05 | Generated audio FFT and filter | Pass, local | 14 web tests passed. Browser preview showed a 3 kHz tone at −18.7 dBFS through the 500 Hz one-pole low-pass. No hardware audio tested. |
+| 2026-12-05 | Manual geometry and Doppler | Pass, local | 16 web tests passed, including cardinal/antimeridian, coincident/antipodal and approaching/receding input cases. No orbit or radio validation. |
+| 2026-12-05 | New UI local browser | Blocked | Isolated browser returned `ERR_CONNECTION_TIMED_OUT` for localhost; Pages verification and screenshots remain separate. |
 | 2026-12-04 | Hardware/USB/flashing | Not run by design | No hardware interaction is in scope for M0. |
 
 ## Test policy

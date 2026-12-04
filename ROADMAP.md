@@ -1,61 +1,22 @@
-# Roadmap
+# Roadmap — approved master instruction
 
-## M0 — reference and simulator (current)
+Status is evidence-based; a prototype or host test is not completion of a
+hardware deliverable. Milestone numbers below supersede the earlier labels.
 
-- [x] Confirm the Z-Link repository.
-- [x] Pin and audit Ferrite `v0.9.10` as a hardware reference.
-- [x] Record licence and trademark boundaries.
-- [x] Create a static simulator and GitHub Pages workflow.
-- [x] Keep all radio and flashing operations disabled.
-- [x] Resolve GitHub Pages eligibility, set `ZLINK_PAGES_ENABLED=true` and verify the public deployment URL.
+| Milestone | Current status | Remaining work |
+| --- | --- | --- |
+| M0 — hardware and licensing audit | In progress | Reference commit and licence pinned; more evidence needed for clocks, interrupt priorities, DMA, complete storage map, packaging, recovery and third-party licences. Physical mappings remain unverified. |
+| M1 — independent firmware foundation | In progress | `no_std` profile model and host tests exist. Design board abstraction and electrically verified TX-safe startup; no firmware target or image exists. |
+| M2 — approved UI and simulator | In progress | Original approved composite saved; home/communication previews and earlier simulator panels are partial. Implement and compare all screens and navigation; capture actual screenshots and measure resources. |
+| M3 — communication, memory and scanning | In progress | Browser-only profile selection, local memory and synthetic seek exist. Editable independent profiles, robust channel/zone operations, scanning and persistence on hardware remain. |
+| M4 — universal receiver and SDR | In progress | Synthetic sweep/waterfall and generated-audio FFT exist; real chip routing, audio capture, decoders, performance and I/Q path are unverified. See `docs/SDR_FEASIBILITY.md`. |
+| M5 — APRS radar and navigation | In progress | Synthetic radar and manual coordinate geometry exist; real packets/GPS, compass heading, station history, persistence on radio and messaging remain. |
+| M6 — satellite tracking and Doppler | In progress | Browser split plan and manual first-order Doppler estimator exist. TLE metadata, SGP4, UTC/GPS validation, actual hardware tuning and independently validated reference cases remain. |
+| M7 — USB protocol and Web Manager | In progress | Public Pages manager and local backup exist; there is no device protocol, transport, radio backup or flashing. |
+| M8 — firmware build and integration testing | Not started | Establish actual embedded target, image format, size budget and integration tests without deploying to a radio. Host tests are not firmware integration. |
+| M9 — hardware validation and recovery testing | Blocked | Requires a suitable device, verified read-only inventory, independently validated backup and recovery, and a separately authorized safe bench procedure. |
+| M10 — approved physical deployment | Blocked | Requires M8/M9 safety gates and explicit user authorization for installation; no unverified image may be flashed. |
 
-## M1 — independent foundation and read-only hardware inventory
-
-- [x] Add original host-tested `no_std` profile state and unconditional TX
-  refusal. This has no physical output or hardware target.
-- [ ] Define hardware abstraction and startup safety requirements before any
-  board-specific implementation.
-
-- [ ] Photograph/record the target radio model, hardware revision and stock
-  firmware information.
-- [ ] Produce a whole-device backup with a known-good vendor-supported tool.
-- [ ] Identify the USB device mode and capture a read-only serial/USB trace.
-- [ ] Verify the display, keypad, GPS, flash and RF chip assumptions against
-  the actual hardware without transmitting.
-
-## M2 — simulator contract
-
-- [ ] Define versioned schemas for channels, settings, APRS history and
-  satellite records.
-- [ ] Add an import/export compatibility test suite.
-- [ ] Connect the browser simulator to a read-only mock transport.
-- [ ] Specify data-loss, cancellation and recovery UX.
-
-### Universal Receiver / SDR
-
-- [x] Document source-backed sweep, audio, memory, display and I/Q limits.
-- [x] Prototype synthetic swept spectrum, waterfall, marker/peak controls,
-  memory/favorites, CSV export and a 240×320 scope preview.
-- [x] Prototype a generated-tone audio FFT and one-pole low-pass in the browser.
-- [ ] Measure real tuning/settling, RSSI, sweep time, CPU, memory, display and
-  battery use after hardware access and safety gates are met.
-- [ ] Design chip ownership and restore-on-exit around communications/APRS.
-- [ ] Evaluate audio FFT and decoders with captured audio and resource budgets.
-- [ ] Demonstrate a raw I/Q/IF path before claiming true SDR or I/Q streaming.
-
-## M3 — transport and safety gate
-
-- [ ] Implement read-only transport behind a feature flag.
-- [ ] Verify the stock bootloader protocol and image envelope from captures,
-  never by guessing.
-- [ ] Validate release integrity, signature policy, battery threshold,
-  full-chip backup and an independently tested recovery procedure.
-- [ ] Obtain an explicit go/no-go decision before adding any write or flash code.
-
-## M4 — firmware implementation
-
-- [x] Begin an original independent Z-Link firmware foundation.
-- [ ] Define the hardware abstraction and build/test an embedded target after
-  the board and recovery boundaries are established.
-- [ ] If source is imported, preserve upstream notices/licences and publish a
-  provenance manifest before changes.
+Parallel work can proceed before earlier milestones are complete, but cannot
+turn prototypes into evidence of hardware capability. Never modify Ferrite or
+existing VPS services, or enable flashing before the safety gates.

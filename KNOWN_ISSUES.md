@@ -24,3 +24,11 @@
     are illustrative. The browser-only audio FFT and filter use generated tones;
     audio capture, embedded DSP, decoders, streaming, live signal capture and
     real chip ownership are not implemented.
+11. **Approved UI is incomplete.** The saved composite is a visual reference;
+    home and communication are partial previews, most of the 18 reference
+    screens do not exist as functional native screens, and none is accepted.
+12. **Navigation calculators are manual.** Distance uses a spherical Earth;
+    Doppler is a first-order approximation from user-entered radial speed, not
+    SGP4 or a validated transceiver tuning solution. No hardware is controlled.
+13. **Radar heading and points are synthetic.** Heading-up rotates the sample
+    data by a fixed illustrative heading; no GPS or compass is connected.

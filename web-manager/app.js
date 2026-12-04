@@ -1,5 +1,6 @@
 import { mountSpectrum } from "./spectrum-ui.js";
 import { mountAudioLab } from "./audio-ui.js";
+import { stationGeometry, dopplerEstimate } from "./navigation.js";
 
 export const APP_VERSION = "0.6.0-alpha.0";
 export const STORAGE_KEY = "zlink-rt950pro.simulator.v1";
@@ -42,7 +43,7 @@ export function createInitialState() {
   return {
     version: 1,
     activeProfile: "A",
-    screenMode: "communication",
+    screenMode: "home",
     memories: [
       { id: "mem-local", name: "Local calling", frequency: "145.50000", mode: "FM", zone: "VHF", offset: "0.00000", tone: "" },
       { id: "mem-aprs", name: "APRS monitor", frequency: "144.39000", mode: "FM", zone: "Data", offset: "0.00000", tone: "" }
@@ -146,7 +147,7 @@ function cleanState(candidate) {
   return {
     ...base,
     activeProfile: candidate.activeProfile,
-    screenMode: ["communication", "receiver", "spectrum", "navigation", "settings", "connection"].includes(candidate.screenMode) ? candidate.screenMode : base.screenMode,
+    screenMode: ["home", "communication", "receiver", "spectrum", "navigation", "settings", "connection"].includes(candidate.screenMode) ? candidate.screenMode : base.screenMode,
     memories,
     radar: { rangeKm: validRange(candidate.radar?.rangeKm) ? Number(candidate.radar.rangeKm) : base.radar.rangeKm, orientation: candidate.radar?.orientation === "heading" ? "heading" : "north", selectedStation: String(candidate.radar?.selectedStation || "") },
     aprs: { ...base.aprs, ...pickAprs(candidate.aprs), stations },
@@ -229,7 +230,8 @@ function boot() {
     const mode = state.screenMode;
     const profile = activeProfile();
     const screen = {
-      communication: { label: "COMMUNICATION", html: `<div class="screen-row"><b>PROFILE ${profile.id}</b><b>${escapeHtml(profile.band)}</b></div><div class="screen-frequency">${escapeHtml(profile.frequency)}</div><div class="screen-row"><span>${escapeHtml(profile.mode)}</span><span>${escapeHtml(profile.bandwidth)}</span></div><div class="screen-highlight">A/B/C: profile select</div>` },
+      home: { label: "HOME / MAIN MENU", html: `<div class="screen-home-note">SIMULATOR · GPS unavailable<br>Choose an application</div><div class="screen-home-grid"><button data-screen-link="communication"><b>▣</b>Comm</button><button data-screen-link="receiver"><b>∿</b>Receiver</button><button data-screen-link="navigation"><b>✦</b>Satellite</button><button data-screen-link="navigation"><b>◎</b>APRS</button><button data-screen-link="settings"><b>⚙</b>Settings</button><button data-screen-link="connection"><b>▤</b>Web</button></div>` },
+      communication: { label: "COMMUNICATION · VFO", html: `${PROFILES.map((p) => `<div class="screen-profile ${p.id === state.activeProfile ? "active" : ""}"><b>${p.id}</b><strong>${escapeHtml(p.frequency)}</strong><span>${escapeHtml(p.mode)}</span></div>`).join("")}<div class="screen-highlight">SIMULATED · TX OFF</div>` },
       receiver: { label: "UNIVERSAL RECEIVER", html: `<div class="screen-row"><span>MODE</span><b>${escapeHtml(profile.mode)}</b></div><div class="screen-row"><span>STEP</span><b>12.5 kHz</b></div><div class="screen-row"><span>SEEK</span><b>WEB SIM</b></div><div class="screen-highlight">SELECT: seek / save</div>` },
       spectrum: { label: "SPECTRUM · SYNTHETIC", html: spectrumSnapshot ? `<div class="screen-row"><span>SWEEP</span><b>${escapeHtml(spectrumSnapshot.mode)} · SIM</b></div><div class="screen-frequency">${(spectrumSnapshot.centerHz / 1_000_000).toFixed(5)}</div><div class="screen-row"><span>SPAN</span><b>${spectrumSnapshot.spanHz / 1000} kHz</b></div><svg viewBox="0 0 200 75" role="img" aria-label="Synthetic swept signal" width="200" height="75"><rect width="200" height="75" fill="#153b35"/><polyline fill="none" stroke="#c5ed5d" stroke-width="2" points="${spectrumSnapshot.samples.map((s, i) => `${(i * 2).toFixed(0)},${(72 - s.level * .68).toFixed(0)}`).join(" ")}"/></svg><div class="screen-highlight">NO LIVE RF DATA</div>` : `<div class="screen-highlight">SIMULATOR ONLY</div>` },
       navigation: { label: "NAVIGATION & SAT", html: `<div class="screen-row"><span>APRS</span><b>${state.aprs.stations.length} stations</b></div><div class="screen-row"><span>SAT</span><b>${escapeHtml(state.satellite.name)}</b></div><div class="screen-row"><span>GPS</span><b>SIMULATION</b></div><div class="screen-highlight">TRACK: not connected</div>` },
@@ -278,7 +280,7 @@ function boot() {
   function handleSatelliteSubmit(event) {
     event.preventDefault(); const input = Object.fromEntries(new FormData(event.currentTarget));
     if (!validSatellite(input)) { setStatus("Satellite plan not saved: use a name, valid RX/TX frequencies and mode."); return; }
-    state.satellite = { name: input.name.trim().slice(0, 28), rx: normaliseFrequency(input.rx), tx: normaliseFrequency(input.tx), mode: input.mode }; save(); render(); setStatus("Saved satellite split plan locally. It does not command RF hardware.");
+    state.satellite = { name: input.name.trim().slice(0, 28), rx: normaliseFrequency(input.rx), tx: normaliseFrequency(input.tx), mode: input.mode }; save(); render(); byId("doppler-result").textContent = "Plan changed. Recalculate the estimate."; setStatus("Saved satellite split plan locally. It does not command RF hardware.");
   }
 
   byId("profiles").addEventListener("click", (event) => { const button = event.target.closest("[data-profile]"); if (!button) return; state.activeProfile = button.dataset.profile; save(); render(); });
@@ -294,11 +296,27 @@ function boot() {
   byId("memory-form").addEventListener("submit", handleMemorySubmit);
   byId("aprs-form").addEventListener("submit", handleAprsSubmit);
   byId("satellite-form").addEventListener("submit", handleSatelliteSubmit);
+  byId("geometry-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = event.currentTarget.elements;
+    try {
+      const result = stationGeometry({ lat: form.fromLat.valueAsNumber, lon: form.fromLon.valueAsNumber }, { lat: form.toLat.valueAsNumber, lon: form.toLon.valueAsNumber });
+      byId("geometry-result").textContent = `Distance ${result.distanceKm.toFixed(2)} km · Initial bearing ${result.bearingDeg === null ? "unavailable" : `${result.bearingDeg.toFixed(1)}°`}. Spherical Earth approximation.`;
+    } catch (error) { byId("geometry-result").textContent = error.message; }
+  });
+  byId("doppler-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    try {
+      const result = dopplerEstimate(Number(state.satellite.rx) * 1e6, Number(state.satellite.tx) * 1e6, event.currentTarget.elements.speed.valueAsNumber);
+      byId("doppler-result").textContent = `Estimated RX ${(result.rxHz / 1e6).toFixed(6)} MHz (${result.rxOffsetHz.toFixed(0)} Hz); TX ${(result.txHz / 1e6).toFixed(6)} MHz (${result.txOffsetHz.toFixed(0)} Hz).`;
+    } catch (error) { byId("doppler-result").textContent = error.message; }
+  });
   byId("radar-range").addEventListener("change", (event) => { state.radar.rangeKm = Number(event.target.value); save(); render(); });
   byId("radar-orientation").addEventListener("change", (event) => { state.radar.orientation = event.target.value; save(); render(); });
   byId("station-list").addEventListener("click", (event) => { const item = event.target.closest("[data-station]"); if (!item) return; state.radar.selectedStation = item.dataset.station; save(); render(); });
   byId("clear-stations").addEventListener("click", () => { state.aprs.stations = []; state.radar.selectedStation = ""; save(); render(); setStatus("Cleared local APRS station history."); });
   document.querySelectorAll("[data-screen-mode]").forEach((button) => button.addEventListener("click", () => { state.screenMode = button.dataset.screenMode; save(); renderScreen(); }));
+  byId("screen-body").addEventListener("click", (event) => { const button = event.target.closest("[data-screen-link]"); if (!button) return; state.screenMode = button.dataset.screenLink; save(); renderScreen(); });
   byId("export-button").addEventListener("click", () => { const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "zlink-rt950pro-simulator-backup.json"; link.click(); URL.revokeObjectURL(url); setStatus("Exported simulator JSON. Keep it somewhere safe."); });
   byId("import-file").addEventListener("change", async (event) => {
     const file = event.target.files?.[0]; if (!file) return;
