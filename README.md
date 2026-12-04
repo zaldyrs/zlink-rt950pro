@@ -16,8 +16,9 @@ that writes to a radio.
   receiver memory favorites, CSV export and a 240×320 scope preview. These are
   not live RF, I/Q or calibrated measurements; see [SDR feasibility](docs/SDR_FEASIBILITY.md).
 - A browser-only audio FFT and adjustable low-pass using generated tones.
-- An approved visual reference and partial dark-theme home/communication preview;
-  most reference screens still need implementation and visual acceptance.
+- An approved visual reference and partial dark-theme radio UI previews,
+  including separate APRS radar and satellite screens; reference screens still
+  need complete implementation and visual acceptance.
 - Manual coordinate distance/bearing and approximate Doppler calculators. They
   do not provide GPS, satellite prediction or control a radio.
 - Browser-local configuration persistence, channel edit/copy/search and JSON

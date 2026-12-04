@@ -25,8 +25,8 @@
     audio capture, embedded DSP, decoders, streaming, live signal capture and
     real chip ownership are not implemented.
 11. **Approved UI is incomplete.** The saved composite is a visual reference;
-    home and communication are partial previews, most of the 18 reference
-    screens do not exist as functional native screens, and none is accepted.
+    several screens are partial native-sized browser previews, most device
+    functions are not implemented, and no screen has completed acceptance.
 12. **Navigation calculators are manual.** Distance uses a spherical Earth;
     Doppler is a first-order approximation from user-entered radial speed, not
     SGP4 or a validated transceiver tuning solution. No hardware is controlled.

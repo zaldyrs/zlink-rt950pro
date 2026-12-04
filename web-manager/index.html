@@ -66,19 +66,21 @@
             <p id="profile-status" class="sim-note" role="status"></p>
           </details>
           <div class="handheld-shell" aria-label="240 by 320 radio UI simulator">
-            <div class="radio-screen">
+            <div id="radio-screen" class="radio-screen">
               <div class="screen-status"><span>Z-LINK · SIM</span><span>GPS — &nbsp; BT —</span></div>
               <div id="screen-mode-label" class="screen-title">COMMUNICATION</div>
               <div id="screen-body" class="screen-body"></div>
-              <div class="screen-softkeys"><span>SIMULATION</span><span>TX OFF</span><span>HOME</span></div>
+              <div id="screen-softkeys" class="screen-softkeys"></div>
             </div>
             <div class="screen-controls" role="group" aria-label="Simulated physical keypad modes">
               <button class="screen-button" data-screen-mode="home" type="button">HOME</button>
               <button class="screen-button" data-screen-mode="communication" type="button">COMM</button>
               <button class="screen-button" data-screen-mode="memory" type="button">MEM</button>
+              <button class="screen-button" data-screen-mode="scan" type="button">SCAN</button>
               <button class="screen-button" data-screen-mode="receiver" type="button">RX</button>
               <button class="screen-button" data-screen-mode="spectrum" type="button">SCOPE</button>
-              <button class="screen-button" data-screen-mode="navigation" type="button">NAV</button>
+              <button class="screen-button" data-screen-mode="aprs-radar" type="button">APRS</button>
+              <button class="screen-button" data-screen-mode="sat-select" type="button">SAT</button>
               <button class="screen-button" data-screen-mode="settings" type="button">SET</button>
               <button class="screen-button" data-screen-mode="connection" type="button">LINK</button>
             </div>

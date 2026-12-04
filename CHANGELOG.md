@@ -5,6 +5,10 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Expand the approved-style radio preview with separate APRS radar, station
+  details and setup plus satellite selection, tracking and Doppler screens.
+  Add synthetic radar zoom/orientation and station selection, alongside
+  receiver, scan and unavailable-decoder previews and screen softkeys.
 - Add independent browser-local A/B/C profile editing, a native-sized channel
   memory preview, channel edit/copy/search, deletion confirmation and storage
   limit handling. Add version 2 profile backups and version 1 migration.

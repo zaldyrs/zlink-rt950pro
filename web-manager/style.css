@@ -82,10 +82,14 @@ h2 { font-size: 1.12rem; line-height: 1.2; margin-bottom: 0; }
 .handheld-shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); align-items: center; gap: 1rem; margin-top: 1.1rem; }
 .radio-screen { box-sizing: content-box; width: 240px; height: 320px; overflow: hidden; border: 6px solid #233a4c; border-radius: .7rem; color: #fff; background: #050d16; box-shadow: 0 9px 25px rgba(0,0,0,.25); font-family: "Segoe UI", sans-serif; }
 .screen-status, .screen-softkeys { display: flex; justify-content: space-between; align-items: center; height: 22px; padding: 0 7px; color: #a6b6c8; background: #091a2a; font-size: 8px; font-weight: 800; }
+.screen-softkeys { gap: 3px; padding: 2px 4px; }
+.screen-softkeys button { flex: 1; min-width: 0; height: 18px; padding: 0 2px; border: 1px solid #24435c; border-radius: 3px; background: #102333; color: #fff; font-size: 8px; font-weight: 700; cursor: pointer; }
+.screen-softkeys button:disabled { color: #7a8795; cursor: default; }
 .screen-title { padding: 7px 8px 5px; border-bottom: 1px solid #24435c; color: #fff; font-size: 11px; font-weight: 900; }
 .screen-body { height: 244px; padding: 10px 8px; font-size: 10px; line-height: 1.34; overflow: hidden; }
 .screen-body .screen-frequency { margin: 12px 0 3px; color: #fff; font-size: 22px; font-weight: 900; letter-spacing: -1px; }
 .screen-body .screen-row { display: flex; justify-content: space-between; gap: .5rem; padding: 4px 0; border-bottom: 1px solid #24435c; }
+.screen-body .screen-row b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
 .screen-body .screen-highlight { margin-top: 8px; padding: 5px; color: #050d16; background: #19c7ac; font-weight: 800; }
 .screen-home-note { color: #a6b6c8; text-align: center; padding: 6px 0 10px; }
 .screen-home-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
@@ -100,6 +104,21 @@ h2 { font-size: 1.12rem; line-height: 1.2; margin-bottom: 0; }
 .screen-memory small { font-size: 9px; }
 .screen-memory.selected { background: #19c7ac; color: #050d16; }
 .screen-nav { display: block; width: 100%; margin-top: 5px; padding: 5px; border: 1px solid #254c68; background: #102333; color: #fff; cursor: pointer; font-size: 9px; }
+.screen-menu { padding: 7px 8px; border: 1px solid #24435c; background: #091827; font-size: 12px; }
+.screen-menu.selected { background: #19c7ac; color: #050d16; font-weight: 700; }
+.screen-rx-frequency { margin: 8px 0 4px; padding: 8px 4px; border: 1px solid #24435c; text-align: right; font-size: 27px; font-weight: 800; white-space: nowrap; }
+.screen-rx-mode { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 5px; }
+.screen-rx-mode strong { color: #43f55c; font-size: 20px; }
+.screen-radar-heading, .screen-radar-detail, .screen-radar-note { display: flex; justify-content: space-between; font-size: 10px; }
+.screen-radar { display: block; width: 212px; height: 164px; }
+.screen-radar-detail { color: #43f55c; font-weight: 700; }
+.screen-radar-note { color: #a6b6c8; font-size: 9px; }
+.screen-station-call { padding: 8px 4px; font-size: 17px; font-weight: 800; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.screen-split { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 14px; }
+.screen-split div { min-width: 0; padding: 5px; border: 1px solid #24435c; border-radius: 4px; }
+.screen-split span, .screen-split b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.screen-split span { color: #19c7ac; font-size: 9px; }
+.screen-split b { margin-top: 4px; font-size: 12px; }
 .screen-controls { display: grid; gap: .45rem; }
 .screen-button { cursor: pointer; min-height: 2.25rem; border: 1px solid var(--line); border-radius: .4rem; color: var(--ink); background: #112b27; font-size: .72rem; font-weight: 900; }
 .screen-button:hover { border-color: var(--aqua); color: var(--aqua); }

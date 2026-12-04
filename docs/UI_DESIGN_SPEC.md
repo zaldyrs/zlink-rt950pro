@@ -28,17 +28,17 @@ Browser CSS colors are not proof of display output.
 | 02 Home | Partial interactive preview, dark colors and six links | Approved icons, control focus/navigation, real status and visual acceptance. |
 | 03 Communication | Partial A/B/C rows, selection and browser-local frequency/mode editing | Further profile fields, softkeys, accurate layout and hardware behavior. |
 | 04 Memory | Browser edit/copy/search and partial native-sized list preview | Full native screen navigation, zone operations and radio persistence. |
-| 05 Scanning | Synthetic seek panel | Native screen and scan controls. |
-| 06 Receiver | Partial preview and synthetic tools | Full screen and verified hardware functionality. |
+| 05 Scanning | Native-sized menu and browser synthetic seek | Actual VFO/memory/zone scans, settings and hardware behavior. |
+| 06 Receiver | Native-sized frequency/mode preview and synthetic tools | Full controls and verified hardware functionality. |
 | 07 Spectrum | Synthetic plot and preview | Reference comparison, physical sweep and signal measurement. |
 | 08 Waterfall | Synthetic browser waterfall | Native screen and real sampled sweeps. |
-| 09 Decoder | Generated-tone FFT only | Menu, decoders and real audio capture. |
-| 10 Radar | Synthetic browser canvas | Native screen, validated heading, GPS and packet input. |
-| 11 Station detail | Browser station list only | Native detail, nullable fields and messaging. |
-| 12 APRS setup | Browser form | Native setup, validation and radio integration. |
-| 13 Satellite selection | Browser single plan | Database and native selection. |
-| 14 Satellite tracking | Browser split plan | SGP4, GPS/UTC and native tracking. |
-| 15 Doppler | Browser manual calculator | Native screen, predictor, rounding and reference validation. |
+| 09 Decoder | Native-sized unavailable-mode list and generated-tone FFT | Decoders and real audio capture. |
+| 10 Radar | Native-sized synthetic radar with zoom, simulated orientation and selected station; browser canvas | Actual heading, GPS, packet input and visual acceptance. |
+| 11 Station detail | Native-sized synthetic detail and next-station selection | More fields, messaging and live data. |
+| 12 APRS setup | Native-sized read-only summary and browser form | On-screen editing, validation and radio integration. |
+| 13 Satellite selection | Native-sized single-plan preview | Database and native selection. |
+| 14 Satellite tracking | Native-sized split-frequency preview with unavailable tracking fields | SGP4, GPS/UTC and actual tracking. |
+| 15 Doppler | Native-sized unavailable-state preview and browser manual calculator | On-screen calculator, predictor, rounding and reference validation. |
 | 16 Settings | Partial preview and forms | Full navigation and actual device settings. |
 | 17 Web connection | Partial preview, disconnected | Verified protocol and transport. |
 | 18 Web Manager | Published browser prototype | Reference layout and missing device management functions. |

@@ -159,3 +159,20 @@ the expanded profile form, memory-screen navigation, channel edit/cancel and
 the disabled flash control were observed. Saving a profile or channel through
 the deployed UI was not exercised in that check; tests cover the underlying
 validation and list operations, not full browser persistence.
+
+## APRS and satellite UI previews — 2026-12-05
+
+The approved image has separate APRS and Satellite applications, but the prior
+preview combined them in a single placeholder. Added native-sized browser
+previews for synthetic APRS radar, station detail and setup; separate satellite
+selection, split-frequency tracking and Doppler unavailable states; and scan,
+receiver and decoder previews. Added screen softkeys, radar range/orientation
+and station selection. Out-of-range stations are not drawn on the radar edge.
+GPS, packets, full scan, decoding, orbit prediction and device control remain
+unimplemented; simulator values are not presented as measured radio data.
+
+Local Node tests pass 22 cases, including range bounds, out-of-range filtering,
+heading transformation and empty/rotating station selections. The approved
+screen image remains the design reference; no firmware screens, physical
+display validation or complete visual acceptance are claimed. The commit
+containing this entry is the source record.

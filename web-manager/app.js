@@ -1,6 +1,7 @@
 import { mountSpectrum } from "./spectrum-ui.js";
 import { mountAudioLab } from "./audio-ui.js";
 import { stationGeometry, dopplerEstimate } from "./navigation.js";
+import { nextRadarRange, nextStationId, radarMarkers, SCREEN_MODES } from "./screen-model.js";
 
 export const APP_VERSION = "0.6.0-alpha.0";
 export const STORAGE_KEY = "zlink-rt950pro.simulator.v2";
@@ -182,7 +183,7 @@ function cleanState(candidate) {
     ...base,
     activeProfile: candidate.activeProfile,
     profiles: validatedProfiles(candidate.profiles) || base.profiles,
-    screenMode: ["home", "communication", "memory", "receiver", "spectrum", "navigation", "settings", "connection"].includes(candidate.screenMode) ? candidate.screenMode : base.screenMode,
+    screenMode: SCREEN_MODES.includes(candidate.screenMode) ? candidate.screenMode : base.screenMode,
     memories,
     radar: { rangeKm: validRange(candidate.radar?.rangeKm) ? Number(candidate.radar.rangeKm) : base.radar.rangeKm, orientation: candidate.radar?.orientation === "heading" ? "heading" : "north", selectedStation: String(candidate.radar?.selectedStation || "") },
     aprs: { ...base.aprs, ...pickAprs(candidate.aprs), stations },
@@ -287,18 +288,48 @@ function boot() {
   function renderScreen() {
     const mode = state.screenMode;
     const profile = activeProfile();
+    const station = state.aprs.stations.find((item) => item.id === state.radar.selectedStation) || null;
+    const value = (input, suffix = "") => input === undefined || input === null || input === "" ? "—" : `${escapeHtml(input)}${suffix}`;
+    const markers = radarMarkers(state.aprs.stations, state.radar.rangeKm, state.radar.orientation);
+    const plotted = markers.map((marker) => `<circle cx="${marker.x.toFixed(1)}" cy="${marker.y.toFixed(1)}" r="${marker.id === station?.id ? 5 : 3.5}" fill="${marker.id === station?.id ? "#43f55c" : "#19c7ac"}"/>`).join("");
     const screen = {
-      home: { label: "HOME / MAIN MENU", html: `<div class="screen-home-note">SIMULATOR · GPS unavailable<br>Choose an application</div><div class="screen-home-grid"><button data-screen-link="communication"><b>▣</b>Comm</button><button data-screen-link="receiver"><b>∿</b>Receiver</button><button data-screen-link="navigation"><b>✦</b>Satellite</button><button data-screen-link="navigation"><b>◎</b>APRS</button><button data-screen-link="settings"><b>⚙</b>Settings</button><button data-screen-link="connection"><b>▤</b>Web</button></div>` },
+      home: { label: "HOME / MAIN MENU", html: `<div class="screen-home-note">SIMULATOR · GPS unavailable<br>Choose an application</div><div class="screen-home-grid"><button data-screen-link="communication"><b>▣</b>Comm</button><button data-screen-link="receiver"><b>∿</b>Receiver</button><button data-screen-link="sat-select"><b>✦</b>Satellite</button><button data-screen-link="aprs-radar"><b>◎</b>APRS</button><button data-screen-link="settings"><b>⚙</b>Settings</button><button data-screen-link="connection"><b>▤</b>Web</button></div>` },
       communication: { label: "COMMUNICATION · VFO", html: `${state.profiles.map((p) => `<div class="screen-profile ${p.id === state.activeProfile ? "active" : ""}"><b>${p.id}</b><strong>${escapeHtml(p.frequency)}</strong><span>${escapeHtml(p.mode)}</span></div>`).join("")}<div class="screen-highlight">SIMULATED · TX OFF</div><button class="screen-nav" data-screen-link="memory" type="button">MEM · channel memory</button>` },
       memory: { label: "CHANNEL MEMORY", html: `${state.memories.length ? state.memories.slice(0, 6).map((m, i) => `<div class="screen-memory ${i === 0 ? "selected" : ""}"><b>${String(i + 1).padStart(3, "0")}</b> <span>${escapeHtml(m.name)}</span><small>${escapeHtml(m.frequency)}</small></div>`).join("") : '<div class="screen-row">No saved channels</div>'}<p class="screen-home-note">${state.memories.length > 6 ? `Showing 6 of ${state.memories.length}. ` : ""}Edit in browser memory.</p><button class="screen-nav" data-screen-link="communication" type="button">BACK · communication</button>` },
-      receiver: { label: "UNIVERSAL RECEIVER", html: `<div class="screen-row"><span>MODE</span><b>${escapeHtml(profile.mode)}</b></div><div class="screen-row"><span>STEP</span><b>12.5 kHz</b></div><div class="screen-row"><span>SEEK</span><b>WEB SIM</b></div><div class="screen-highlight">SELECT: seek / save</div>` },
+      scan: { label: "SCAN", html: `<div class="screen-menu selected">Synthetic seek</div><div class="screen-menu">VFO scan · unavailable</div><div class="screen-menu">Memory scan · unavailable</div><div class="screen-menu">Zone scan · unavailable</div><div class="screen-menu">Priority scan · unavailable</div><p class="screen-home-note">Only the browser sample catalog can be searched.</p>` },
+      receiver: { label: "UNIVERSAL RECEIVER", html: `<div class="screen-rx-frequency">${escapeHtml(profile.frequency)}</div><div class="screen-rx-mode"><strong>${escapeHtml(profile.mode)}</strong><span>BW ${escapeHtml(profile.bandwidth)}</span></div><div class="screen-row"><span>SIGNAL</span><b>UNAVAILABLE</b></div><p class="screen-home-note">Browser preview · no RF input</p>` },
       spectrum: { label: "SPECTRUM · SYNTHETIC", html: spectrumSnapshot ? `<div class="screen-row"><span>SWEEP</span><b>${escapeHtml(spectrumSnapshot.mode)} · SIM</b></div><div class="screen-frequency">${(spectrumSnapshot.centerHz / 1_000_000).toFixed(5)}</div><div class="screen-row"><span>SPAN</span><b>${spectrumSnapshot.spanHz / 1000} kHz</b></div><svg viewBox="0 0 200 75" role="img" aria-label="Synthetic swept signal" width="200" height="75"><rect width="200" height="75" fill="#153b35"/><polyline fill="none" stroke="#c5ed5d" stroke-width="2" points="${spectrumSnapshot.samples.map((s, i) => `${(i * 2).toFixed(0)},${(72 - s.level * .68).toFixed(0)}`).join(" ")}"/></svg><div class="screen-highlight">NO LIVE RF DATA</div>` : `<div class="screen-highlight">SIMULATOR ONLY</div>` },
       navigation: { label: "NAVIGATION & SAT", html: `<div class="screen-row"><span>APRS</span><b>${state.aprs.stations.length} stations</b></div><div class="screen-row"><span>SAT</span><b>${escapeHtml(state.satellite.name)}</b></div><div class="screen-row"><span>GPS</span><b>SIMULATION</b></div><div class="screen-highlight">TRACK: not connected</div>` },
+      decoder: { label: "DIGITAL DECODER", html: `<div class="screen-menu">CW · unavailable</div><div class="screen-menu">FT8 · unavailable</div><div class="screen-menu">FT4 · unavailable</div><div class="screen-menu">RTTY · unavailable</div><div class="screen-menu">SSTV · unavailable</div><p class="screen-home-note">No decoder or radio audio connected.</p>` },
+      "aprs-radar": { label: "APRS RADAR · SIM", html: `<div class="screen-radar-heading"><span>${state.radar.orientation === "north" ? "NORTH UP" : "HDG 38° SIM"}</span><span>${state.radar.rangeKm < 1 ? "500 m" : `${state.radar.rangeKm} km`}</span></div><svg class="screen-radar" viewBox="0 0 212 164" role="img" aria-label="Synthetic APRS radar"><g fill="none" stroke="#168cc9" stroke-width="1"><circle cx="106" cy="82" r="68"/><circle cx="106" cy="82" r="45"/><circle cx="106" cy="82" r="22"/><path d="M38 82h136 M106 14v136"/></g><path d="M106 75l-6 13h12z" fill="#43f55c"/>${plotted}</svg><div class="screen-radar-detail">${station ? `${escapeHtml(station.call)} · ${value(station.distance, " km")} · ${value(station.bearing, "°")}` : "No station selected"}</div><div class="screen-radar-note">${markers.length} in range · no real GPS / packets</div>` },
+      "aprs-station": { label: "APRS STATION · SIM", html: station ? `<div class="screen-station-call">${escapeHtml(station.call)}</div><div class="screen-row"><span>Distance</span><b>${value(station.distance, " km")}</b></div><div class="screen-row"><span>Bearing</span><b>${value(station.bearing, "°")}</b></div><div class="screen-row"><span>Position</span><b>Unavailable</b></div><div class="screen-row"><span>Speed / course</span><b>${value(station.speed, " km/h")} / ${value(station.course, "°")}</b></div><div class="screen-row"><span>Altitude</span><b>Unavailable</b></div><div class="screen-row"><span>Last RX</span><b>${value(station.age)}</b></div><div class="screen-row"><span>Message</span><b>Unavailable</b></div>` : `<div class="screen-home-note">No station selected.</div>` },
+      "aprs-setup": { label: "APRS SETUP · SIM", html: `<div class="screen-row"><span>Callsign</span><b>${escapeHtml(state.aprs.callsign)}-${escapeHtml(state.aprs.ssid)}</b></div><div class="screen-row"><span>Frequency</span><b>${escapeHtml(state.aprs.frequency)} MHz</b></div><div class="screen-row"><span>Symbol</span><b>${escapeHtml(state.aprs.symbol)}</b></div><div class="screen-row"><span>Interval</span><b>${escapeHtml(state.aprs.interval)} s</b></div><div class="screen-row"><span>Path</span><b>${escapeHtml(state.aprs.path || "—")}</b></div><div class="screen-row"><span>TX</span><b>NO RADIO</b></div><p class="screen-home-note">Edit settings in the browser form.</p>` },
+      "sat-select": { label: "SATELLITE · SIM", html: `<div class="screen-menu selected">${escapeHtml(state.satellite.name)}</div><div class="screen-home-note">One browser-local sample plan.<br>No satellite status or TLE database.</div>` },
+      "sat-track": { label: "SATELLITE TRACK · SIM", html: `<div class="screen-station-call">${escapeHtml(state.satellite.name)}</div><div class="screen-row"><span>AOS / LOS</span><b>Unavailable</b></div><div class="screen-row"><span>Azimuth / elevation</span><b>Unavailable</b></div><div class="screen-row"><span>GPS / UTC / TLE</span><b>Unavailable</b></div><div class="screen-split"><div><span>UPLINK · TX</span><b>${escapeHtml(state.satellite.tx)}</b></div><div><span>DOWNLINK · RX</span><b>${escapeHtml(state.satellite.rx)}</b></div></div><p class="screen-home-note">No orbit prediction or radio control.</p>` },
+      "sat-doppler": { label: "DOPPLER · SIM", html: `<div class="screen-row"><span>Uplink nominal</span><b>${escapeHtml(state.satellite.tx)} MHz</b></div><div class="screen-row"><span>Uplink corrected</span><b>Unavailable</b></div><div class="screen-row"><span>Downlink nominal</span><b>${escapeHtml(state.satellite.rx)} MHz</b></div><div class="screen-row"><span>Downlink corrected</span><b>Unavailable</b></div><div class="screen-row"><span>Automatic</span><b>OFF</b></div><p class="screen-home-note">Manual estimate is in the browser form.</p>` },
       settings: { label: "SETTINGS", html: `<div class="screen-row"><span>CALL</span><b>${escapeHtml(state.aprs.callsign)}-${escapeHtml(state.aprs.ssid)}</b></div><div class="screen-row"><span>MEMORY</span><b>${state.memories.length} saved</b></div><div class="screen-row"><span>TX</span><b>SAFE OFF</b></div><div class="screen-highlight">M0 configuration preview</div>` },
       connection: { label: "WEB MANAGER", html: `<div class="screen-row"><span>CABLE</span><b>NOT CONNECTED</b></div><div class="screen-row"><span>USB / SERIAL</span><b>DISABLED</b></div><div class="screen-row"><span>FLASH</span><b>LOCKED</b></div><div class="screen-highlight">Safety gate active</div>` }
     }[mode];
     byId("screen-mode-label").textContent = screen.label;
     byId("screen-body").innerHTML = screen.html;
+    const key = (label, link) => `<button type="button" data-screen-link="${link}">${label}</button>`;
+    const action = (label, name) => `<button type="button" data-screen-action="${name}">${label}</button>`;
+    const off = (label) => `<button type="button" disabled>${label}</button>`;
+    const softkeys = {
+      communication: [off("VFO"), key("MR", "memory"), key("SCAN", "scan"), key("MEM", "memory")],
+      memory: [off("EDIT"), off("ADD"), off("DEL"), key("BACK", "communication")],
+      scan: [off("SET"), action("SEEK", "seek"), key("BACK", "communication")],
+      receiver: [off("MODE"), key("SCOPE", "spectrum"), key("MEM", "memory"), key("MORE", "decoder")],
+      spectrum: [off("SPAN"), off("ZOOM"), off("MARK"), key("BACK", "receiver")],
+      "aprs-radar": [action("ZOOM−", "range-down"), action("VIEW", "orientation"), action("ZOOM+", "range-up"), key("DETAIL", "aprs-station")],
+      "aprs-station": [off("MSG"), action("NEXT", "next-station"), key("SETUP", "aprs-setup"), key("RADAR", "aprs-radar")],
+      "aprs-setup": [off("SAVE"), off("DEFAULT"), key("RADAR", "aprs-radar")],
+      "sat-select": [key("TRACK", "sat-track"), off("PASS"), off("TLE"), key("HOME", "home")],
+      "sat-track": [key("LIST", "sat-select"), key("DOPPLER", "sat-doppler"), off("MAP"), key("HOME", "home")],
+      "sat-doppler": [off("RESET"), off("MANUAL"), off("APPLY"), key("BACK", "sat-track")],
+      decoder: [off("START"), off("SETTINGS"), off("LOG"), key("BACK", "receiver")]
+    };
+    byId("screen-softkeys").innerHTML = (softkeys[mode] || [key("HOME", "home"), off("SIMULATION"), off("TX OFF")]).join("");
   }
 
   function renderStationList() {
@@ -417,7 +448,20 @@ function boot() {
   byId("station-list").addEventListener("click", (event) => { const item = event.target.closest("[data-station]"); if (!item) return; state.radar.selectedStation = item.dataset.station; save(); render(); });
   byId("clear-stations").addEventListener("click", () => { state.aprs.stations = []; state.radar.selectedStation = ""; save(); render(); setStatus("Cleared local APRS station history."); });
   document.querySelectorAll("[data-screen-mode]").forEach((button) => button.addEventListener("click", () => { state.screenMode = button.dataset.screenMode; save(); renderScreen(); }));
-  byId("screen-body").addEventListener("click", (event) => { const button = event.target.closest("[data-screen-link]"); if (!button) return; state.screenMode = button.dataset.screenLink; save(); renderScreen(); });
+  byId("radio-screen").addEventListener("click", (event) => {
+    const link = event.target.closest("[data-screen-link]");
+    if (link && SCREEN_MODES.includes(link.dataset.screenLink)) { state.screenMode = link.dataset.screenLink; save(); renderScreen(); return; }
+    const button = event.target.closest("[data-screen-action]"); if (!button) return;
+    switch (button.dataset.screenAction) {
+      case "range-down": state.radar.rangeKm = nextRadarRange(state.radar.rangeKm, -1); break;
+      case "range-up": state.radar.rangeKm = nextRadarRange(state.radar.rangeKm, 1); break;
+      case "orientation": state.radar.orientation = state.radar.orientation === "north" ? "heading" : "north"; break;
+      case "next-station": state.radar.selectedStation = nextStationId(state.aprs.stations, state.radar.selectedStation); break;
+      case "seek": byId("seek-button").click(); return;
+      default: return;
+    }
+    save(); render();
+  });
   byId("export-button").addEventListener("click", () => { const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "zlink-rt950pro-simulator-backup.json"; link.click(); URL.revokeObjectURL(url); setStatus("Exported simulator JSON. Keep it somewhere safe."); });
   byId("import-file").addEventListener("change", async (event) => {
     const file = event.target.files?.[0]; if (!file) return;
