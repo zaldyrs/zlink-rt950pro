@@ -91,3 +91,11 @@ is documented separately from unknown radio performance. No real RF, audio FFT,
 decoder, streaming or physical radio validation is claimed. A future milestone
 must establish ownership, cancellation, measured timing, capture and recovery
 before any hardware integration.
+
+## Audio FFT experiment — 2026-12-05
+
+Added an independently implemented browser-only FFT and one-pole low-pass using
+generated test tones. Host tests check peak frequency, level, filter attenuation
+and invalid frames. Local browser checks showed the 3 kHz tone reduced by the
+500 Hz filter. This is not embedded DSP or a capture path; performance on the
+radio and all digital decoders remain unverified.

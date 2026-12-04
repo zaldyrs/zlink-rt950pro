@@ -21,5 +21,6 @@
    abstraction or physical outputs and cannot ensure a real PA is disabled.
 10. **Spectrum is synthetic.** It is not RSSI, FFT, I/Q, calibrated dBm or a
     hardware receiver. Scan interval, band presets and relative signal levels
-    are illustrative. Audio DSP, decoders, streaming, live signal capture and
+    are illustrative. The browser-only audio FFT and filter use generated tones;
+    audio capture, embedded DSP, decoders, streaming, live signal capture and
     real chip ownership are not implemented.

@@ -115,6 +115,19 @@
           <details class="spectrum-log"><summary>Recent synthetic signal log</summary><ol id="spectrum-log"></ol></details>
         </article>
 
+        <article class="panel audio-panel" aria-labelledby="audio-heading">
+          <div class="panel-heading"><div><p class="eyebrow">UNIVERSAL RECEIVER / LEVEL 2</p><h2 id="audio-heading">Audio FFT lab</h2></div><span class="synthetic-badge">GENERATED AUDIO</span></div>
+          <p class="spectrum-intro">A mathematical FFT of a generated test tone. This is an audio-frequency display, not RF, I/Q, a microphone or a radio stream.</p>
+          <div class="audio-controls">
+            <label>Test tone<select id="audio-tone"><option value="500">500 Hz</option><option value="1000" selected>1000 Hz</option><option value="3000">3000 Hz</option><option value="5000">5000 Hz</option></select></label>
+            <label>Digital filter<select id="audio-filter"><option value="0">Off</option><option value="500">Low-pass 500 Hz</option><option value="1500">Low-pass 1500 Hz</option><option value="3000">Low-pass 3000 Hz</option></select></label>
+            <button class="button button-secondary" id="audio-analyze" type="button">Analyze test tone</button>
+            <div><span class="eyebrow">STRONGEST FFT BIN</span><strong id="audio-peak">—</strong></div>
+          </div>
+          <div class="spectrum-plot"><canvas id="audio-graph" width="1000" height="200" aria-label="Generated audio FFT from zero to six kilohertz, relative digital full scale"></canvas><div class="plot-axis"><span>0 Hz</span><span>6 kHz · −100 to 0 dBFS</span></div></div>
+          <p class="sim-note" id="audio-note" role="status"></p>
+        </article>
+
         <article class="panel seek-panel" aria-labelledby="seek-heading">
           <div class="panel-heading">
             <div>

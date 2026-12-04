@@ -14,6 +14,7 @@ that writes to a radio.
 - A synthetic swept-level spectrum and waterfall, peak hold/seek, marker tuning,
   receiver memory favorites, CSV export and a 240×320 scope preview. These are
   not live RF, I/Q or calibrated measurements; see [SDR feasibility](docs/SDR_FEASIBILITY.md).
+- A browser-only audio FFT and adjustable low-pass using generated tones.
 - Browser-local configuration persistence and JSON export/import.
 - A hard-disabled firmware-update area. There is deliberately no WebUSB,
   WebSerial or flashing code.

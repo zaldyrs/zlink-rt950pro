@@ -16,6 +16,8 @@ stage; no firmware has been imported, built, signed or flashed.
   favorites, synthetic signal log, CSV export and expanded view.
 - Document the pinned hardware evidence and unverified I/Q, audio, performance
   and streaming boundaries in `docs/SDR_FEASIBILITY.md`.
+- Add a generated-audio FFT and one-pole low-pass demonstration, with no
+  microphone, radio or I/Q input.
 
 ## 0.6.0-alpha.0 — 2026-12-04
 

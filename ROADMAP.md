@@ -36,6 +36,7 @@
 - [x] Document source-backed sweep, audio, memory, display and I/Q limits.
 - [x] Prototype synthetic swept spectrum, waterfall, marker/peak controls,
   memory/favorites, CSV export and a 240×320 scope preview.
+- [x] Prototype a generated-tone audio FFT and one-pole low-pass in the browser.
 - [ ] Measure real tuning/settling, RSSI, sweep time, CPU, memory, display and
   battery use after hardware access and safety gates are met.
 - [ ] Design chip ownership and restore-on-exit around communications/APRS.

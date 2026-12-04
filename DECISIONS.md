@@ -16,6 +16,7 @@
 | D-012 | Label all spectrum samples and CSV rows synthetic; present relative levels, not dBm. | Accepted | No radio measurement or calibration exists. |
 | D-013 | Treat I/Q access as unverified and audio as a separately sourced demodulated signal. | Accepted | The pinned source does not establish a usable I/Q path on this board. |
 | D-014 | Keep spectrum state separate from A/B/C profile and APRS state; only explicit memory actions change browser memory. | Accepted | A simulated sweep must not imply RF ownership or disturb other modes. |
+| D-015 | Keep the initial audio FFT demonstrator on generated samples only. | Accepted | The available path and performance are not yet verified for Z-Link hardware. |
 
 D-001 and the private-plan rationale in D-010 record the original state. The
 owner subsequently chose a public repository and Pages is enabled.
