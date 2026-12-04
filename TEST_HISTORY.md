@@ -25,6 +25,7 @@
 | 2026-12-05 | Native-sized APRS / satellite preview logic | Pass, local | 22 web tests passed, including radar range clamps, station filtering, simulated heading and next-station selection. No device tests or visual acceptance. |
 | 2026-12-05 | APRS / satellite Pages preview `a942991` | Pass, partial | Actions run 47412472362 passed. Live browser exercised radar zoom, station detail/next and split satellite preview. Screenshots inspected but not saved; no physical display acceptance. |
 | 2026-12-05 | Waterfall palette and radar bounds | Pass, local | 23 web tests passed, including palette bounds and exclusion of out-of-range stations. Browser interaction and device operation require separate checks. |
+| 2026-12-05 | Versioned waterfall Pages build `363892d` | Pass, partial | Actions run 47414607423 passed 24 tests and deployment. Browser verified waterfall rows, run/hold and span/reset, with fresh versioned assets. No hardware or saved-screen acceptance. |
 | 2026-12-04 | Hardware/USB/flashing | Not run by design | No hardware interaction is in scope for M0. |
 
 ## Test policy

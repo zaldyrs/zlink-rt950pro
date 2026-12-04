@@ -205,3 +205,10 @@ modules after future releases, the Pages workflow now copies the static site to
 a temporary artifact and replaces `?v=zlink-build` asset markers with the
 commit SHA in HTML and module imports. The repository source stays usable for
 local previews; the generated artifact is verified in its own deployment.
+
+The versioned-asset fix `363892d` passed workflow `47414607423`, including all
+24 web tests and Pages deployment. In the live browser, the 240 × 320 waterfall
+opened, generated rows increased from 1 to 10, HOLD stopped them, and SPAN
+changed the synthetic span from 500 kHz to 1 MHz while resetting its history.
+The screenshot was viewed but not saved; no visual or physical display
+acceptance is claimed. The browser's previous screen selection was restored.
