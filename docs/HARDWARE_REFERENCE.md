@@ -18,3 +18,27 @@ and 120 MHz timer clocks in that configuration; other power/bench settings
 exist. Z-Link has not independently measured the oscillator or timings.
 Initialization, interrupt priorities, DMA ownership, peripheral conflicts and
 board revision still require a complete source review and target verification.
+
+## Connected-radio inventory — 2026-12-05
+
+The user reported an RT-950 Pro running Ferrite 0.9.10. A read-only
+identification session in the existing Ferrite Console reported firmware
+`v0.9.10`, a `tx` build, and a CH340 cable link at 115200 baud using protocol 1.
+The radio's reported identifier matched the user's selected backup manifest;
+the identifier, callsign, channels and backup contents are deliberately not
+published in this repository. Console was disconnected after inspection.
+This establishes a working identification session, not board revision, RF
+routing, transmitter safety, firmware compatibility or recovery capability.
+
+The selected `.fbin` archive's CRC check, declared SPI SHA-256 and CRC-32,
+4 MiB length, and nonblank calibration-region checks passed locally. Two other
+local backups with the same reported identity also passed archive/hash checks
+and had matching calibration-region hashes. These are file consistency checks,
+not an independent comparison with live calibration or a restore test. The
+selected archive contains SPI flash and a model marker, but no stock menu-icon
+file or complete MCU application/bootloader image. The source and completeness
+of stock recovery material remain to be established. Backup bytes remain local.
+
+The upstream backup workflow can load a reader image via the bootloader. A
+reader's data access being read-only does not establish that installing the
+reader leaves the existing application untouched; it was not run here.

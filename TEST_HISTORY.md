@@ -28,6 +28,8 @@
 | 2026-12-05 | Versioned waterfall Pages build `363892d` | Pass, partial | Actions run 47414607423 passed 24 tests and deployment. Browser verified waterfall rows, run/hold and span/reset, with fresh versioned assets. No hardware or saved-screen acceptance. |
 | 2026-12-05 | Startup safety model, WSL host | Pass | Six Rust tests and `cargo check` passed. Every model stage was failed in turn and both inhibit retry outcomes exercised. Formatting passed after `cargo fmt`; no hardware was accessed. |
 | 2026-12-05 | Startup core GitHub Actions | Pass | Commit `12eb1f1`, run `47415909148`: offline host `cargo test` and `cargo check` passed. No embedded target or radio tested. |
+| 2026-12-05 | Connected radio identification | Pass, limited | Ferrite Console connected via CH340/115200; it reported v0.9.10 TX, protocol 1, and an ID matching the selected backup. Console was disconnected. No radio configuration or flash action requested. |
+| 2026-12-05 | Existing radio backup | Pass, file consistency only | Selected 4 MiB SPI image passes archive CRC and manifest SHA-256/CRC; calibration region nonblank. Two other matching-ID backups have matching calibration hashes. No live calibration comparison or restore; selected archive lacks stock icons and complete MCU image. |
 | 2026-12-04 | Hardware/USB/flashing | Not run by design | No hardware interaction is in scope for M0. |
 
 ## Test policy

@@ -8,8 +8,9 @@
    deterministic sample data; they are not live RF, GPS, TLE or APRS-IS data.
 4. **Local-only data.** Browser data lives in local storage; clearing site data
    clears it unless exported first.
-5. **No hardware proof.** The upstream hardware map and any profile semantics
-   require separate physical validation.
+5. **Limited hardware evidence.** Ferrite Console identified the connected
+   radio and firmware; the upstream pin map, RF behavior, calibration match
+   against the live radio and Z-Link hardware behavior remain unverified.
 6. **Pages is public.** After the owner chose public repository visibility,
    GitHub Pages deployed at https://zaldyrs.github.io/zlink-rt950pro/.
 7. **No project distribution licence yet.** The owner has not chosen terms for
@@ -41,3 +42,7 @@
     exports and migrates local state into a separate browser storage key on the
     next save. Older simulator versions cannot read version 2 exports; older
     tabs continue using the old key and their edits are not synchronized.
+16. **Recovery remains unproven.** The user-selected radio backup passes local
+    consistency checks and matches the radio's reported ID, but contains no
+    stock menu icons or complete MCU firmware/bootloader image. Stock recovery
+    materials and an actual restoration procedure have not been validated.

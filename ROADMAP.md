@@ -5,7 +5,7 @@ hardware deliverable. Milestone numbers below supersede the earlier labels.
 
 | Milestone | Current status | Remaining work |
 | --- | --- | --- |
-| M0 — hardware and licensing audit | In progress | Reference commit and licence pinned; more evidence needed for clocks, interrupt priorities, DMA, complete storage map, packaging, recovery and third-party licences. Physical mappings remain unverified. |
+| M0 — hardware and licensing audit | In progress | Reference commit and licence pinned; read-only Console identification and local backup consistency checks recorded. Interrupts, complete storage map, packaging, recovery, licences and physical mappings still need evidence. |
 | M1 — independent firmware foundation | In progress | `no_std` profile and startup/failure models have host tests. Design board abstraction and electrically verified TX-safe startup; no firmware target or image exists. |
 | M2 — approved UI and simulator | In progress | Original approved composite saved; several native-sized communication, APRS and satellite previews exist. Complete every screen, navigation and visual comparison; capture actual screenshots and measure device resources. |
 | M3 — communication, memory and scanning | In progress | Browser-only independent editable profiles, local channel editing/copy/search and synthetic seek exist. More profile settings, zone operations, scanning and persistence on hardware remain. |
@@ -14,7 +14,7 @@ hardware deliverable. Milestone numbers below supersede the earlier labels.
 | M6 — satellite tracking and Doppler | In progress | Browser split plan and manual first-order Doppler estimator exist. TLE metadata, SGP4, UTC/GPS validation, actual hardware tuning and independently validated reference cases remain. |
 | M7 — USB protocol and Web Manager | In progress | Public Pages manager and local backup exist; there is no device protocol, transport, radio backup or flashing. |
 | M8 — firmware build and integration testing | Not started | Establish actual embedded target, image format, size budget and integration tests without deploying to a radio. Host tests are not firmware integration. |
-| M9 — hardware validation and recovery testing | Blocked | Requires a suitable device, verified read-only inventory, independently validated backup and recovery, and a separately authorized safe bench procedure. |
+| M9 — hardware validation and recovery testing | Blocked | Radio identified; backup file checks and identity match do not prove restore. Requires complete recovery materials, independently validated recovery and a separately authorized safe bench procedure. |
 | M10 — approved physical deployment | Blocked | Requires M8/M9 safety gates and explicit user authorization for installation; no unverified image may be flashed. |
 
 Parallel work can proceed before earlier milestones are complete, but cannot

@@ -204,6 +204,27 @@ this entry records the change; see `docs/STARTUP_SAFETY.md` for remaining gates.
 Commit `12eb1f1` also passed GitHub Actions run `47415909148` for host tests
 and `cargo check`. No embedded build or device validation was performed.
 
+## Connected-radio inventory and existing backup — 2026-12-05
+
+The user connected the reported RT-950 Pro and supplied an existing backup.
+Windows identified a CH340 cable; the existing Ferrite Console connected at
+115200 baud and reported Ferrite v0.9.10, TX build and protocol 1. The radio ID
+matched the backup manifest. We disconnected Console after the identification
+session. No radio configuration, RF transmit or flash operation was requested.
+
+The selected `.fbin` archive and its 4 MiB SPI image passed archive CRC,
+manifest SHA-256/CRC and nonblank calibration checks. Two other local backups
+with the same manifest identity also passed archive/hash checks and had the
+same calibration-region hash. These checks do not prove a working restore or
+live calibration identity. The selected backup does not include stock menu
+icons or a complete MCU application/bootloader image. Original stock recovery
+materials and an independently tested recovery procedure remain outstanding.
+No device identifiers, private backup contents or user settings are committed.
+
+The upstream backup reader is loaded via the bootloader; its read-only data
+operations must not be confused with a non-invasive installation. It was not
+loaded. No Z-Link firmware image exists and physical deployment stays blocked.
+
 ## Receiver waterfall and radar range — 2026-12-05
 
 M2/M4: the browser's 240 × 320 receiver preview lacked a waterfall, although
