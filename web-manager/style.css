@@ -111,6 +111,7 @@ h2 { font-size: 1.12rem; line-height: 1.2; margin-bottom: 0; }
 .screen-rx-mode strong { color: #43f55c; font-size: 20px; }
 .screen-radar-heading, .screen-radar-detail, .screen-radar-note { display: flex; justify-content: space-between; font-size: 10px; }
 .screen-radar { display: block; width: 212px; height: 164px; }
+#screen-waterfall { display: block; width: 212px; height: 150px; margin: 6px 0; border: 1px solid #24435c; }
 .screen-radar-detail { color: #43f55c; font-weight: 700; }
 .screen-radar-note { color: #a6b6c8; font-size: 9px; }
 .screen-station-call { padding: 8px 4px; font-size: 17px; font-weight: 800; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

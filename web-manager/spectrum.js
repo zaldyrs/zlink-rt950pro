@@ -5,6 +5,16 @@ export const MAX_HZ = 1_300_000_000;
 export const SWEEP_BINS = 101;
 export const SPANS_HZ = Object.freeze([100_000, 250_000, 500_000, 1_000_000, 2_000_000]);
 export const STEPS_HZ = Object.freeze([1_000, 5_000, 6_250, 10_000, 12_500, 25_000]);
+
+// Both visualizations use the same relative, uncalibrated colors.
+export function waterfallColor(level) {
+  if (!Number.isFinite(level) || level < 0 || level > 100) throw new RangeError("Invalid relative level");
+  const intensity = level / 100;
+  const red = Math.round(4 + 240 * Math.max(0, (intensity - 0.55) / 0.45));
+  const green = Math.round(25 + 175 * intensity);
+  const blue = Math.round(32 + 100 * (1 - Math.abs(intensity - 0.45)));
+  return `rgb(${red},${green},${blue})`;
+}
 export const RECEIVER_MODES = Object.freeze(["FM", "WFM", "AM", "USB", "LSB", "CW"]);
 export const PRESETS = Object.freeze({
   HF: { label: "HF / shortwave", centerHz: 7_100_000, mode: "LSB" },

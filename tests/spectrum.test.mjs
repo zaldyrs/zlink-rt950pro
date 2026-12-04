@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clampCenter, detectPeaks, findPeakIndex, makeSyntheticSweep, sweepCsv, updatePeakHold, SWEEP_BINS } from "../web-manager/spectrum.js";
+import { clampCenter, detectPeaks, findPeakIndex, makeSyntheticSweep, sweepCsv, updatePeakHold, waterfallColor, SWEEP_BINS } from "../web-manager/spectrum.js";
 
 test("synthetic sweep covers the selected span with bounded relative levels", () => {
   const samples = makeSyntheticSweep(145_500_000, 500_000, 0);
@@ -29,4 +29,11 @@ test("bounds and CSV preserve synthetic data provenance", () => {
   assert.throws(() => makeSyntheticSweep(145_500_000, 3));
   const csv = sweepCsv([{ frequencyHz: 145_500_000, level: 89 }], 4);
   assert.equal(csv, "source,sweep,frequency_hz,relative_level_0_to_100\r\nsynthetic,4,145500000,89\r\n");
+});
+
+test("waterfall relative-level palette has bounded, distinguishable endpoints", () => {
+  assert.equal(waterfallColor(0), "rgb(4,25,87)");
+  assert.equal(waterfallColor(100), "rgb(244,200,77)");
+  assert.throws(() => waterfallColor(-1), RangeError);
+  assert.throws(() => waterfallColor(NaN), RangeError);
 });

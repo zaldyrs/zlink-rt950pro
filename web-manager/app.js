@@ -2,6 +2,7 @@ import { mountSpectrum } from "./spectrum-ui.js";
 import { mountAudioLab } from "./audio-ui.js";
 import { stationGeometry, dopplerEstimate } from "./navigation.js";
 import { nextRadarRange, nextStationId, radarMarkers, SCREEN_MODES } from "./screen-model.js";
+import { waterfallColor, SPANS_HZ } from "./spectrum.js";
 
 export const APP_VERSION = "0.6.0-alpha.0";
 export const STORAGE_KEY = "zlink-rt950pro.simulator.v2";
@@ -125,8 +126,10 @@ export function stationsForBand(band) {
 }
 
 export function radarPoint(station, rangeKm, orientation = "north") {
+  if (!Number.isFinite(rangeKm) || rangeKm <= 0 || !Number.isFinite(station?.distance) || station.distance < 0 || station.distance > rangeKm ||
+      !Number.isFinite(station.bearing) || station.bearing < 0 || station.bearing >= 360) return null;
   const angle = (station.bearing + (orientation === "heading" ? -38 : 0) - 90) * Math.PI / 180;
-  const normalized = Math.min(station.distance / rangeKm, 1);
+  const normalized = station.distance / rangeKm;
   return { x: .5 + Math.cos(angle) * normalized * .43, y: .5 + Math.sin(angle) * normalized * .43 };
 }
 
@@ -299,6 +302,7 @@ function boot() {
       scan: { label: "SCAN", html: `<div class="screen-menu selected">Synthetic seek</div><div class="screen-menu">VFO scan · unavailable</div><div class="screen-menu">Memory scan · unavailable</div><div class="screen-menu">Zone scan · unavailable</div><div class="screen-menu">Priority scan · unavailable</div><p class="screen-home-note">Only the browser sample catalog can be searched.</p>` },
       receiver: { label: "UNIVERSAL RECEIVER", html: `<div class="screen-rx-frequency">${escapeHtml(profile.frequency)}</div><div class="screen-rx-mode"><strong>${escapeHtml(profile.mode)}</strong><span>BW ${escapeHtml(profile.bandwidth)}</span></div><div class="screen-row"><span>SIGNAL</span><b>UNAVAILABLE</b></div><p class="screen-home-note">Browser preview · no RF input</p>` },
       spectrum: { label: "SPECTRUM · SYNTHETIC", html: spectrumSnapshot ? `<div class="screen-row"><span>SWEEP</span><b>${escapeHtml(spectrumSnapshot.mode)} · SIM</b></div><div class="screen-frequency">${(spectrumSnapshot.centerHz / 1_000_000).toFixed(5)}</div><div class="screen-row"><span>SPAN</span><b>${spectrumSnapshot.spanHz / 1000} kHz</b></div><svg viewBox="0 0 200 75" role="img" aria-label="Synthetic swept signal" width="200" height="75"><rect width="200" height="75" fill="#153b35"/><polyline fill="none" stroke="#c5ed5d" stroke-width="2" points="${spectrumSnapshot.samples.map((s, i) => `${(i * 2).toFixed(0)},${(72 - s.level * .68).toFixed(0)}`).join(" ")}"/></svg><div class="screen-highlight">NO LIVE RF DATA</div>` : `<div class="screen-highlight">SIMULATOR ONLY</div>` },
+      waterfall: { label: "WATERFALL · SYNTHETIC", html: spectrumSnapshot ? `<div class="screen-row"><span>${(spectrumSnapshot.centerHz / 1_000_000).toFixed(5)} MHz</span><b>${spectrumSnapshot.running ? "RUNNING" : "HELD"}</b></div><canvas id="screen-waterfall" width="212" height="150" aria-label="Synthetic sweep history waterfall"></canvas><div class="screen-row"><span>SPAN ${spectrumSnapshot.spanHz / 1000} kHz</span><b>${spectrumSnapshot.rows.length} sweeps</b></div><div class="screen-radar-note">Synthetic relative levels · no live RF</div>` : `<div class="screen-home-note">No synthetic sweeps yet.</div>` },
       navigation: { label: "NAVIGATION & SAT", html: `<div class="screen-row"><span>APRS</span><b>${state.aprs.stations.length} stations</b></div><div class="screen-row"><span>SAT</span><b>${escapeHtml(state.satellite.name)}</b></div><div class="screen-row"><span>GPS</span><b>SIMULATION</b></div><div class="screen-highlight">TRACK: not connected</div>` },
       decoder: { label: "DIGITAL DECODER", html: `<div class="screen-menu">CW · unavailable</div><div class="screen-menu">FT8 · unavailable</div><div class="screen-menu">FT4 · unavailable</div><div class="screen-menu">RTTY · unavailable</div><div class="screen-menu">SSTV · unavailable</div><p class="screen-home-note">No decoder or radio audio connected.</p>` },
       "aprs-radar": { label: "APRS RADAR · SIM", html: `<div class="screen-radar-heading"><span>${state.radar.orientation === "north" ? "NORTH UP" : "HDG 38° SIM"}</span><span>${state.radar.rangeKm < 1 ? "500 m" : `${state.radar.rangeKm} km`}</span></div><svg class="screen-radar" viewBox="0 0 212 164" role="img" aria-label="Synthetic APRS radar"><g fill="none" stroke="#168cc9" stroke-width="1"><circle cx="106" cy="82" r="68"/><circle cx="106" cy="82" r="45"/><circle cx="106" cy="82" r="22"/><path d="M38 82h136 M106 14v136"/></g><path d="M106 75l-6 13h12z" fill="#43f55c"/>${plotted}</svg><div class="screen-radar-detail">${station ? `${escapeHtml(station.call)} · ${value(station.distance, " km")} · ${value(station.bearing, "°")}` : "No station selected"}</div><div class="screen-radar-note">${markers.length} in range · no real GPS / packets</div>` },
@@ -319,8 +323,9 @@ function boot() {
       communication: [off("VFO"), key("MR", "memory"), key("SCAN", "scan"), key("MEM", "memory")],
       memory: [off("EDIT"), off("ADD"), off("DEL"), key("BACK", "communication")],
       scan: [off("SET"), action("SEEK", "seek"), key("BACK", "communication")],
-      receiver: [off("MODE"), key("SCOPE", "spectrum"), key("MEM", "memory"), key("MORE", "decoder")],
-      spectrum: [off("SPAN"), off("ZOOM"), off("MARK"), key("BACK", "receiver")],
+      receiver: [key("SCOPE", "spectrum"), key("WATER", "waterfall"), key("MEM", "memory"), key("MORE", "decoder")],
+      spectrum: [action("SPAN", "spectrum-span"), action("MARK", "spectrum-mark"), action("TUNE", "spectrum-tune"), key("WATER", "waterfall")],
+      waterfall: [action("SPAN", "spectrum-span"), off("GAIN"), action(spectrumSnapshot?.running ? "HOLD" : "RUN", "spectrum-toggle"), key("SCOPE", "spectrum")],
       "aprs-radar": [action("ZOOM−", "range-down"), action("VIEW", "orientation"), action("ZOOM+", "range-up"), key("DETAIL", "aprs-station")],
       "aprs-station": [off("MSG"), action("NEXT", "next-station"), key("SETUP", "aprs-setup"), key("RADAR", "aprs-radar")],
       "aprs-setup": [off("SAVE"), off("DEFAULT"), key("RADAR", "aprs-radar")],
@@ -330,6 +335,15 @@ function boot() {
       decoder: [off("START"), off("SETTINGS"), off("LOG"), key("BACK", "receiver")]
     };
     byId("screen-softkeys").innerHTML = (softkeys[mode] || [key("HOME", "home"), off("SIMULATION"), off("TX OFF")]).join("");
+    if (mode === "waterfall" && spectrumSnapshot) {
+      const canvas = byId("screen-waterfall"); const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#050d16"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const rowHeight = canvas.height / 48;
+      spectrumSnapshot.rows.forEach((row, y) => row.forEach((sample, x) => {
+        ctx.fillStyle = waterfallColor(sample.level);
+        ctx.fillRect(x * canvas.width / row.length, y * rowHeight, Math.ceil(canvas.width / row.length), Math.ceil(rowHeight));
+      }));
+    }
   }
 
   function renderStationList() {
@@ -346,9 +360,9 @@ function boot() {
     context.fillStyle = "#a8d8cb"; context.font = "18px sans-serif"; context.textAlign = "center"; context.fillText(state.radar.orientation === "north" ? "N" : "HDG", center, center - radius - 12);
     context.fillStyle = "#c5ed5d"; context.beginPath(); context.arc(center, center, 9, 0, Math.PI * 2); context.fill();
     state.aprs.stations.forEach((station) => {
-      const point = radarPoint(station, state.radar.rangeKm, state.radar.orientation); const x = point.x * size; const y = point.y * size;
+      const point = radarPoint(station, state.radar.rangeKm, state.radar.orientation); if (!point) return; const x = point.x * size; const y = point.y * size;
       context.strokeStyle = station.stale ? "#8f6b5b" : "#3abca4"; context.lineWidth = 2; context.beginPath();
-      station.trail?.forEach((trail, index) => { const t = radarPoint({ bearing: trail[0], distance: trail[1] }, state.radar.rangeKm, state.radar.orientation); if (index) context.lineTo(t.x * size, t.y * size); else context.moveTo(t.x * size, t.y * size); }); context.stroke();
+      let drawing = false; station.trail?.forEach((trail) => { const t = radarPoint({ bearing: trail[0], distance: trail[1] }, state.radar.rangeKm, state.radar.orientation); if (!t) { drawing = false; return; } if (drawing) context.lineTo(t.x * size, t.y * size); else context.moveTo(t.x * size, t.y * size); drawing = true; }); context.stroke();
       context.fillStyle = station.stale ? "#ff9b7d" : "#43e5c4"; context.beginPath(); context.arc(x, y, state.radar.selectedStation === station.id ? 10 : 7, 0, Math.PI * 2); context.fill();
       context.fillStyle = "#e9fff9"; context.font = "15px sans-serif"; context.textAlign = x < center ? "right" : "left"; context.fillText(station.call, x + (x < center ? -11 : 11), y - 10);
     });
@@ -458,6 +472,13 @@ function boot() {
       case "orientation": state.radar.orientation = state.radar.orientation === "north" ? "heading" : "north"; break;
       case "next-station": state.radar.selectedStation = nextStationId(state.aprs.stations, state.radar.selectedStation); break;
       case "seek": byId("seek-button").click(); return;
+      case "spectrum-span": {
+        const control = byId("spectrum-span"); const index = SPANS_HZ.indexOf(Number(control.value));
+        control.value = String(SPANS_HZ[(index + 1) % SPANS_HZ.length]); control.dispatchEvent(new Event("change")); return;
+      }
+      case "spectrum-mark": byId("spectrum-next").click(); return;
+      case "spectrum-tune": byId("spectrum-tune-marker").click(); return;
+      case "spectrum-toggle": byId("spectrum-run").click(); return;
       default: return;
     }
     save(); render();
@@ -489,7 +510,7 @@ function boot() {
       try { save(); } catch { state.memories = previous; return false; }
       render(); setStatus(`Saved ${memory.name} to local simulator memory.`); return true;
     },
-    onUpdate: (value) => { spectrumSnapshot = value; if (state.screenMode === "spectrum") renderScreen(); }
+    onUpdate: (value) => { spectrumSnapshot = value; if (["spectrum", "waterfall"].includes(state.screenMode)) renderScreen(); }
   });
   mountAudioLab();
   render();

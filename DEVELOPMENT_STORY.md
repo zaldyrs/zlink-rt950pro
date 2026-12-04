@@ -183,3 +183,18 @@ station detail and next selection worked, and satellite tracking displayed
 separate nominal uplink and downlink with unavailable orbital data. The test
 restored the prior range and station selection. Screenshots were inspected in
 the browser but not saved to the repository; visual acceptance remains open.
+
+## Receiver waterfall and radar range — 2026-12-05
+
+M2/M4: the browser's 240 × 320 receiver preview lacked a waterfall, although
+the larger synthetic laboratory had one. Added a preview that draws the
+laboratory's actual generated sweep-history rows and shares its span and
+run/hold state; its softkeys use the same marker and tuning model as the larger
+plot. No past sweeps are invented when the history is empty. Added a shared
+relative-level palette. The large synthetic radar previously placed out-of-range
+stations on its outer edge; it now omits them and breaks trails across missing
+out-of-range points. This changes neither hardware nor existing stored data.
+
+These views remain synthetic, uncalibrated browser demonstrations; no actual
+RF sweep, device control, screenshot acceptance or hardware timing is proven.
+The commit containing this entry records the implementation.

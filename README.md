@@ -13,7 +13,7 @@ that writes to a radio.
 - Local channel memory, receiver seek/save, APRS radar/setup and separate
   satellite TX/RX controls.
 - A synthetic swept-level spectrum and waterfall, peak hold/seek, marker tuning,
-  receiver memory favorites, CSV export and a 240×320 scope preview. These are
+  receiver memory favorites, CSV export and 240×320 scope/waterfall previews. These are
   not live RF, I/Q or calibrated measurements; see [SDR feasibility](docs/SDR_FEASIBILITY.md).
 - A browser-only audio FFT and adjustable low-pass using generated tones.
 - An approved visual reference and partial dark-theme radio UI previews,

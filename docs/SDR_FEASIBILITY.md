@@ -53,6 +53,11 @@ strength, sample update interval and scope traces do not represent hardware
 support or actual RF. The browser model is intentionally independent from the
 Rust core and from the radio.
 
+The native-sized browser preview now has a waterfall of the same synthetic
+sweep history as the larger plot. Its run/hold and span controls operate on that
+browser generator, not a radio; the number of visible rows reflects only
+generated sweeps and is not a measured scan speed.
+
 The audio lab runs a 1,024-sample Hann-windowed FFT at a simulated 48 kHz
 sample rate and displays generated tones from 0–6 kHz, in mathematical dBFS.
 Its optional one-pole low-pass is a software demonstrator; it is not calibrated

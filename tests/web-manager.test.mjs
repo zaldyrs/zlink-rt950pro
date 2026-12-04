@@ -43,6 +43,9 @@ test("radar plot stays within its drawable field and responds to heading mode", 
   const heading = radarPoint(station, 10, "heading");
   assert.ok(north.x > .5 && north.x < .94 && north.y > .49 && north.y < .51);
   assert.notDeepEqual(north, heading);
+  assert.equal(radarPoint({ bearing: 90, distance: 11 }, 10, "north"), null);
+  assert.equal(radarPoint({ bearing: 360, distance: 1 }, 10, "north"), null);
+  assert.equal(radarPoint(station, 0, "north"), null);
 });
 
 test("seek catalog returns independent result sets", () => {

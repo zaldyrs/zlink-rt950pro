@@ -5,6 +5,9 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Add a native-sized synthetic waterfall showing the actual browser sweep
+  history, with span and run/hold controls, and activate spectrum marker and
+  tuning softkeys. Hide out-of-range stations in the larger synthetic radar.
 - Expand the approved-style radio preview with separate APRS radar, station
   details and setup plus satellite selection, tracking and Doppler screens.
   Add synthetic radar zoom/orientation and station selection, alongside

@@ -1,4 +1,4 @@
-import { clampCenter, detectPeaks, findPeakIndex, makeSyntheticSweep, PRESETS, RECEIVER_MODES, SPANS_HZ, STEPS_HZ, sweepCsv, updatePeakHold } from "./spectrum.js";
+import { clampCenter, detectPeaks, findPeakIndex, makeSyntheticSweep, PRESETS, RECEIVER_MODES, SPANS_HZ, STEPS_HZ, sweepCsv, updatePeakHold, waterfallColor } from "./spectrum.js";
 
 const formatHz = (hz) => (hz / 1_000_000).toFixed(5);
 const byId = (id) => document.getElementById(id);
@@ -19,7 +19,7 @@ export function mountSpectrum({ saveMemory, onUpdate }) {
   const graph = byId("spectrum-graph");
   const waterfall = byId("spectrum-waterfall");
   const status = (message) => { byId("spectrum-status").textContent = message; };
-  const snapshot = () => ({ centerHz, spanHz, mode, marker, samples });
+  const snapshot = () => ({ centerHz, spanHz, mode, marker, samples, rows, running: timer !== null });
 
   function notify() { if (onUpdate) onUpdate(snapshot()); }
   function updateReadout() {
@@ -62,11 +62,7 @@ export function mountSpectrum({ saveMemory, onUpdate }) {
     ctx.fillStyle = "#071a18"; ctx.fillRect(0, 0, w, h);
     const rowHeight = h / 48;
     rows.forEach((row, rowIndex) => row.forEach((sample, index) => {
-      const intensity = sample.level / 100;
-      const red = Math.round(4 + 240 * Math.max(0, (intensity - 0.55) / 0.45));
-      const green = Math.round(25 + 175 * intensity);
-      const blue = Math.round(32 + 100 * (1 - Math.abs(intensity - 0.45)));
-      ctx.fillStyle = `rgb(${red},${green},${blue})`;
+      ctx.fillStyle = waterfallColor(sample.level);
       ctx.fillRect(index * w / row.length, rowIndex * rowHeight, Math.ceil(w / row.length), Math.ceil(rowHeight));
     }));
   }
@@ -96,7 +92,7 @@ export function mountSpectrum({ saveMemory, onUpdate }) {
   }
   function pause() {
     if (timer !== null) clearInterval(timer);
-    timer = null; byId("spectrum-run").textContent = "Start sweeps"; byId("spectrum-run").setAttribute("aria-pressed", "false");
+    timer = null; byId("spectrum-run").textContent = "Start sweeps"; byId("spectrum-run").setAttribute("aria-pressed", "false"); notify();
   }
   function closeExpanded() {
     byId("spectrum-panel").classList.remove("is-expanded");
@@ -122,6 +118,7 @@ export function mountSpectrum({ saveMemory, onUpdate }) {
     if (timer !== null) { pause(); status("Synthetic sweeps paused."); return; }
     timer = setInterval(() => refresh({ advance: true }), 800);
     byId("spectrum-run").textContent = "Pause sweeps"; byId("spectrum-run").setAttribute("aria-pressed", "true");
+    notify();
     status("Synthetic sweeps running. The interval does not represent hardware performance.");
   });
   byId("spectrum-peak-hold").addEventListener("click", () => {

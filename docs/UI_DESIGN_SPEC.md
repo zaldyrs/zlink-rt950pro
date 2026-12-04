@@ -30,8 +30,8 @@ Browser CSS colors are not proof of display output.
 | 04 Memory | Browser edit/copy/search and partial native-sized list preview | Full native screen navigation, zone operations and radio persistence. |
 | 05 Scanning | Native-sized menu and browser synthetic seek | Actual VFO/memory/zone scans, settings and hardware behavior. |
 | 06 Receiver | Native-sized frequency/mode preview and synthetic tools | Full controls and verified hardware functionality. |
-| 07 Spectrum | Synthetic plot and preview | Reference comparison, physical sweep and signal measurement. |
-| 08 Waterfall | Synthetic browser waterfall | Native screen and real sampled sweeps. |
+| 07 Spectrum | Native-sized synthetic plot with span, marker and tuning controls | Reference comparison, physical sweep and signal measurement. |
+| 08 Waterfall | Native-sized synthetic sweep-history preview with span and run/hold controls | Full reference controls, visual acceptance and real sampled sweeps. |
 | 09 Decoder | Native-sized unavailable-mode list and generated-tone FFT | Decoders and real audio capture. |
 | 10 Radar | Native-sized synthetic radar with zoom, simulated orientation and selected station; browser canvas | Actual heading, GPS, packet input and visual acceptance. |
 | 11 Station detail | Native-sized synthetic detail and next-station selection | More fields, messaging and live data. |
