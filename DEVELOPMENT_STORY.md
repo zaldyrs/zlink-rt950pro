@@ -152,3 +152,10 @@ workflow produced two identically named artifacts and failed again. The Pages
 workflow now uses a distinct name per run attempt and waits for the named
 artifact to appear in the Actions API before deployment. The API wait is
 bounded; a later deployment result must be checked independently.
+
+Workflow fix `cfe12cf` passed run `47410489477`: tests, artifact metadata
+wait and deployment all succeeded. On the deployed page, profile selection,
+the expanded profile form, memory-screen navigation, channel edit/cancel and
+the disabled flash control were observed. Saving a profile or channel through
+the deployed UI was not exercised in that check; tests cover the underlying
+validation and list operations, not full browser persistence.

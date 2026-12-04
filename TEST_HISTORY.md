@@ -21,6 +21,7 @@
 | 2026-12-05 | Pages commit `468b4cb` | Pass, partial | Actions run 47408228130 passed tests and deployed. Browser checked Home to Communication, manual coordinate and Doppler results, and disabled flash control. No screenshot file or 18-screen visual acceptance. |
 | 2026-12-05 | Profiles and channel memory | Pass, local | 19 web tests pass, including profile persistence and backup migration, invalid profile rejection, channel edit and 128-entry boundary. Browser and on-radio behavior are separate checks. |
 | 2026-12-05 | Pages deployment run 47410115748 | Failed, corrected | Attempt 1 uploaded an artifact that was not immediately visible to deploy; retry found two same-name artifacts. Workflow changed to use attempt-specific names and wait for metadata. |
+| 2026-12-05 | Pages deployment run 47410489477 | Pass | Tests, artifact metadata wait and deployment passed at `cfe12cf`. Live browser showed profile selection/form, channel memory screen, edit/cancel, and disabled flash. Save/reload flow not checked in browser. |
 | 2026-12-04 | Hardware/USB/flashing | Not run by design | No hardware interaction is in scope for M0. |
 
 ## Test policy
