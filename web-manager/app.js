@@ -3,7 +3,8 @@ import { mountAudioLab } from "./audio-ui.js";
 import { stationGeometry, dopplerEstimate } from "./navigation.js";
 
 export const APP_VERSION = "0.6.0-alpha.0";
-export const STORAGE_KEY = "zlink-rt950pro.simulator.v1";
+export const STORAGE_KEY = "zlink-rt950pro.simulator.v2";
+export const LEGACY_STORAGE_KEY = "zlink-rt950pro.simulator.v1";
 
 export const PROFILES = Object.freeze([
   { id: "A", name: "Profile A", band: "VHF", frequency: "145.50000", mode: "FM", bandwidth: "12.5 kHz", use: "Simplex calling" },
@@ -41,8 +42,9 @@ function deepCopy(value) {
 
 export function createInitialState() {
   return {
-    version: 1,
+    version: 2,
     activeProfile: "A",
+    profiles: deepCopy(PROFILES),
     screenMode: "home",
     memories: [
       { id: "mem-local", name: "Local calling", frequency: "145.50000", mode: "FM", zone: "VHF", offset: "0.00000", tone: "" },
@@ -65,6 +67,23 @@ export function normaliseFrequency(value) {
   return number.toFixed(5);
 }
 
+export function validateProfile(input) {
+  const original = PROFILES.find((profile) => profile.id === input?.id);
+  const frequency = normaliseFrequency(input?.frequency);
+  if (!original || !frequency || !["VHF", "UHF", "WIDE"].includes(input.band) ||
+      !["FM", "WFM", "AM", "USB", "LSB", "CW"].includes(input.mode) ||
+      !["12.5 kHz", "25 kHz", "200 kHz", "2.4 kHz"].includes(input.bandwidth)) return null;
+  return { ...original, frequency, band: input.band, mode: input.mode, bandwidth: input.bandwidth,
+    use: typeof input.use === "string" && input.use.length <= 32 ? input.use : "Local simulation" };
+}
+
+function validatedProfiles(profiles) {
+  if (!Array.isArray(profiles) || profiles.length !== PROFILES.length) return null;
+  const result = profiles.map(validateProfile);
+  if (result.some((profile) => !profile) || new Set(result.map((profile) => profile.id)).size !== PROFILES.length) return null;
+  return PROFILES.map((profile) => result.find((item) => item.id === profile.id));
+}
+
 export function validateMemory(input) {
   const frequency = normaliseFrequency(input.frequency);
   const name = String(input.name ?? "").trim().replace(/\s+/g, " ");
@@ -79,6 +98,18 @@ export function validateMemory(input) {
     tone: String(input.tone ?? "").trim().slice(0, 10),
     favorite: input.favorite === true
   };
+}
+
+// The browser's storage limit is also enforced by the backup importer.
+export function updateMemoryList(memories, memory, editId = null) {
+  if (!Array.isArray(memories) || !memory || typeof memory.id !== "string" || !memory.id || !validateMemory(memory)) throw new Error("Invalid memory.");
+  if (editId !== null) {
+    if (memory.id !== editId || !memories.some((item) => item.id === editId)) throw new Error("Channel to edit was not found.");
+    return memories.map((item) => item.id === editId ? memory : item);
+  }
+  if (memories.length >= 128) throw new Error("The simulator supports at most 128 channels.");
+  if (memories.some((item) => item.id === memory.id)) throw new Error("Duplicate channel identifier.");
+  return [...memories, memory];
 }
 
 function normaliseOffset(value) {
@@ -108,7 +139,7 @@ export function firmwareGate() {
 // Imports must be validated before touching the current state. Unlike normal
 // startup recovery, an invalid backup must never silently become defaults.
 export function parseBackup(candidate) {
-  if (!candidate || typeof candidate !== "object" || Array.isArray(candidate) || candidate.version !== 1 ||
+  if (!candidate || typeof candidate !== "object" || Array.isArray(candidate) || ![1, 2].includes(candidate.version) ||
       !PROFILES.some((profile) => profile.id === candidate.activeProfile) ||
       !Array.isArray(candidate.memories) || candidate.memories.length > 128 ||
       !candidate.aprs || typeof candidate.aprs !== "object" || !Array.isArray(candidate.aprs.stations) ||
@@ -116,6 +147,9 @@ export function parseBackup(candidate) {
       !candidate.radar || !validRange(candidate.radar.rangeKm) ||
       !["north", "heading"].includes(candidate.radar.orientation)) {
     throw new Error("Unsupported or incomplete simulator backup.");
+  }
+  if ((candidate.version === 2 || candidate.profiles !== undefined) && !validatedProfiles(candidate.profiles)) {
+    throw new Error("Invalid or incomplete radio profiles.");
   }
   const ids = new Set();
   for (const memory of candidate.memories) {
@@ -141,13 +175,14 @@ export function parseBackup(candidate) {
 
 function cleanState(candidate) {
   const base = createInitialState();
-  if (!candidate || candidate.version !== 1 || !PROFILES.some((profile) => profile.id === candidate.activeProfile)) return base;
+  if (!candidate || ![1, 2].includes(candidate.version) || !PROFILES.some((profile) => profile.id === candidate.activeProfile)) return base;
   const memories = Array.isArray(candidate.memories) ? candidate.memories.map(validateMemory).filter(Boolean).slice(0, 128) : base.memories;
   const stations = Array.isArray(candidate.aprs?.stations) ? candidate.aprs.stations.filter(validStation).slice(0, 256) : base.aprs.stations;
   return {
     ...base,
     activeProfile: candidate.activeProfile,
-    screenMode: ["home", "communication", "receiver", "spectrum", "navigation", "settings", "connection"].includes(candidate.screenMode) ? candidate.screenMode : base.screenMode,
+    profiles: validatedProfiles(candidate.profiles) || base.profiles,
+    screenMode: ["home", "communication", "memory", "receiver", "spectrum", "navigation", "settings", "connection"].includes(candidate.screenMode) ? candidate.screenMode : base.screenMode,
     memories,
     radar: { rangeKm: validRange(candidate.radar?.rangeKm) ? Number(candidate.radar.rangeKm) : base.radar.rangeKm, orientation: candidate.radar?.orientation === "heading" ? "heading" : "north", selectedStation: String(candidate.radar?.selectedStation || "") },
     aprs: { ...base.aprs, ...pickAprs(candidate.aprs), stations },
@@ -181,29 +216,52 @@ function escapeHtml(value) {
 }
 
 function loadState() {
-  try { return cleanState(JSON.parse(localStorage.getItem(STORAGE_KEY))); } catch { return createInitialState(); }
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
+    return cleanState(JSON.parse(stored));
+  } catch { return createInitialState(); }
 }
 
 function boot() {
   let state = loadState();
   let spectrumSnapshot = null;
   let spectrum = null;
+  let editingMemoryId = null;
   const byId = (id) => document.getElementById(id);
-  const activeProfile = () => PROFILES.find((profile) => profile.id === state.activeProfile) || PROFILES[0];
+  const activeProfile = () => state.profiles.find((profile) => profile.id === state.activeProfile) || state.profiles[0];
   const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   const setStatus = (message) => { byId("action-status").textContent = message; };
+  const memoryStatus = (message) => { byId("memory-status").textContent = message; setStatus(message); };
+  const newMemoryId = () => {
+    let id;
+    do { id = `mem-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`; } while (state.memories.some((memory) => memory.id === id));
+    return id;
+  };
+  const storeMemories = (next) => {
+    const previous = state.memories;
+    state.memories = next;
+    try { save(); return true; } catch { state.memories = previous; memoryStatus("Could not save channel to browser storage; no changes were made."); return false; }
+  };
+  const cancelMemoryEdit = () => {
+    editingMemoryId = null; byId("memory-form").reset(); byId("memory-submit").textContent = "Save memory"; byId("memory-cancel").hidden = true;
+  };
 
   function render() {
     const profile = activeProfile();
-    byId("profiles").innerHTML = PROFILES.map((item) => `<button class="profile-button" role="tab" aria-selected="${item.id === state.activeProfile}" data-profile="${item.id}" type="button"><strong>${item.id}</strong><span>${escapeHtml(item.band)} · ${escapeHtml(item.mode)}</span></button>`).join("");
+    byId("profiles").innerHTML = state.profiles.map((item) => `<button class="profile-button" role="tab" aria-selected="${item.id === state.activeProfile}" data-profile="${item.id}" type="button"><strong>${item.id}</strong><span>${escapeHtml(item.band)} · ${escapeHtml(item.mode)}</span></button>`).join("");
     byId("active-profile-name").textContent = profile.name;
     byId("active-profile-badge").textContent = profile.band;
     byId("active-frequency").textContent = profile.frequency;
     byId("active-mode").textContent = profile.mode;
     byId("active-bandwidth").textContent = profile.bandwidth;
     byId("active-use").textContent = profile.use;
+    const profileForm = byId("profile-form");
+    for (const key of ["frequency", "mode", "band", "bandwidth"]) profileForm.elements[key].value = profile[key];
+    byId("profile-form-title").textContent = `Edit profile ${profile.id}`;
     byId("memory-count").textContent = `${state.memories.length} ${state.memories.length === 1 ? "channel" : "channels"}`;
-    byId("memory-rows").innerHTML = state.memories.length ? state.memories.map((memory) => `<tr><td title="${escapeHtml(memory.zone)} · ${escapeHtml(memory.offset)} · ${escapeHtml(memory.tone)}">${escapeHtml(memory.name)}</td><td>${escapeHtml(memory.frequency)}</td><td>${escapeHtml(memory.mode)}</td><td><button class="button button-quiet favorite-button" data-favorite-memory="${escapeHtml(memory.id)}" type="button" aria-pressed="${Boolean(memory.favorite)}" aria-label="Favorite ${escapeHtml(memory.name)}">${memory.favorite ? "★" : "☆"}</button></td><td><button class="button button-quiet memory-tune" data-tune-memory="${escapeHtml(memory.id)}" type="button" aria-label="Tune simulator to ${escapeHtml(memory.name)}">Tune</button> <button class="icon-button" data-delete-memory="${escapeHtml(memory.id)}" type="button" aria-label="Delete ${escapeHtml(memory.name)}">Delete</button></td></tr>`).join("") : "<tr><td colspan=\"5\" class=\"muted\">No saved channels.</td></tr>";
+    const search = byId("memory-search").value.trim().toLowerCase();
+    const visible = state.memories.filter((memory) => `${memory.name} ${memory.frequency} ${memory.zone}`.toLowerCase().includes(search));
+    byId("memory-rows").innerHTML = visible.length ? visible.map((memory) => `<tr><td title="${escapeHtml(memory.zone)} · ${escapeHtml(memory.offset)} · ${escapeHtml(memory.tone)}">${escapeHtml(memory.name)}</td><td>${escapeHtml(memory.frequency)}</td><td>${escapeHtml(memory.mode)}</td><td><button class="button button-quiet favorite-button" data-favorite-memory="${escapeHtml(memory.id)}" type="button" aria-pressed="${Boolean(memory.favorite)}" aria-label="Favorite ${escapeHtml(memory.name)}">${memory.favorite ? "★" : "☆"}</button></td><td><button class="button button-quiet memory-tune" data-tune-memory="${escapeHtml(memory.id)}" type="button" aria-label="Tune simulator to ${escapeHtml(memory.name)}">Tune</button> <button class="button button-quiet memory-tune" data-edit-memory="${escapeHtml(memory.id)}" type="button" aria-label="Edit ${escapeHtml(memory.name)}">Edit</button> <button class="button button-quiet memory-tune" data-copy-memory="${escapeHtml(memory.id)}" type="button" aria-label="Copy ${escapeHtml(memory.name)}">Copy</button> <button class="icon-button" data-delete-memory="${escapeHtml(memory.id)}" type="button" aria-label="Delete ${escapeHtml(memory.name)}">Delete</button></td></tr>`).join("") : "<tr><td colspan=\"5\" class=\"muted\">No matching channels.</td></tr>";
     byId("seek-results").innerHTML = state.lastSeek.map((item, index) => `<article class="seek-card"><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.frequency)} · ${escapeHtml(item.mode)}</p><span class="signal">${escapeHtml(item.signal)} simulated</span><button class="button button-quiet" data-save-seek="${index}" type="button">Save to memory</button></article>`).join("") || "<p class=\"muted\">Select Seek band to populate the receiver scan.</p>";
     byId("radar-range").value = String(state.radar.rangeKm);
     byId("radar-orientation").value = state.radar.orientation;
@@ -231,7 +289,8 @@ function boot() {
     const profile = activeProfile();
     const screen = {
       home: { label: "HOME / MAIN MENU", html: `<div class="screen-home-note">SIMULATOR · GPS unavailable<br>Choose an application</div><div class="screen-home-grid"><button data-screen-link="communication"><b>▣</b>Comm</button><button data-screen-link="receiver"><b>∿</b>Receiver</button><button data-screen-link="navigation"><b>✦</b>Satellite</button><button data-screen-link="navigation"><b>◎</b>APRS</button><button data-screen-link="settings"><b>⚙</b>Settings</button><button data-screen-link="connection"><b>▤</b>Web</button></div>` },
-      communication: { label: "COMMUNICATION · VFO", html: `${PROFILES.map((p) => `<div class="screen-profile ${p.id === state.activeProfile ? "active" : ""}"><b>${p.id}</b><strong>${escapeHtml(p.frequency)}</strong><span>${escapeHtml(p.mode)}</span></div>`).join("")}<div class="screen-highlight">SIMULATED · TX OFF</div>` },
+      communication: { label: "COMMUNICATION · VFO", html: `${state.profiles.map((p) => `<div class="screen-profile ${p.id === state.activeProfile ? "active" : ""}"><b>${p.id}</b><strong>${escapeHtml(p.frequency)}</strong><span>${escapeHtml(p.mode)}</span></div>`).join("")}<div class="screen-highlight">SIMULATED · TX OFF</div><button class="screen-nav" data-screen-link="memory" type="button">MEM · channel memory</button>` },
+      memory: { label: "CHANNEL MEMORY", html: `${state.memories.length ? state.memories.slice(0, 6).map((m, i) => `<div class="screen-memory ${i === 0 ? "selected" : ""}"><b>${String(i + 1).padStart(3, "0")}</b> <span>${escapeHtml(m.name)}</span><small>${escapeHtml(m.frequency)}</small></div>`).join("") : '<div class="screen-row">No saved channels</div>'}<p class="screen-home-note">${state.memories.length > 6 ? `Showing 6 of ${state.memories.length}. ` : ""}Edit in browser memory.</p><button class="screen-nav" data-screen-link="communication" type="button">BACK · communication</button>` },
       receiver: { label: "UNIVERSAL RECEIVER", html: `<div class="screen-row"><span>MODE</span><b>${escapeHtml(profile.mode)}</b></div><div class="screen-row"><span>STEP</span><b>12.5 kHz</b></div><div class="screen-row"><span>SEEK</span><b>WEB SIM</b></div><div class="screen-highlight">SELECT: seek / save</div>` },
       spectrum: { label: "SPECTRUM · SYNTHETIC", html: spectrumSnapshot ? `<div class="screen-row"><span>SWEEP</span><b>${escapeHtml(spectrumSnapshot.mode)} · SIM</b></div><div class="screen-frequency">${(spectrumSnapshot.centerHz / 1_000_000).toFixed(5)}</div><div class="screen-row"><span>SPAN</span><b>${spectrumSnapshot.spanHz / 1000} kHz</b></div><svg viewBox="0 0 200 75" role="img" aria-label="Synthetic swept signal" width="200" height="75"><rect width="200" height="75" fill="#153b35"/><polyline fill="none" stroke="#c5ed5d" stroke-width="2" points="${spectrumSnapshot.samples.map((s, i) => `${(i * 2).toFixed(0)},${(72 - s.level * .68).toFixed(0)}`).join(" ")}"/></svg><div class="screen-highlight">NO LIVE RF DATA</div>` : `<div class="screen-highlight">SIMULATOR ONLY</div>` },
       navigation: { label: "NAVIGATION & SAT", html: `<div class="screen-row"><span>APRS</span><b>${state.aprs.stations.length} stations</b></div><div class="screen-row"><span>SAT</span><b>${escapeHtml(state.satellite.name)}</b></div><div class="screen-row"><span>GPS</span><b>SIMULATION</b></div><div class="screen-highlight">TRACK: not connected</div>` },
@@ -265,10 +324,27 @@ function boot() {
   }
 
   function handleMemorySubmit(event) {
-    event.preventDefault(); const form = new FormData(event.currentTarget); const memory = validateMemory(Object.fromEntries(form));
-    if (!memory) { setStatus("Memory not saved: use a name up to 18 characters and a frequency from 0.5 to 1300 MHz."); return; }
-    state.memories = [...state.memories, memory]; save(); event.currentTarget.reset(); render(); setStatus(`Saved ${memory.name} to local simulator memory.`);
+    event.preventDefault();
+    const existing = state.memories.find((item) => item.id === editingMemoryId);
+    const memory = validateMemory({ ...Object.fromEntries(new FormData(event.currentTarget)), id: editingMemoryId || newMemoryId(), favorite: existing?.favorite });
+    if (!memory) { memoryStatus("Memory not saved: use a name up to 18 characters and a frequency from 0.5 to 1300 MHz."); return; }
+    try {
+      const next = updateMemoryList(state.memories, memory, editingMemoryId);
+      if (!storeMemories(next)) return;
+      cancelMemoryEdit(); render(); memoryStatus(`Saved ${memory.name} to local simulator memory.`);
+    } catch (error) { memoryStatus(error.message); }
   }
+
+  byId("profile-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = Object.fromEntries(new FormData(event.currentTarget));
+    const profile = validateProfile({ ...input, id: state.activeProfile, use: "Local simulation" });
+    if (!profile) { byId("profile-status").textContent = "Profile not saved: check frequency, band, mode and bandwidth."; return; }
+    const previous = state.profiles;
+    state.profiles = previous.map((item) => item.id === profile.id ? profile : item);
+    try { save(); } catch { state.profiles = previous; byId("profile-status").textContent = "Could not save to browser storage; profile was not changed."; return; }
+    render(); byId("profile-status").textContent = `Saved profile ${profile.id} locally. No radio was changed.`;
+  });
 
   function handleAprsSubmit(event) {
     event.preventDefault(); const form = event.currentTarget; const data = Object.fromEntries(new FormData(form));
@@ -285,15 +361,40 @@ function boot() {
 
   byId("profiles").addEventListener("click", (event) => { const button = event.target.closest("[data-profile]"); if (!button) return; state.activeProfile = button.dataset.profile; save(); render(); });
   byId("seek-button").addEventListener("click", () => { state.lastSeek = stationsForBand(activeProfile().band); save(); render(); setStatus(`Loaded ${state.lastSeek.length} simulated ${activeProfile().band} receiver results.`); });
-  byId("seek-results").addEventListener("click", (event) => { const button = event.target.closest("[data-save-seek]"); if (!button) return; const memory = validateMemory(state.lastSeek[Number(button.dataset.saveSeek)]); if (memory) { state.memories.push(memory); save(); render(); setStatus(`Saved ${memory.name} from seek results.`); } });
+  byId("seek-results").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-save-seek]"); if (!button) return;
+    const entry = state.lastSeek[Number(button.dataset.saveSeek)]; if (!entry) return;
+    const memory = validateMemory({ ...entry, id: newMemoryId() });
+    try { if (memory && storeMemories(updateMemoryList(state.memories, memory))) { render(); memoryStatus(`Saved ${memory.name} from simulated seek results.`); } }
+    catch (error) { memoryStatus(error.message); }
+  });
   byId("memory-rows").addEventListener("click", (event) => {
     const tune = event.target.closest("[data-tune-memory]");
     if (tune) { const memory = state.memories.find((item) => item.id === tune.dataset.tuneMemory); if (memory && spectrum?.recall(memory)) setStatus(`Tuned the synthetic receiver to ${memory.name}.`); return; }
+    const edit = event.target.closest("[data-edit-memory]");
+    if (edit) {
+      const memory = state.memories.find((item) => item.id === edit.dataset.editMemory); if (!memory) return;
+      editingMemoryId = memory.id; const form = byId("memory-form");
+      for (const key of ["name", "frequency", "mode", "zone", "offset", "tone"]) form.elements[key].value = memory[key];
+      byId("memory-submit").textContent = "Update memory"; byId("memory-cancel").hidden = false;
+      memoryStatus(`Editing ${memory.name}.`); form.elements.name.focus(); return;
+    }
+    const copy = event.target.closest("[data-copy-memory]");
+    if (copy) {
+      const source = state.memories.find((item) => item.id === copy.dataset.copyMemory); if (!source) return;
+      const memory = { ...source, id: newMemoryId(), name: `${source.name.slice(0, 13)} copy` };
+      try { if (storeMemories(updateMemoryList(state.memories, memory))) { render(); memoryStatus(`Copied ${source.name} locally.`); } }
+      catch (error) { memoryStatus(error.message); } return;
+    }
     const favorite = event.target.closest("[data-favorite-memory]");
-    if (favorite) { state.memories = state.memories.map((memory) => memory.id === favorite.dataset.favoriteMemory ? { ...memory, favorite: !memory.favorite } : memory); save(); render(); setStatus("Updated local favorite."); return; }
-    const button = event.target.closest("[data-delete-memory]"); if (!button) return; state.memories = state.memories.filter((memory) => memory.id !== button.dataset.deleteMemory); save(); render(); setStatus("Deleted one local memory entry.");
+    if (favorite) { const next = state.memories.map((memory) => memory.id === favorite.dataset.favoriteMemory ? { ...memory, favorite: !memory.favorite } : memory); if (storeMemories(next)) { render(); memoryStatus("Updated local favorite."); } return; }
+    const button = event.target.closest("[data-delete-memory]"); if (!button) return;
+    const memory = state.memories.find((item) => item.id === button.dataset.deleteMemory); if (!memory || !window.confirm(`Delete ${memory.name} from browser memory?`)) return;
+    if (storeMemories(state.memories.filter((item) => item.id !== memory.id))) { if (editingMemoryId === memory.id) cancelMemoryEdit(); render(); memoryStatus("Deleted one local memory entry."); }
   });
   byId("memory-form").addEventListener("submit", handleMemorySubmit);
+  byId("memory-cancel").addEventListener("click", () => { cancelMemoryEdit(); memoryStatus("Channel edit cancelled."); });
+  byId("memory-search").addEventListener("input", render);
   byId("aprs-form").addEventListener("submit", handleAprsSubmit);
   byId("satellite-form").addEventListener("submit", handleSatelliteSubmit);
   byId("geometry-form").addEventListener("submit", (event) => {
@@ -327,12 +428,12 @@ function boot() {
         setStatus("Import cancelled; current data was not changed.");
       } else {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(restored));
-        state = restored; render(); setStatus("Imported local simulator JSON.");
+        state = restored; cancelMemoryEdit(); render(); setStatus("Imported local simulator JSON.");
       }
     } catch (error) { setStatus(`Import failed; current data was not changed. ${error.message}`); }
     event.target.value = "";
   });
-  byId("reset-button").addEventListener("click", () => { if (!window.confirm("Reset only the browser-local Z-Link simulator data?")) return; state = createInitialState(); save(); render(); setStatus("Reset browser-local simulator data."); });
+  byId("reset-button").addEventListener("click", () => { if (!window.confirm("Reset only the browser-local Z-Link simulator data?")) return; state = createInitialState(); save(); cancelMemoryEdit(); render(); setStatus("Reset browser-local simulator data."); });
   spectrum = mountSpectrum({
     saveMemory: (input) => {
       if (state.memories.length >= 128) return false;

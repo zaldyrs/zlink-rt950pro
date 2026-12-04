@@ -125,3 +125,21 @@ coordinate geometry, manual Doppler and the disabled flash control. The
 reference remains only partially implemented and no screenshot was saved.
 The M0 reference index now separates upstream pin, memory, RF and licence notes
 while keeping incomplete source reviews and hardware validation explicit.
+
+## Independent browser profiles and channel memory — 2026-12-05
+
+M2/M3: the prior A/B/C values were fixed sample constants, and channels could
+only be added or deleted. Added independent browser-local profile editing for
+frequency, mode, bandwidth and simulated seek catalog; a channel memory
+preview, edit/copy/search, deletion confirmation and the 128-channel limit.
+Profile and memory save failures roll back the attempted changes in memory.
+Version 2 backups retain profiles, reject incomplete or duplicate profiles,
+and import version 1 data with sample profile defaults. A separate v2 browser
+storage key prevents older open tabs from overwriting the new storage key;
+older tabs are not synchronized and cannot import v2 backups.
+
+Local `npm run test:web` passed 19 tests, including v1 migration, v2 round-trip,
+profile rejection and channel limit. The seek catalog, profiles and preview
+remain simulation data, with no device connection. Full profile settings,
+zone editing, native UI acceptance and hardware validation remain open. The
+commit containing this entry records these changes.

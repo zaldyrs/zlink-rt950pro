@@ -5,6 +5,9 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Add independent browser-local A/B/C profile editing, a native-sized channel
+  memory preview, channel edit/copy/search, deletion confirmation and storage
+  limit handling. Add version 2 profile backups and version 1 migration.
 - Save the approved UI reference, document screen-level gaps, align the roadmap
   with M0–M10, and begin the dark-theme home and A/B/C communication preview.
 - Add manual spherical distance/bearing and first-order Doppler calculators;

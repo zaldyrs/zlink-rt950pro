@@ -8,7 +8,8 @@ that writes to a radio.
 
 ## What is here now
 
-- A static Web Manager/simulator with A, B and C radio profiles.
+- A static Web Manager/simulator with independently editable browser-local A,
+  B and C frequencies, modes, bandwidths and sample seek catalogs.
 - Local channel memory, receiver seek/save, APRS radar/setup and separate
   satellite TX/RX controls.
 - A synthetic swept-level spectrum and waterfall, peak hold/seek, marker tuning,
@@ -19,7 +20,8 @@ that writes to a radio.
   most reference screens still need implementation and visual acceptance.
 - Manual coordinate distance/bearing and approximate Doppler calculators. They
   do not provide GPS, satellite prediction or control a radio.
-- Browser-local configuration persistence and JSON export/import.
+- Browser-local configuration persistence, channel edit/copy/search and JSON
+  export/import. Version 2 imports legacy version 1 simulator backups.
 - A hard-disabled firmware-update area. There is deliberately no WebUSB,
   WebSerial or flashing code.
 - A pinned M0 audit of Ferrite `v0.9.10` as a hardware reference only.

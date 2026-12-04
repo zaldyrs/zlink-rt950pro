@@ -53,6 +53,18 @@
             <div><dt>Use</dt><dd id="active-use">Simplex calling</dd></div>
           </dl>
           <p class="sim-note">Display values are a local simulation, not a radio readout.</p>
+          <details>
+            <summary id="profile-form-title">Edit profile A</summary>
+            <p class="sim-note">Browser simulation only. Band selects the sample seek catalog and does not validate radio support.</p>
+            <form id="profile-form" class="profile-form">
+              <label>Frequency MHz<input name="frequency" inputmode="decimal" required></label>
+              <label>Mode<select name="mode"><option>FM</option><option>WFM</option><option>AM</option><option>USB</option><option>LSB</option><option>CW</option></select></label>
+              <label>Sample seek band<select name="band"><option>VHF</option><option>UHF</option><option>WIDE</option></select></label>
+              <label>Bandwidth<select name="bandwidth"><option>12.5 kHz</option><option>25 kHz</option><option>200 kHz</option><option>2.4 kHz</option></select></label>
+              <button class="button button-secondary" type="submit">Save profile locally</button>
+            </form>
+            <p id="profile-status" class="sim-note" role="status"></p>
+          </details>
           <div class="handheld-shell" aria-label="240 by 320 radio UI simulator">
             <div class="radio-screen">
               <div class="screen-status"><span>Z-LINK · SIM</span><span>GPS — &nbsp; BT —</span></div>
@@ -63,6 +75,7 @@
             <div class="screen-controls" role="group" aria-label="Simulated physical keypad modes">
               <button class="screen-button" data-screen-mode="home" type="button">HOME</button>
               <button class="screen-button" data-screen-mode="communication" type="button">COMM</button>
+              <button class="screen-button" data-screen-mode="memory" type="button">MEM</button>
               <button class="screen-button" data-screen-mode="receiver" type="button">RX</button>
               <button class="screen-button" data-screen-mode="spectrum" type="button">SCOPE</button>
               <button class="screen-button" data-screen-mode="navigation" type="button">NAV</button>
@@ -156,8 +169,11 @@
             <label>Zone<input name="zone" maxlength="14" placeholder="Local"></label>
             <label>Offset MHz<input name="offset" inputmode="decimal" placeholder="-0.60000"></label>
             <label>Tone / DCS<input name="tone" maxlength="10" placeholder="88.5"></label>
-            <button class="button button-secondary" type="submit">Save memory</button>
+            <button id="memory-submit" class="button button-secondary" type="submit">Save memory</button>
+            <button id="memory-cancel" class="button button-quiet" type="button" hidden>Cancel edit</button>
           </form>
+          <p id="memory-status" class="sim-note" role="status">Channels are saved only in this browser.</p>
+          <label>Search channels<input id="memory-search" type="search" placeholder="Name, frequency or zone"></label>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Name</th><th>Frequency</th><th>Mode</th><th>Favorite</th><th><span class="sr-only">Action</span></th></tr></thead>

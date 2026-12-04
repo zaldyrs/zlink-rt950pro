@@ -32,3 +32,10 @@
     SGP4 or a validated transceiver tuning solution. No hardware is controlled.
 13. **Radar heading and points are synthetic.** Heading-up rotates the sample
     data by a fixed illustrative heading; no GPS or compass is connected.
+14. **Browser profiles are partial.** Frequency, mode, bandwidth and a sample
+    seek catalog are stored locally. They do not check hardware support; power,
+    tones, offset and scan settings are not yet implemented per profile.
+15. **Backup version migration is one-way.** Version 2 reads old version 1
+    exports and migrates local state into a separate browser storage key on the
+    next save. Older simulator versions cannot read version 2 exports; older
+    tabs continue using the old key and their edits are not synchronized.

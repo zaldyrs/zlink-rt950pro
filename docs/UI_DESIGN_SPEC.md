@@ -26,8 +26,8 @@ Browser CSS colors are not proof of display output.
 | --- | --- | --- |
 | 01 Startup | Not implemented | Startup sequence, progress, diagnostics and electrical safety. |
 | 02 Home | Partial interactive preview, dark colors and six links | Approved icons, control focus/navigation, real status and visual acceptance. |
-| 03 Communication | Partial A/B/C rows and selection | Editable profiles, softkeys, accurate layout and hardware behavior. |
-| 04 Memory | Browser table | Native screen, edit/zones and radio persistence. |
+| 03 Communication | Partial A/B/C rows, selection and browser-local frequency/mode editing | Further profile fields, softkeys, accurate layout and hardware behavior. |
+| 04 Memory | Browser edit/copy/search and partial native-sized list preview | Full native screen navigation, zone operations and radio persistence. |
 | 05 Scanning | Synthetic seek panel | Native screen and scan controls. |
 | 06 Receiver | Partial preview and synthetic tools | Full screen and verified hardware functionality. |
 | 07 Spectrum | Synthetic plot and preview | Reference comparison, physical sweep and signal measurement. |
