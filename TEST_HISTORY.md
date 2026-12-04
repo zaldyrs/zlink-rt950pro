@@ -18,6 +18,7 @@
 | 2026-12-05 | Generated audio FFT and filter | Pass, local | 14 web tests passed. Browser preview showed a 3 kHz tone at −18.7 dBFS through the 500 Hz one-pole low-pass. No hardware audio tested. |
 | 2026-12-05 | Manual geometry and Doppler | Pass, local | 16 web tests passed, including cardinal/antimeridian, coincident/antipodal and approaching/receding input cases. No orbit or radio validation. |
 | 2026-12-05 | New UI local browser | Blocked | Isolated browser returned `ERR_CONNECTION_TIMED_OUT` for localhost; Pages verification and screenshots remain separate. |
+| 2026-12-05 | Pages commit `468b4cb` | Pass, partial | Actions run 47408228130 passed tests and deployed. Browser checked Home to Communication, manual coordinate and Doppler results, and disabled flash control. No screenshot file or 18-screen visual acceptance. |
 | 2026-12-04 | Hardware/USB/flashing | Not run by design | No hardware interaction is in scope for M0. |
 
 ## Test policy

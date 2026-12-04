@@ -118,3 +118,10 @@ check. Original Ferrite and the physical radio were not modified. The project
 still lacks an embedded image, validated backup/recovery, hardware testing and
 installation authorization. The commit containing this entry is the traceable
 record of this change; M9/M10 are not complete.
+
+The pushed UI change `468b4cb` passed GitHub Actions run `47408228130` and was
+deployed to Pages. A browser check exercised Home → Communication, manual
+coordinate geometry, manual Doppler and the disabled flash control. The
+reference remains only partially implemented and no screenshot was saved.
+The M0 reference index now separates upstream pin, memory, RF and licence notes
+while keeping incomplete source reviews and hardware validation explicit.
