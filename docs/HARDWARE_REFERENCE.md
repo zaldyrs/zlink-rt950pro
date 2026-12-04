@@ -11,6 +11,7 @@ or measurement of this user's unit and not a Z-Link implementation.
 - [RF architecture](RF_ARCHITECTURE.md)
 - [Licence audit](LICENSE_AUDIT.md)
 - [SDR feasibility](SDR_FEASIBILITY.md)
+- [Recovery materials inventory](RECOVERY_MATERIALS.md)
 
 The upstream [clock configuration](https://github.com/FerriteFW/ferrite/blob/b5fd2a7baa71a3cea2b58ac99e045617849b8c73/firmware/src/hal/clock.rs)
 describes an 8 MHz crystal, a 120 MHz normal core/AHB clock, 60 MHz APB buses,
@@ -35,13 +36,16 @@ The selected `.fbin` archive's CRC check, declared SPI SHA-256 and CRC-32,
 local backups with the same reported identity also passed archive/hash checks
 and had matching calibration-region hashes. These are file consistency checks,
 not an independent comparison with live calibration or a restore test. The
-selected archive contains SPI flash and a model marker, but no stock menu-icon
-file or complete MCU application/bootloader image. The source and completeness
+selected archive contains SPI flash and recorded model-marker bytes, but those
+marker bytes are blank. It has no stock menu-icon file or complete MCU
+application/bootloader image. The source and completeness
 of stock recovery material remain to be established. Backup bytes remain local.
 
-A separate local archive named for RT-950 V0.29 contains a `.BTF` candidate and
-passes its ZIP CRC check. Its provenance, compatibility with this unit and
-recovery behavior are unverified; the archive was not installed or modified.
+The local non-Pro RT-950 V0.29 candidate failed both model-tag checks. Separate
+local RT-950 Pro V0.27 and V0.29 candidates passed structural checks, as did a
+V0.30 SSB-patched candidate. None has verified provenance or demonstrated
+compatibility or recovery; no image was installed or modified. The candidates
+and pinned reference checks are recorded in [recovery materials](RECOVERY_MATERIALS.md).
 
 The upstream backup workflow can load a reader image via the bootloader. A
 reader's data access being read-only does not establish that installing the

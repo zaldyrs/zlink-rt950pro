@@ -31,6 +31,8 @@
 | 2026-12-05 | Connected radio identification | Pass, limited | Ferrite Console connected via CH340/115200; it reported v0.9.10 TX, protocol 1, and an ID matching the selected backup. Console was disconnected. No radio configuration or flash action requested. |
 | 2026-12-05 | Existing radio backup | Pass, file consistency only | Selected 4 MiB SPI image passes archive CRC and manifest SHA-256/CRC; calibration region nonblank. Two other matching-ID backups have matching calibration hashes. No live calibration comparison or restore; selected archive lacks stock icons and complete MCU image. |
 | 2026-12-05 | Local stock firmware candidate | Pass, archive integrity only | A local RT-950 V0.29 archive contains a `.BTF` and passes ZIP CRC; its provenance, device compatibility and recovery behavior are unverified. |
+| 2026-12-05 | Offline recovery candidates | Mixed | Pinned `btf.py` reference checks: non-Pro V0.29 failed both model tags; Pro V0.27, Pro V0.29 and V0.30 SSB-patched candidates passed structural checks. Authenticity, original version, compatibility and restore unverified. |
+| 2026-12-05 | Backup marker clarification | Checked | Selected archive has 16 marker bytes, but they are all `FF`, not a recognized stock model marker. Stock icons were absent from all three inspected backups. |
 | 2026-12-04 | Hardware/USB/flashing | Not run by design | No hardware interaction is in scope for M0. |
 
 ## Test policy

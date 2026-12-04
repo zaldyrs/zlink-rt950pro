@@ -69,3 +69,4 @@ Read the project record before working on a milestone:
 - [Test history](TEST_HISTORY.md)
 - [Known issues](KNOWN_ISSUES.md)
 - [Roadmap](ROADMAP.md)
+- [Recovery materials inventory](docs/RECOVERY_MATERIALS.md)

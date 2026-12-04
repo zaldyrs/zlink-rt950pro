@@ -44,5 +44,6 @@
     tabs continue using the old key and their edits are not synchronized.
 16. **Recovery remains unproven.** The user-selected radio backup passes local
     consistency checks and matches the radio's reported ID, but contains no
-    stock menu icons or complete MCU firmware/bootloader image. Stock recovery
+    stock menu icons or complete MCU firmware/bootloader image, and its recorded
+    model-marker bytes are blank. Stock recovery
     materials and an actual restoration procedure have not been validated.

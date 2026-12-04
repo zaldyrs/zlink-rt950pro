@@ -225,6 +225,22 @@ The upstream backup reader is loaded via the bootloader; its read-only data
 operations must not be confused with a non-invasive installation. It was not
 loaded. No Z-Link firmware image exists and physical deployment stays blocked.
 
+## Offline recovery-candidate inspection — 2026-12-05
+
+The connected radio remained disconnected from Console while the local recovery
+files were inspected. The non-Pro RT-950 V0.29 `.BTF` failed both RT-950 model
+tag checks from the pinned upstream reference. Distinct RT-950 Pro V0.27 and
+V0.29 candidates and a file labelled V0.30 SSB patch passed the same structural
+checks and did not contain the known Ferrite, reader or restorer markers. No
+file was flashed, modified or copied to this repository. Structural checks do
+not establish authenticity, originality, target compatibility or restoration.
+
+A closer manifest check corrected an earlier statement: the selected backup
+contains 16 recorded marker bytes, but they are all erased, not a recognized
+stock model marker. Stock icons were absent from all three local `.fbin` files
+examined. See `docs/RECOVERY_MATERIALS.md` for hashes and remaining gates. The
+commit containing this entry records the results.
+
 ## Receiver waterfall and radar range — 2026-12-05
 
 M2/M4: the browser's 240 × 320 receiver preview lacked a waterfall, although
