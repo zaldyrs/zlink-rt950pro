@@ -1,4 +1,4 @@
-import { AUDIO_FRAME, AUDIO_RATE, audioFft, lowPass, syntheticAudio } from "./audio-spectrum.js";
+import { AUDIO_FRAME, AUDIO_RATE, audioFft, lowPass, syntheticAudio } from "./audio-spectrum.js?v=zlink-build";
 
 export function mountAudioLab() {
   const element = (id) => document.getElementById(id);

@@ -1,4 +1,4 @@
-import { clampCenter, detectPeaks, findPeakIndex, makeSyntheticSweep, PRESETS, RECEIVER_MODES, SPANS_HZ, STEPS_HZ, sweepCsv, updatePeakHold, waterfallColor } from "./spectrum.js";
+import { clampCenter, detectPeaks, findPeakIndex, makeSyntheticSweep, PRESETS, RECEIVER_MODES, SPANS_HZ, STEPS_HZ, sweepCsv, updatePeakHold, waterfallColor } from "./spectrum.js?v=zlink-build";
 
 const formatHz = (hz) => (hz / 1_000_000).toFixed(5);
 const byId = (id) => document.getElementById(id);

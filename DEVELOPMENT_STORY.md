@@ -198,3 +198,10 @@ out-of-range points. This changes neither hardware nor existing stored data.
 These views remain synthetic, uncalibrated browser demonstrations; no actual
 RF sweep, device control, screenshot acceptance or hardware timing is proven.
 The commit containing this entry records the implementation.
+
+The initial `69d055b` deployment passed Actions, but a browser loaded the older
+unversioned JavaScript and did not show the new softkey. To avoid mixing cached
+modules after future releases, the Pages workflow now copies the static site to
+a temporary artifact and replaces `?v=zlink-build` asset markers with the
+commit SHA in HTML and module imports. The repository source stays usable for
+local previews; the generated artifact is verified in its own deployment.

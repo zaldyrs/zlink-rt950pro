@@ -42,9 +42,15 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Prepare versioned web assets
+        run: |
+          mkdir -p "$RUNNER_TEMP/zlink-pages"
+          cp -R web-manager/. "$RUNNER_TEMP/zlink-pages/"
+          find "$RUNNER_TEMP/zlink-pages" -type f \( -name '*.html' -o -name '*.js' \) \
+            -exec sed -i "s/?v=zlink-build/?v=$GITHUB_SHA/g" {} +
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web-manager
+          path: ${{ runner.temp }}/zlink-pages
           name: github-pages-${{ github.run_attempt }}
       - name: Wait for Pages artifact metadata
         env:

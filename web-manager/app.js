@@ -1,8 +1,8 @@
-import { mountSpectrum } from "./spectrum-ui.js";
-import { mountAudioLab } from "./audio-ui.js";
-import { stationGeometry, dopplerEstimate } from "./navigation.js";
-import { nextRadarRange, nextStationId, radarMarkers, SCREEN_MODES } from "./screen-model.js";
-import { waterfallColor, SPANS_HZ } from "./spectrum.js";
+import { mountSpectrum } from "./spectrum-ui.js?v=zlink-build";
+import { mountAudioLab } from "./audio-ui.js?v=zlink-build";
+import { stationGeometry, dopplerEstimate } from "./navigation.js?v=zlink-build";
+import { nextRadarRange, nextStationId, radarMarkers, SCREEN_MODES } from "./screen-model.js?v=zlink-build";
+import { waterfallColor, SPANS_HZ } from "./spectrum.js?v=zlink-build";
 
 export const APP_VERSION = "0.6.0-alpha.0";
 export const STORAGE_KEY = "zlink-rt950pro.simulator.v2";
