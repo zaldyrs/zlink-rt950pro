@@ -27,7 +27,8 @@ that writes to a radio.
   WebSerial or flashing code.
 - A pinned M0 audit of Ferrite `v0.9.10` as a hardware reference only.
 - An original, hardware-independent Rust core modelling three profiles and
-  rejecting every transmit request. It is not a firmware image.
+  rejecting every transmit request. It now includes an abstract startup and
+  failure sequence; neither is a firmware image or electrical safety proof.
 
 Use the [GitHub Pages simulator](https://zaldyrs.github.io/zlink-rt950pro/).
 For a local preview, serve `web-manager/` over HTTP (for example,

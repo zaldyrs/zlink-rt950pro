@@ -5,6 +5,8 @@
 //! This crate does not initialize a board, control RF, or produce a firmware
 //! image. Transmit is intentionally unavailable in this milestone.
 
+pub mod startup;
+
 /// A UI profile identifier; it does not imply a physical receiver allocation.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ProfileId {

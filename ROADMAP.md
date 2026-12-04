@@ -6,7 +6,7 @@ hardware deliverable. Milestone numbers below supersede the earlier labels.
 | Milestone | Current status | Remaining work |
 | --- | --- | --- |
 | M0 — hardware and licensing audit | In progress | Reference commit and licence pinned; more evidence needed for clocks, interrupt priorities, DMA, complete storage map, packaging, recovery and third-party licences. Physical mappings remain unverified. |
-| M1 — independent firmware foundation | In progress | `no_std` profile model and host tests exist. Design board abstraction and electrically verified TX-safe startup; no firmware target or image exists. |
+| M1 — independent firmware foundation | In progress | `no_std` profile and startup/failure models have host tests. Design board abstraction and electrically verified TX-safe startup; no firmware target or image exists. |
 | M2 — approved UI and simulator | In progress | Original approved composite saved; several native-sized communication, APRS and satellite previews exist. Complete every screen, navigation and visual comparison; capture actual screenshots and measure device resources. |
 | M3 — communication, memory and scanning | In progress | Browser-only independent editable profiles, local channel editing/copy/search and synthetic seek exist. More profile settings, zone operations, scanning and persistence on hardware remain. |
 | M4 — universal receiver and SDR | In progress | Synthetic sweep/waterfall and generated-audio FFT exist; real chip routing, audio capture, decoders, performance and I/Q path are unverified. See `docs/SDR_FEASIBILITY.md`. |

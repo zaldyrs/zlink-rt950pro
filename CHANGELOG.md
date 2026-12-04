@@ -5,6 +5,8 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Add an independent host-only startup model with ordered initialization,
+  fail-stop recovery and unconditional transmit refusal; no hardware support.
 - Add a native-sized synthetic waterfall showing the actual browser sweep
   history, with span and run/hold controls, and activate spectrum marker and
   tuning softkeys. Hide out-of-range stations in the larger synthetic radar.

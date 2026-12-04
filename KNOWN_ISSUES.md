@@ -19,6 +19,8 @@
    some settings validation and schema migrations remain incomplete.
 9. **Software TX inhibit is not electrical proof.** The core has no hardware
    abstraction or physical outputs and cannot ensure a real PA is disabled.
+   Startup model acknowledgements are not electrical measurements; safe reset,
+   calibration dependencies and fault handling remain unimplemented on a board.
 10. **Spectrum is synthetic.** It is not RSSI, FFT, I/Q, calibrated dBm or a
     hardware receiver. Scan interval, band presets and relative signal levels
     are illustrative. The browser-only audio FFT and filter use generated tones;

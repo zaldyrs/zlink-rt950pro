@@ -184,6 +184,23 @@ separate nominal uplink and downlink with unavailable orbital data. The test
 restored the prior range and station selection. Screenshots were inspected in
 the browser but not saved to the repository; visual acceptance remains open.
 
+## M1 host-only startup safety model — 2026-12-05
+
+The independent core previously represented profile state only. Added an
+original `no_std` startup sequence with strict action ordering, a fail-stop
+path that requests a second inhibit acknowledgement after each failure, and
+unconditional software refusal of transmit in every modeled state. Tests cover
+the successful sequence, failure at every stage with both recovery outcomes,
+duplicate/out-of-order actions and the terminal states. The model takes only
+abstract acknowledgements and cannot initialize hardware or verify a physical
+TX inhibit. Startup order and optional-device behavior require target review.
+
+WSL `cargo test --workspace --locked --offline` passed 6 tests and `cargo check`
+passed. A formatting check initially identified nonstandard formatting; running
+`cargo fmt --all` corrected it and the formatting check passed. No firmware
+image, radio interaction or recovery test was performed. The commit containing
+this entry records the change; see `docs/STARTUP_SAFETY.md` for remaining gates.
+
 ## Receiver waterfall and radar range — 2026-12-05
 
 M2/M4: the browser's 240 × 320 receiver preview lacked a waterfall, although
