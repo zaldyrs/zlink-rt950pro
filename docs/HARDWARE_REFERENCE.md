@@ -39,6 +39,10 @@ selected archive contains SPI flash and a model marker, but no stock menu-icon
 file or complete MCU application/bootloader image. The source and completeness
 of stock recovery material remain to be established. Backup bytes remain local.
 
+A separate local archive named for RT-950 V0.29 contains a `.BTF` candidate and
+passes its ZIP CRC check. Its provenance, compatibility with this unit and
+recovery behavior are unverified; the archive was not installed or modified.
+
 The upstream backup workflow can load a reader image via the bootloader. A
 reader's data access being read-only does not establish that installing the
 reader leaves the existing application untouched; it was not run here.
