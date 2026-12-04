@@ -201,6 +201,9 @@ passed. A formatting check initially identified nonstandard formatting; running
 image, radio interaction or recovery test was performed. The commit containing
 this entry records the change; see `docs/STARTUP_SAFETY.md` for remaining gates.
 
+Commit `12eb1f1` also passed GitHub Actions run `47415909148` for host tests
+and `cargo check`. No embedded build or device validation was performed.
+
 ## Receiver waterfall and radar range — 2026-12-05
 
 M2/M4: the browser's 240 × 320 receiver preview lacked a waterfall, although
