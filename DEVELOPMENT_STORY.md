@@ -176,3 +176,10 @@ heading transformation and empty/rotating station selections. The approved
 screen image remains the design reference; no firmware screens, physical
 display validation or complete visual acceptance are claimed. The commit
 containing this entry is the source record.
+
+Commit `a942991` passed Pages workflow run `47412472362`. The live browser
+displayed the radar and satellite previews; radar zoom changed 20 km to 10 km,
+station detail and next selection worked, and satellite tracking displayed
+separate nominal uplink and downlink with unavailable orbital data. The test
+restored the prior range and station selection. Screenshots were inspected in
+the browser but not saved to the repository; visual acceptance remains open.

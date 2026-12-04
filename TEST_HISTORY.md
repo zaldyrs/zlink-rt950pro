@@ -23,6 +23,7 @@
 | 2026-12-05 | Pages deployment run 47410115748 | Failed, corrected | Attempt 1 uploaded an artifact that was not immediately visible to deploy; retry found two same-name artifacts. Workflow changed to use attempt-specific names and wait for metadata. |
 | 2026-12-05 | Pages deployment run 47410489477 | Pass | Tests, artifact metadata wait and deployment passed at `cfe12cf`. Live browser showed profile selection/form, channel memory screen, edit/cancel, and disabled flash. Save/reload flow not checked in browser. |
 | 2026-12-05 | Native-sized APRS / satellite preview logic | Pass, local | 22 web tests passed, including radar range clamps, station filtering, simulated heading and next-station selection. No device tests or visual acceptance. |
+| 2026-12-05 | APRS / satellite Pages preview `a942991` | Pass, partial | Actions run 47412472362 passed. Live browser exercised radar zoom, station detail/next and split satellite preview. Screenshots inspected but not saved; no physical display acceptance. |
 | 2026-12-04 | Hardware/USB/flashing | Not run by design | No hardware interaction is in scope for M0. |
 
 ## Test policy
