@@ -10,13 +10,8 @@
    clears it unless exported first.
 5. **No hardware proof.** The upstream hardware map and any profile semantics
    require separate physical validation.
-6. **GitHub Pages is blocked by the current private-repository plan.** On
-   2026-12-04 the GitHub Pages API returned HTTP 422: “Your current plan does
-   not support GitHub Pages for this repository.” No deployment URL exists.
-   Resolve this by changing the repository visibility only if approved, or by
-   using a GitHub plan that supports private-repository Pages. Then set the
-   repository Actions variable `ZLINK_PAGES_ENABLED=true` to let the workflow
-   deploy.
+6. **Pages is public.** After the owner chose public repository visibility,
+   GitHub Pages deployed at https://zaldyrs.github.io/zlink-rt950pro/.
 7. **No project distribution licence yet.** The owner has not chosen terms for
    original Z-Link work. Future upstream-derived materials require proper
    licensing and attribution review.

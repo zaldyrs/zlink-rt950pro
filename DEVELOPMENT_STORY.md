@@ -50,3 +50,7 @@ The owner selected a public repository on 2026-12-04. A source review found a
 stale radar element reference which would interrupt the browser render; it was
 removed and the default range aligned with the visible range selector. Public
 visibility does not establish a project licence.
+
+The owner chose public visibility, allowing Pages to be enabled. Workflow run
+47337493620 deployed successfully, and a browser smoke check verified the page,
+profile B and simulated seek. Firmware flashing remains disabled.

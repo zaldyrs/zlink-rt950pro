@@ -7,7 +7,7 @@
 - [x] Record licence and trademark boundaries.
 - [x] Create a static simulator and GitHub Pages workflow.
 - [x] Keep all radio and flashing operations disabled.
-- [ ] Resolve GitHub Pages eligibility for this private repository, then set `ZLINK_PAGES_ENABLED=true` and verify a deployment URL.
+- [x] Resolve GitHub Pages eligibility, set `ZLINK_PAGES_ENABLED=true` and verify the public deployment URL.
 
 ## M1 — read-only hardware inventory
 
