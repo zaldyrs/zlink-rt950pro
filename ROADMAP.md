@@ -9,7 +9,12 @@
 - [x] Keep all radio and flashing operations disabled.
 - [x] Resolve GitHub Pages eligibility, set `ZLINK_PAGES_ENABLED=true` and verify the public deployment URL.
 
-## M1 — read-only hardware inventory
+## M1 — independent foundation and read-only hardware inventory
+
+- [x] Add original host-tested `no_std` profile state and unconditional TX
+  refusal. This has no physical output or hardware target.
+- [ ] Define hardware abstraction and startup safety requirements before any
+  board-specific implementation.
 
 - [ ] Photograph/record the target radio model, hardware revision and stock
   firmware information.

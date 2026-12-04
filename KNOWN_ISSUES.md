@@ -17,3 +17,5 @@
    licensing and attribution review.
 8. **Simulator backup only.** JSON import/export does not back up a radio;
    some settings validation and schema migrations remain incomplete.
+9. **Software TX inhibit is not electrical proof.** The core has no hardware
+   abstraction or physical outputs and cannot ensure a real PA is disabled.

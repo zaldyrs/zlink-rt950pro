@@ -65,3 +65,14 @@ restored state now precedes replacing the in-memory view. Round-trip and invalid
 input tests pass locally. Hardware and radio backup remain out of scope: this
 feature only stores the browser simulator state. Next: validate the live import
 flow and extend the data schema before adding any device transport.
+
+## M1 independent state foundation — 2026-12-04
+
+Started original, dependency-free `no_std` Rust code for three UI profiles,
+frequency/mode state and unconditional refusal of transmit requests. Host
+tests exercised independent profile updates, zero-frequency rejection and TX
+refusal across profiles and modes. WSL host tests and `cargo check` passed;
+the Windows host has no Rust toolchain and no ARM target was installed. No
+board initialization, electrical safety behaviour, firmware image or hardware
+validation exists yet. Next: define a hardware abstraction and requirements,
+then verify hardware and recovery with a separate authorized procedure.

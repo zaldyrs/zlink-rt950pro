@@ -9,6 +9,8 @@ stage; no firmware has been imported, built, signed or flashed.
   malformed station records and duplicate IDs, and ask before replacement.
 - Reject invalid APRS frequencies instead of silently saving a default.
 - Add backup round-trip and invalid-import tests.
+- Start an original hardware-independent Rust core with three profiles and an
+  unconditional transmit inhibit, plus host CI. No firmware image is built.
 
 ## 0.6.0-alpha.0 — 2026-12-04
 

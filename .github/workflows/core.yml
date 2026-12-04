@@ -1,0 +1,17 @@
+name: Test independent core
+on:
+  push:
+    branches: [main]
+    paths: ["Cargo.toml", "Cargo.lock", "core/**", ".github/workflows/core.yml"]
+  pull_request:
+    paths: ["Cargo.toml", "Cargo.lock", "core/**", ".github/workflows/core.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --workspace --locked --offline
+      - run: cargo check --workspace --locked --offline

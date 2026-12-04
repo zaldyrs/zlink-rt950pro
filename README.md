@@ -15,6 +15,8 @@ that writes to a radio.
 - A hard-disabled firmware-update area. There is deliberately no WebUSB,
   WebSerial or flashing code.
 - A pinned M0 audit of Ferrite `v0.9.10` as a hardware reference only.
+- An original, hardware-independent Rust core modelling three profiles and
+  rejecting every transmit request. It is not a firmware image.
 
 Open `web-manager/index.html` directly for a local simulator, or use the GitHub Pages
 deployment after its workflow has completed.
@@ -43,6 +45,7 @@ The Web Manager deliberately has no dependency install or build step.
 
 ```powershell
 node tests/web-manager.test.mjs
+cargo test --workspace --locked --offline
 ```
 
 Read the project record before working on a milestone:
