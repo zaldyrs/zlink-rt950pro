@@ -17,6 +17,6 @@
    using a GitHub plan that supports private-repository Pages. Then set the
    repository Actions variable `ZLINK_PAGES_ENABLED=true` to let the workflow
    deploy.
-7. **No project distribution licence yet.** The repository should remain private
-   until the owner chooses terms for original Z-Link work and handles any future
-   upstream-derived materials correctly.
+7. **No project distribution licence yet.** The owner has not chosen terms for
+   original Z-Link work. Future upstream-derived materials require proper
+   licensing and attribution review.

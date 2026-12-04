@@ -34,8 +34,8 @@ under PolyForm Noncommercial 1.0.0 and reserves its names and logo for
 FerriteFW releases. No Ferrite source, binaries, assets, signing keys or
 trademarks are included here; see [the audit](docs/M0_HARDWARE_REFERENCE_AUDIT.md).
 
-The Z-Link project has no distribution license yet. Do not redistribute it or
-represent it as a Ferrite release.
+The original Z-Link work has no distribution licence yet. Public visibility
+does not itself grant a licence. Do not represent it as a Ferrite release.
 
 ## Development
 

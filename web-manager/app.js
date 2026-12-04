@@ -45,7 +45,7 @@ export function createInitialState() {
       { id: "mem-aprs", name: "APRS monitor", frequency: "144.39000", mode: "FM", zone: "Data", offset: "0.00000", tone: "" }
     ],
     lastSeek: [],
-    radar: { rangeKm: 25, orientation: "north", selectedStation: "ydb0aa" },
+    radar: { rangeKm: 20, orientation: "north", selectedStation: "ydb0aa" },
     aprs: {
       callsign: "YB0ZLK", ssid: "7", grid: "OI33", frequency: "144.39000", symbol: "/>" ,
       comment: "Z-Link Control Lab", interval: "300", path: "WIDE1-1", gpsSource: "Internal GPS",
@@ -116,7 +116,7 @@ function cleanState(candidate) {
   };
 }
 
-function validRange(value) { return [0.5, 1, 2, 5, 10, 20, 25, 50, 100].includes(Number(value)); }
+function validRange(value) { return [0.5, 1, 2, 5, 10, 20, 50, 100].includes(Number(value)); }
 function validStation(station) { return station && typeof station.call === "string" && Number.isFinite(Number(station.distance)) && Number.isFinite(Number(station.bearing)); }
 function validSatellite(value) { return value && typeof value.name === "string" && normaliseFrequency(value.rx) && normaliseFrequency(value.tx) && ["FM", "USB", "LSB", "CW"].includes(value.mode); }
 function pickAprs(aprs) {
@@ -160,7 +160,6 @@ function boot() {
     byId("seek-results").innerHTML = state.lastSeek.map((item, index) => `<article class="seek-card"><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.frequency)} · ${escapeHtml(item.mode)}</p><span class="signal">${escapeHtml(item.signal)} simulated</span><button class="button button-quiet" data-save-seek="${index}" type="button">Save to memory</button></article>`).join("") || "<p class=\"muted\">Select Seek band to populate the receiver scan.</p>";
     byId("radar-range").value = String(state.radar.rangeKm);
     byId("radar-orientation").value = state.radar.orientation;
-    byId("radar-scale").textContent = `${state.radar.rangeKm < 1 ? `${state.radar.rangeKm * 1000} m` : `${state.radar.rangeKm} km`} range`;
     renderRadar(); renderStationList(); renderAprs(); renderSatellite(); renderScreen();
   }
 

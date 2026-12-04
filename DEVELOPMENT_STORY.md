@@ -43,3 +43,10 @@ The direct Pages API then reported that the account's current plan does not
 support Pages for this private repository. The workflow now always runs tests,
 but deploys only after the owner resolves Pages eligibility and sets
 `ZLINK_PAGES_ENABLED=true`. No public deployment URL is claimed.
+
+## Public Pages preparation
+
+The owner selected a public repository on 2026-12-04. A source review found a
+stale radar element reference which would interrupt the browser render; it was
+removed and the default range aligned with the visible range selector. Public
+visibility does not establish a project licence.
