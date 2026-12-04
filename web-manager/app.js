@@ -100,6 +100,40 @@ export function firmwareGate() {
   });
 }
 
+// Imports must be validated before touching the current state. Unlike normal
+// startup recovery, an invalid backup must never silently become defaults.
+export function parseBackup(candidate) {
+  if (!candidate || typeof candidate !== "object" || Array.isArray(candidate) || candidate.version !== 1 ||
+      !PROFILES.some((profile) => profile.id === candidate.activeProfile) ||
+      !Array.isArray(candidate.memories) || candidate.memories.length > 128 ||
+      !candidate.aprs || typeof candidate.aprs !== "object" || !Array.isArray(candidate.aprs.stations) ||
+      candidate.aprs.stations.length > 256 || !validSatellite(candidate.satellite) ||
+      !candidate.radar || !validRange(candidate.radar.rangeKm) ||
+      !["north", "heading"].includes(candidate.radar.orientation)) {
+    throw new Error("Unsupported or incomplete simulator backup.");
+  }
+  const ids = new Set();
+  for (const memory of candidate.memories) {
+    if (!memory || typeof memory.id !== "string" || !memory.id.trim() || ids.has(memory.id) ||
+        !validateMemory(memory) || !["FM", "AM", "USB", "LSB", "CW"].includes(memory.mode)) {
+      throw new Error("Invalid or duplicate channel memory.");
+    }
+    ids.add(memory.id);
+  }
+  const stationIds = new Set();
+  for (const station of candidate.aprs.stations) {
+    if (!validStation(station) || stationIds.has(station.id)) throw new Error("Invalid or duplicate APRS station.");
+    stationIds.add(station.id);
+  }
+  if (!normaliseFrequency(candidate.aprs.frequency) ||
+      typeof candidate.aprs.callsign !== "string" || !candidate.aprs.callsign.trim() ||
+      typeof candidate.aprs.grid !== "string" || !candidate.aprs.grid.trim() ||
+      !["300", "600", "900"].includes(String(candidate.aprs.interval))) {
+    throw new Error("Invalid APRS configuration.");
+  }
+  return cleanState(candidate);
+}
+
 function cleanState(candidate) {
   const base = createInitialState();
   if (!candidate || candidate.version !== 1 || !PROFILES.some((profile) => profile.id === candidate.activeProfile)) return base;
@@ -117,8 +151,14 @@ function cleanState(candidate) {
 }
 
 function validRange(value) { return [0.5, 1, 2, 5, 10, 20, 50, 100].includes(Number(value)); }
-function validStation(station) { return station && typeof station.call === "string" && Number.isFinite(Number(station.distance)) && Number.isFinite(Number(station.bearing)); }
-function validSatellite(value) { return value && typeof value.name === "string" && normaliseFrequency(value.rx) && normaliseFrequency(value.tx) && ["FM", "USB", "LSB", "CW"].includes(value.mode); }
+function validStation(station) {
+  return station && typeof station.id === "string" && station.id.length > 0 && typeof station.call === "string" && station.call.length > 0 &&
+    typeof station.distance === "number" && Number.isFinite(station.distance) && station.distance >= 0 &&
+    typeof station.bearing === "number" && Number.isFinite(station.bearing) && station.bearing >= 0 && station.bearing < 360 &&
+    (station.trail === undefined || (Array.isArray(station.trail) && station.trail.every((point) =>
+      Array.isArray(point) && point.length === 2 && point.every((n) => typeof n === "number" && Number.isFinite(n)) && point[1] >= 0)));
+}
+function validSatellite(value) { return value && typeof value.name === "string" && value.name.trim().length > 0 && normaliseFrequency(value.rx) && normaliseFrequency(value.tx) && ["FM", "USB", "LSB", "CW"].includes(value.mode); }
 function pickAprs(aprs) {
   if (!aprs || typeof aprs !== "object") return {};
   const text = (key, max, fallback) => typeof aprs[key] === "string" ? aprs[key].trim().slice(0, max) || fallback : fallback;
@@ -224,7 +264,7 @@ function boot() {
   function handleAprsSubmit(event) {
     event.preventDefault(); const form = event.currentTarget; const data = Object.fromEntries(new FormData(form));
     const next = pickAprs({ ...data, smartBeacon: form.elements.smartBeacon.checked, txEnabled: form.elements.txEnabled.checked, messaging: form.elements.messaging.checked, kiss: form.elements.kiss.checked });
-    if (!normaliseFrequency(next.frequency)) { setStatus("APRS setup not saved: enter a valid frequency."); return; }
+    if (!normaliseFrequency(data.frequency)) { setStatus("APRS setup not saved: enter a valid frequency."); return; }
     state.aprs = { ...state.aprs, ...next }; save(); render(); setStatus("Saved APRS settings locally. No beacon is transmitted.");
   }
 
@@ -247,7 +287,20 @@ function boot() {
   byId("clear-stations").addEventListener("click", () => { state.aprs.stations = []; state.radar.selectedStation = ""; save(); render(); setStatus("Cleared local APRS station history."); });
   document.querySelectorAll("[data-screen-mode]").forEach((button) => button.addEventListener("click", () => { state.screenMode = button.dataset.screenMode; save(); renderScreen(); }));
   byId("export-button").addEventListener("click", () => { const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "zlink-rt950pro-simulator-backup.json"; link.click(); URL.revokeObjectURL(url); setStatus("Exported simulator JSON. Keep it somewhere safe."); });
-  byId("import-file").addEventListener("change", async (event) => { const file = event.target.files?.[0]; if (!file) return; try { state = cleanState(JSON.parse(await file.text())); save(); render(); setStatus("Imported local simulator JSON."); } catch { setStatus("Import failed: the selected file is not a valid Z-Link simulator backup."); } event.target.value = ""; });
+  byId("import-file").addEventListener("change", async (event) => {
+    const file = event.target.files?.[0]; if (!file) return;
+    try {
+      if (file.size > 1024 * 1024) throw new Error("Backup is larger than 1 MiB.");
+      const restored = parseBackup(JSON.parse(await file.text()));
+      if (!window.confirm("Replace the current browser-local simulator data with this backup? Export your current data first if you want to keep it.")) {
+        setStatus("Import cancelled; current data was not changed.");
+      } else {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(restored));
+        state = restored; render(); setStatus("Imported local simulator JSON.");
+      }
+    } catch (error) { setStatus(`Import failed; current data was not changed. ${error.message}`); }
+    event.target.value = "";
+  });
   byId("reset-button").addEventListener("click", () => { if (!window.confirm("Reset only the browser-local Z-Link simulator data?")) return; state = createInitialState(); save(); render(); setStatus("Reset browser-local simulator data."); });
   render();
 }

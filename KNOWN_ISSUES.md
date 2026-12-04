@@ -15,3 +15,5 @@
 7. **No project distribution licence yet.** The owner has not chosen terms for
    original Z-Link work. Future upstream-derived materials require proper
    licensing and attribution review.
+8. **Simulator backup only.** JSON import/export does not back up a radio;
+   some settings validation and schema migrations remain incomplete.

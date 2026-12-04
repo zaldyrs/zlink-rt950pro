@@ -3,6 +3,13 @@
 All notable changes are recorded here. This project begins at the M0 planning
 stage; no firmware has been imported, built, signed or flashed.
 
+## Unreleased — backup safety
+
+- Validate version 1 simulator backups before replacing local data, reject
+  malformed station records and duplicate IDs, and ask before replacement.
+- Reject invalid APRS frequencies instead of silently saving a default.
+- Add backup round-trip and invalid-import tests.
+
 ## 0.6.0-alpha.0 — 2026-12-04
 
 - Created the independent `zaldyrs/zlink-rt950pro` project record.

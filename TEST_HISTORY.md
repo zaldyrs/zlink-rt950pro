@@ -10,6 +10,7 @@
 | 2026-12-04 | GitHub Pages deploy job | Corrected | Workflow run 1 failed because the new repository had no Pages site. The workflow now invokes `configure-pages` with `enablement: true`. |
 | 2026-12-04 | GitHub Pages availability | Blocked | Direct Pages creation returned HTTP 422: the current plan does not support Pages for this private repository. Deployment is now gated by Actions variable `ZLINK_PAGES_ENABLED=true`. |
 | 2026-12-04 | Public Pages deployment | Pass | After the owner selected public visibility, workflow run 47337493620 passed test and deployment jobs; the site loaded, and profile B plus simulated seek were checked in a browser. |
+| 2026-12-04 | Simulator backup validation | Pass, local | `npm run test:web`: 7 passed, including version 1 round-trip and rejection of invalid/duplicate records. Live browser import requires separate verification. |
 | 2026-12-04 | Hardware/USB/flashing | Not run by design | No hardware interaction is in scope for M0. |
 
 ## Test policy

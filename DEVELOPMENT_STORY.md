@@ -54,3 +54,14 @@ visibility does not establish a project licence.
 The owner chose public visibility, allowing Pages to be enabled. Workflow run
 47337493620 deployed successfully, and a browser smoke check verified the page,
 profile B and simulated seek. Firmware flashing remains disabled.
+
+## Simulator backup safety — 2026-12-04
+
+The simulator's version 1 importer previously substituted defaults for invalid
+backup content and reported success, potentially overwriting local work. APRS
+frequency input could also silently revert to a default. We added strict backup
+checks, bounded file size and explicit replacement confirmation; writing the
+restored state now precedes replacing the in-memory view. Round-trip and invalid
+input tests pass locally. Hardware and radio backup remain out of scope: this
+feature only stores the browser simulator state. Next: validate the live import
+flow and extend the data schema before adding any device transport.

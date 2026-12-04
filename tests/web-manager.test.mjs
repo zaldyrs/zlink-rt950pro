@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createInitialState, firmwareGate, normaliseFrequency, radarPoint, stationsForBand, validateMemory } from "../web-manager/app.js";
+import { createInitialState, firmwareGate, normaliseFrequency, parseBackup, radarPoint, stationsForBand, validateMemory } from "../web-manager/app.js";
 
 test("initial state is safe and starts with an A profile", () => {
   const state = createInitialState();
@@ -36,4 +36,30 @@ test("seek catalog returns independent result sets", () => {
   first[0].name = "Changed";
   assert.equal(second[0].name, "Local calling");
   assert.equal(stationsForBand("unknown").length, 3);
+});
+
+test("version 1 simulator backup round-trips saved settings and station history", () => {
+  const original = createInitialState();
+  original.activeProfile = "C";
+  original.aprs.callsign = "TEST";
+  original.satellite.tx = "145.12345";
+  const restored = parseBackup(JSON.parse(JSON.stringify(original)));
+  assert.equal(restored.activeProfile, "C");
+  assert.equal(restored.aprs.callsign, "TEST");
+  assert.deepEqual(restored.memories, original.memories);
+  assert.deepEqual(restored.aprs.stations, original.aprs.stations);
+  assert.equal(restored.satellite.tx, "145.12345");
+});
+
+test("invalid backups are rejected instead of being replaced by defaults", () => {
+  assert.throws(() => parseBackup({ version: 999 }));
+  const badStation = createInitialState();
+  badStation.aprs.stations[0].distance = "2.4";
+  assert.throws(() => parseBackup(badStation), /station/);
+  const duplicate = createInitialState();
+  duplicate.memories.push({ ...duplicate.memories[0] });
+  assert.throws(() => parseBackup(duplicate), /channel/);
+  const badAprs = createInitialState();
+  badAprs.aprs.frequency = "bad";
+  assert.throws(() => parseBackup(badAprs), /APRS/);
 });
