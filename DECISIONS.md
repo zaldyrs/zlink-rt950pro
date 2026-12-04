@@ -11,6 +11,7 @@
 | D-007 | Store simulator settings locally and make export/import explicit. | Accepted | No account, server, radio or network service is needed for M0. |
 | D-008 | Use GitHub Pages only for the static manager. | Accepted | It is separate from radio transport; GitHub is not a substitute for a verified flashing protocol. |
 | D-009 | Use `web-manager/` for the Pages artifact and reserve `simulator/` for a future headless/UI-test simulator. | Accepted | The static manager is directly deployable; firmware simulation needs a separate contract and toolchain. |
+| D-010 | Gate the Pages deployment job on `ZLINK_PAGES_ENABLED=true`. | Accepted | The current plan rejects Pages for this private repository; CI must remain green while account/visibility choices stay with the owner. |
 
 ## Revisit triggers
 

@@ -38,3 +38,8 @@ the new private repository had no Pages site. The deployment workflow was
 corrected to request Pages enablement through GitHub's official action. This is
 an infrastructure correction only; it does not change simulator or hardware
 capabilities.
+
+The direct Pages API then reported that the account's current plan does not
+support Pages for this private repository. The workflow now always runs tests,
+but deploys only after the owner resolves Pages eligibility and sets
+`ZLINK_PAGES_ENABLED=true`. No public deployment URL is claimed.

@@ -8,6 +8,7 @@
 | 2026-12-04 | Browser UI | Incomplete | Local HTTP preview could not be reached from the isolated browser surface (`ERR_CONNECTION_TIMED_OUT`); Pages browser check remains pending deployment. |
 | 2026-12-04 | GitHub Actions test job | Pass | Workflow run 1 completed `npm run test:web` successfully. |
 | 2026-12-04 | GitHub Pages deploy job | Corrected | Workflow run 1 failed because the new repository had no Pages site. The workflow now invokes `configure-pages` with `enablement: true`. |
+| 2026-12-04 | GitHub Pages availability | Blocked | Direct Pages creation returned HTTP 422: the current plan does not support Pages for this private repository. Deployment is now gated by Actions variable `ZLINK_PAGES_ENABLED=true`. |
 | 2026-12-04 | Hardware/USB/flashing | Not run by design | No hardware interaction is in scope for M0. |
 
 ## Test policy
