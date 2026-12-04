@@ -30,3 +30,11 @@ M1 must start only after a repeatable, read-only hardware inventory and a
 backup/recovery plan are approved. If upstream source is ever incorporated,
 the exact import commit, required notices, third-party licences, and a
 noncommercial distribution decision must be recorded first.
+
+## M0 deployment correction
+
+The first Actions run proved the static tests but stopped at `configure-pages`:
+the new private repository had no Pages site. The deployment workflow was
+corrected to request Pages enablement through GitHub's official action. This is
+an infrastructure correction only; it does not change simulator or hardware
+capabilities.
