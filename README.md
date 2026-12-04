@@ -1,0 +1,54 @@
+# Z-Link OS for RT-950 Pro
+
+Z-Link OS is an **independent, non-flashing M0 project** for exploring a
+future RT-950 Pro experience. Version `0.6.0-alpha.0` contains a browser
+simulator and a GitHub Pages Web Manager prototype; it does not contain a
+firmware image, a radio transport, a bootloader implementation, or any code
+that writes to a radio.
+
+## What is here now
+
+- A static Web Manager/simulator with A, B and C radio profiles.
+- Local channel memory, receiver seek/save, APRS radar/setup and separate
+  satellite TX/RX controls.
+- Browser-local configuration persistence and JSON export/import.
+- A hard-disabled firmware-update area. There is deliberately no WebUSB,
+  WebSerial or flashing code.
+- A pinned M0 audit of Ferrite `v0.9.10` as a hardware reference only.
+
+Open `web-manager/index.html` directly for a local simulator, or use the GitHub Pages
+deployment after its workflow has completed.
+
+## Safety boundary
+
+This repository is safe to inspect and run in a browser. It **must not** be
+used to flash an RT-950 Pro. Flashing remains disabled until the stock
+bootloader framing, signed-package validation, full-chip backup/recovery and
+on-radio acceptance tests have each passed and been recorded.
+
+## Upstream reference and licensing
+
+The M0 reference is [FerriteFW/ferrite `v0.9.10`](https://github.com/FerriteFW/ferrite/releases/tag/v0.9.10),
+commit `b5fd2a7baa71a3cea2b58ac99e045617849b8c73`. Ferrite is licensed
+under PolyForm Noncommercial 1.0.0 and reserves its names and logo for
+FerriteFW releases. No Ferrite source, binaries, assets, signing keys or
+trademarks are included here; see [the audit](docs/M0_HARDWARE_REFERENCE_AUDIT.md).
+
+The Z-Link project has no distribution license yet. Do not redistribute it or
+represent it as a Ferrite release.
+
+## Development
+
+The Web Manager deliberately has no dependency install or build step.
+
+```powershell
+node tests/web-manager.test.mjs
+```
+
+Read the project record before working on a milestone:
+
+- [Development story](DEVELOPMENT_STORY.md)
+- [Decisions](DECISIONS.md)
+- [Test history](TEST_HISTORY.md)
+- [Known issues](KNOWN_ISSUES.md)
+- [Roadmap](ROADMAP.md)

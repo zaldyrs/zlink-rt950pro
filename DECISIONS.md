@@ -1,0 +1,19 @@
+# Decisions
+
+| ID | Decision | Status | Rationale |
+| --- | --- | --- | --- |
+| D-001 | Use a new private repository, `zaldyrs/zlink-rt950pro`. | Accepted | Keeps Z-Link work separate from Ferrite and existing experiments. |
+| D-002 | Pin, audit and reference Ferrite `v0.9.10`; do not modify its checkout. | Accepted | Hardware knowledge must be grounded before work begins. |
+| D-003 | Do not copy Ferrite source in M0. | Accepted | Avoids accidental licence/trademark mishandling while the project scope is being defined. |
+| D-004 | Implement the manager as dependency-free static HTML/CSS/JS. | Accepted | It is inspectable, GitHub Pages-compatible and has no build-chain risk. |
+| D-005 | Treat A/B/C profiles as a simulator UX model, not a hardware capability claim. | Accepted | The physical receiver/routing behaviour has not yet been validated on this radio. |
+| D-006 | Keep firmware update disabled, with no USB API code. | Accepted | Bootloader framing, package validation, backup/recovery and hardware acceptance are not verified. |
+| D-007 | Store simulator settings locally and make export/import explicit. | Accepted | No account, server, radio or network service is needed for M0. |
+| D-008 | Use GitHub Pages only for the static manager. | Accepted | It is separate from radio transport; GitHub is not a substitute for a verified flashing protocol. |
+| D-009 | Use `web-manager/` for the Pages artifact and reserve `simulator/` for a future headless/UI-test simulator. | Accepted | The static manager is directly deployable; firmware simulation needs a separate contract and toolchain. |
+
+## Revisit triggers
+
+- Importing upstream code requires a licence, notice and trademark review.
+- Enabling a physical connection requires a read-only protocol proof first.
+- Enabling flashing requires all M3 safety gates in the roadmap to pass.

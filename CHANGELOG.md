@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes are recorded here. This project begins at the M0 planning
+stage; no firmware has been imported, built, signed or flashed.
+
+## 0.6.0-alpha.0 — 2026-12-04
+
+- Created the independent `zaldyrs/zlink-rt950pro` project record.
+- Pinned Ferrite `v0.9.10` to commit
+  `b5fd2a7baa71a3cea2b58ac99e045617849b8c73` for reference-only M0 audit.
+- Recorded the upstream PolyForm Noncommercial 1.0.0 obligation and trademark
+  boundary.
+- Added the static Z-Link Web Manager/simulator:
+  - A/B/C profiles;
+  - local channel memory and receiver seek/save;
+  - Garmin-style APRS radar and setup;
+  - separate satellite TX/RX frequency setup;
+  - local JSON export/import.
+- Added a GitHub Pages workflow and Node-based deterministic logic tests.
+- Kept every firmware/USB flashing control disabled by design.

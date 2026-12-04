@@ -1,0 +1,256 @@
+export const APP_VERSION = "0.6.0-alpha.0";
+export const STORAGE_KEY = "zlink-rt950pro.simulator.v1";
+
+export const PROFILES = Object.freeze([
+  { id: "A", name: "Profile A", band: "VHF", frequency: "145.50000", mode: "FM", bandwidth: "12.5 kHz", use: "Simplex calling" },
+  { id: "B", name: "Profile B", band: "UHF", frequency: "439.90000", mode: "FM", bandwidth: "12.5 kHz", use: "Repeater receive" },
+  { id: "C", name: "Profile C", band: "WIDE", frequency: "101.70000", mode: "FM", bandwidth: "200 kHz", use: "Broadcast receiver" }
+]);
+
+const DEFAULT_STATIONS = Object.freeze([
+  { id: "ydb0aa", call: "YB0AA-7", distance: 2.4, bearing: 34, speed: 12, course: 42, age: "2 min", stale: false, symbol: "car", trail: [[29, 2.2], [31, 2.3], [34, 2.4]] },
+  { id: "yc1sat", call: "YC1SAT-9", distance: 7.9, bearing: 137, speed: 0, course: 0, age: "7 min", stale: false, symbol: "home", trail: [[134, 8.1], [136, 8], [137, 7.9]] },
+  { id: "yd1hkr", call: "YD1HKR-5", distance: 14.1, bearing: 283, speed: 46, course: 275, age: "31 min", stale: true, symbol: "car", trail: [[278, 13.3], [280, 13.8], [283, 14.1]] }
+]);
+
+const SEEK_CATALOG = Object.freeze({
+  VHF: [
+    { name: "Local calling", frequency: "145.50000", mode: "FM", signal: "S8", zone: "VHF", offset: "0.00000", tone: "" },
+    { name: "Town repeater", frequency: "145.65000", mode: "FM", signal: "S6", zone: "Repeaters", offset: "-0.60000", tone: "88.5" },
+    { name: "APRS monitor", frequency: "144.39000", mode: "FM", signal: "S3", zone: "Data", offset: "0.00000", tone: "" }
+  ],
+  UHF: [
+    { name: "UHF calling", frequency: "433.50000", mode: "FM", signal: "S5", zone: "UHF", offset: "0.00000", tone: "" },
+    { name: "Hilltop repeater", frequency: "439.90000", mode: "FM", signal: "S7", zone: "Repeaters", offset: "-5.00000", tone: "103.5" },
+    { name: "UHF simplex", frequency: "446.02500", mode: "FM", signal: "S2", zone: "UHF", offset: "0.00000", tone: "" }
+  ],
+  WIDE: [
+    { name: "FM broadcast", frequency: "101.70000", mode: "FM", signal: "S9", zone: "Broadcast", offset: "0.00000", tone: "" },
+    { name: "HF utility sample", frequency: "7.10000", mode: "LSB", signal: "S4", zone: "HF", offset: "0.00000", tone: "" },
+    { name: "Air band sample", frequency: "121.50000", mode: "AM", signal: "S1", zone: "Air", offset: "0.00000", tone: "" }
+  ]
+});
+
+function deepCopy(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+export function createInitialState() {
+  return {
+    version: 1,
+    activeProfile: "A",
+    screenMode: "communication",
+    memories: [
+      { id: "mem-local", name: "Local calling", frequency: "145.50000", mode: "FM", zone: "VHF", offset: "0.00000", tone: "" },
+      { id: "mem-aprs", name: "APRS monitor", frequency: "144.39000", mode: "FM", zone: "Data", offset: "0.00000", tone: "" }
+    ],
+    lastSeek: [],
+    radar: { rangeKm: 25, orientation: "north", selectedStation: "ydb0aa" },
+    aprs: {
+      callsign: "YB0ZLK", ssid: "7", grid: "OI33", frequency: "144.39000", symbol: "/>" ,
+      comment: "Z-Link Control Lab", interval: "300", path: "WIDE1-1", gpsSource: "Internal GPS",
+      smartBeacon: true, txEnabled: false, messaging: true, kiss: false, stations: deepCopy(DEFAULT_STATIONS)
+    },
+    satellite: { name: "SO-50", rx: "436.79500", tx: "145.85000", mode: "FM" }
+  };
+}
+
+export function normaliseFrequency(value) {
+  const number = typeof value === "number" ? value : Number(String(value).trim());
+  if (!Number.isFinite(number) || number < 0.5 || number > 1300) return null;
+  return number.toFixed(5);
+}
+
+export function validateMemory(input) {
+  const frequency = normaliseFrequency(input.frequency);
+  const name = String(input.name ?? "").trim().replace(/\s+/g, " ");
+  if (!name || name.length > 18 || !frequency) return null;
+  return {
+    id: input.id || `mem-${Date.now().toString(36)}`,
+    name,
+    frequency,
+    mode: ["FM", "AM", "USB", "LSB", "CW"].includes(input.mode) ? input.mode : "FM",
+    zone: String(input.zone ?? "Local").trim().slice(0, 14) || "Local",
+    offset: normaliseOffset(input.offset),
+    tone: String(input.tone ?? "").trim().slice(0, 10)
+  };
+}
+
+function normaliseOffset(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "0.00000";
+  const number = Number(raw);
+  return Number.isFinite(number) && Math.abs(number) <= 100 ? number.toFixed(5) : "0.00000";
+}
+
+export function stationsForBand(band) {
+  return deepCopy(SEEK_CATALOG[band] || SEEK_CATALOG.WIDE);
+}
+
+export function radarPoint(station, rangeKm, orientation = "north") {
+  const angle = (station.bearing + (orientation === "heading" ? -38 : 0) - 90) * Math.PI / 180;
+  const normalized = Math.min(station.distance / rangeKm, 1);
+  return { x: .5 + Math.cos(angle) * normalized * .43, y: .5 + Math.sin(angle) * normalized * .43 };
+}
+
+export function firmwareGate() {
+  return Object.freeze({
+    enabled: false,
+    reason: "M0 has no verified bootloader protocol, signed image format, backup/recovery proof, or device compatibility test."
+  });
+}
+
+function cleanState(candidate) {
+  const base = createInitialState();
+  if (!candidate || candidate.version !== 1 || !PROFILES.some((profile) => profile.id === candidate.activeProfile)) return base;
+  const memories = Array.isArray(candidate.memories) ? candidate.memories.map(validateMemory).filter(Boolean).slice(0, 128) : base.memories;
+  const stations = Array.isArray(candidate.aprs?.stations) ? candidate.aprs.stations.filter(validStation).slice(0, 256) : base.aprs.stations;
+  return {
+    ...base,
+    activeProfile: candidate.activeProfile,
+    screenMode: ["communication", "receiver", "navigation", "settings", "connection"].includes(candidate.screenMode) ? candidate.screenMode : base.screenMode,
+    memories,
+    radar: { rangeKm: validRange(candidate.radar?.rangeKm) ? Number(candidate.radar.rangeKm) : base.radar.rangeKm, orientation: candidate.radar?.orientation === "heading" ? "heading" : "north", selectedStation: String(candidate.radar?.selectedStation || "") },
+    aprs: { ...base.aprs, ...pickAprs(candidate.aprs), stations },
+    satellite: validSatellite(candidate.satellite) ? { name: String(candidate.satellite.name).slice(0, 28), rx: normaliseFrequency(candidate.satellite.rx), tx: normaliseFrequency(candidate.satellite.tx), mode: candidate.satellite.mode } : base.satellite
+  };
+}
+
+function validRange(value) { return [0.5, 1, 2, 5, 10, 20, 25, 50, 100].includes(Number(value)); }
+function validStation(station) { return station && typeof station.call === "string" && Number.isFinite(Number(station.distance)) && Number.isFinite(Number(station.bearing)); }
+function validSatellite(value) { return value && typeof value.name === "string" && normaliseFrequency(value.rx) && normaliseFrequency(value.tx) && ["FM", "USB", "LSB", "CW"].includes(value.mode); }
+function pickAprs(aprs) {
+  if (!aprs || typeof aprs !== "object") return {};
+  const text = (key, max, fallback) => typeof aprs[key] === "string" ? aprs[key].trim().slice(0, max) || fallback : fallback;
+  return {
+    callsign: text("callsign", 9, "YB0ZLK"), ssid: text("ssid", 2, "7"), grid: text("grid", 8, "OI33"),
+    frequency: normaliseFrequency(aprs.frequency) || "144.39000", symbol: text("symbol", 2, "/>"), comment: text("comment", 36, ""),
+    interval: ["300", "600", "900"].includes(String(aprs.interval)) ? String(aprs.interval) : "300", path: text("path", 32, ""),
+    gpsSource: aprs.gpsSource === "Manual location" ? "Manual location" : "Internal GPS", smartBeacon: Boolean(aprs.smartBeacon),
+    txEnabled: Boolean(aprs.txEnabled), messaging: Boolean(aprs.messaging), kiss: Boolean(aprs.kiss)
+  };
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
+}
+
+function loadState() {
+  try { return cleanState(JSON.parse(localStorage.getItem(STORAGE_KEY))); } catch { return createInitialState(); }
+}
+
+function boot() {
+  let state = loadState();
+  const byId = (id) => document.getElementById(id);
+  const activeProfile = () => PROFILES.find((profile) => profile.id === state.activeProfile) || PROFILES[0];
+  const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const setStatus = (message) => { byId("action-status").textContent = message; };
+
+  function render() {
+    const profile = activeProfile();
+    byId("profiles").innerHTML = PROFILES.map((item) => `<button class="profile-button" role="tab" aria-selected="${item.id === state.activeProfile}" data-profile="${item.id}" type="button"><strong>${item.id}</strong><span>${escapeHtml(item.band)} · ${escapeHtml(item.mode)}</span></button>`).join("");
+    byId("active-profile-name").textContent = profile.name;
+    byId("active-profile-badge").textContent = profile.band;
+    byId("active-frequency").textContent = profile.frequency;
+    byId("active-mode").textContent = profile.mode;
+    byId("active-bandwidth").textContent = profile.bandwidth;
+    byId("active-use").textContent = profile.use;
+    byId("memory-count").textContent = `${state.memories.length} ${state.memories.length === 1 ? "channel" : "channels"}`;
+    byId("memory-rows").innerHTML = state.memories.length ? state.memories.map((memory) => `<tr><td title="${escapeHtml(memory.zone)} · ${escapeHtml(memory.offset)} · ${escapeHtml(memory.tone)}">${escapeHtml(memory.name)}</td><td>${escapeHtml(memory.frequency)}</td><td>${escapeHtml(memory.mode)}</td><td><button class="icon-button" data-delete-memory="${escapeHtml(memory.id)}" type="button" aria-label="Delete ${escapeHtml(memory.name)}">Delete</button></td></tr>`).join("") : "<tr><td colspan=\"4\" class=\"muted\">No saved channels.</td></tr>";
+    byId("seek-results").innerHTML = state.lastSeek.map((item, index) => `<article class="seek-card"><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.frequency)} · ${escapeHtml(item.mode)}</p><span class="signal">${escapeHtml(item.signal)} simulated</span><button class="button button-quiet" data-save-seek="${index}" type="button">Save to memory</button></article>`).join("") || "<p class=\"muted\">Select Seek band to populate the receiver scan.</p>";
+    byId("radar-range").value = String(state.radar.rangeKm);
+    byId("radar-orientation").value = state.radar.orientation;
+    byId("radar-scale").textContent = `${state.radar.rangeKm < 1 ? `${state.radar.rangeKm * 1000} m` : `${state.radar.rangeKm} km`} range`;
+    renderRadar(); renderStationList(); renderAprs(); renderSatellite(); renderScreen();
+  }
+
+  function renderAprs() {
+    const form = byId("aprs-form");
+    for (const [key, value] of Object.entries(state.aprs)) {
+      if (!form.elements[key]) continue;
+      if (form.elements[key].type === "checkbox") form.elements[key].checked = Boolean(value);
+      else form.elements[key].value = value;
+    }
+    byId("aprs-summary").textContent = `${state.aprs.callsign}-${state.aprs.ssid} · ${state.aprs.frequency} MHz · ${state.aprs.gpsSource} · TX ${state.aprs.txEnabled ? "simulated enabled" : "disabled"}.`;
+  }
+
+  function renderSatellite() {
+    const form = byId("satellite-form");
+    for (const [key, value] of Object.entries(state.satellite)) form.elements[key].value = value;
+    byId("satellite-summary").innerHTML = `<div><dt>Plan</dt><dd>${escapeHtml(state.satellite.name)}</dd></div><div><dt>RX / downlink</dt><dd>${escapeHtml(state.satellite.rx)} MHz</dd></div><div><dt>TX / uplink</dt><dd>${escapeHtml(state.satellite.tx)} MHz</dd></div><div><dt>Predictor</dt><dd>Needs TLE + GPS</dd></div>`;
+  }
+
+  function renderScreen() {
+    const mode = state.screenMode;
+    const profile = activeProfile();
+    const screen = {
+      communication: { label: "COMMUNICATION", html: `<div class="screen-row"><b>PROFILE ${profile.id}</b><b>${escapeHtml(profile.band)}</b></div><div class="screen-frequency">${escapeHtml(profile.frequency)}</div><div class="screen-row"><span>${escapeHtml(profile.mode)}</span><span>${escapeHtml(profile.bandwidth)}</span></div><div class="screen-highlight">A/B/C: profile select</div>` },
+      receiver: { label: "UNIVERSAL RECEIVER", html: `<div class="screen-row"><span>MODE</span><b>${escapeHtml(profile.mode)}</b></div><div class="screen-row"><span>STEP</span><b>12.5 kHz</b></div><div class="screen-row"><span>SEEK</span><b>WEB SIM</b></div><div class="screen-highlight">SELECT: seek / save</div>` },
+      navigation: { label: "NAVIGATION & SAT", html: `<div class="screen-row"><span>APRS</span><b>${state.aprs.stations.length} stations</b></div><div class="screen-row"><span>SAT</span><b>${escapeHtml(state.satellite.name)}</b></div><div class="screen-row"><span>GPS</span><b>SIMULATION</b></div><div class="screen-highlight">TRACK: not connected</div>` },
+      settings: { label: "SETTINGS", html: `<div class="screen-row"><span>CALL</span><b>${escapeHtml(state.aprs.callsign)}-${escapeHtml(state.aprs.ssid)}</b></div><div class="screen-row"><span>MEMORY</span><b>${state.memories.length} saved</b></div><div class="screen-row"><span>TX</span><b>SAFE OFF</b></div><div class="screen-highlight">M0 configuration preview</div>` },
+      connection: { label: "WEB MANAGER", html: `<div class="screen-row"><span>CABLE</span><b>NOT CONNECTED</b></div><div class="screen-row"><span>USB / SERIAL</span><b>DISABLED</b></div><div class="screen-row"><span>FLASH</span><b>LOCKED</b></div><div class="screen-highlight">Safety gate active</div>` }
+    }[mode];
+    byId("screen-mode-label").textContent = screen.label;
+    byId("screen-body").innerHTML = screen.html;
+  }
+
+  function renderStationList() {
+    const stations = state.aprs.stations;
+    byId("station-list").innerHTML = stations.length ? stations.map((station) => `<button class="station-item ${state.radar.selectedStation === station.id ? "selected" : ""}" data-station="${escapeHtml(station.id)}" type="button"><b>${escapeHtml(station.call)} ${station.stale ? "· stale" : ""}</b><span>${station.distance.toFixed(1)} km · ${station.bearing}° · ${station.speed} km/h</span></button>`).join("") : "<p class=\"muted\">No stations. History cleared locally.</p>";
+  }
+
+  function renderRadar() {
+    const canvas = byId("radar"); const context = canvas.getContext("2d"); const size = canvas.width; const center = size / 2; const radius = size * .43;
+    context.clearRect(0, 0, size, size); context.fillStyle = "#061916"; context.fillRect(0, 0, size, size);
+    context.strokeStyle = "#285d52"; context.lineWidth = 2;
+    for (const ratio of [.25, .5, .75, 1]) { context.beginPath(); context.arc(center, center, radius * ratio, 0, Math.PI * 2); context.stroke(); }
+    context.beginPath(); context.moveTo(center - radius, center); context.lineTo(center + radius, center); context.moveTo(center, center - radius); context.lineTo(center, center + radius); context.stroke();
+    context.fillStyle = "#a8d8cb"; context.font = "18px sans-serif"; context.textAlign = "center"; context.fillText(state.radar.orientation === "north" ? "N" : "HDG", center, center - radius - 12);
+    context.fillStyle = "#c5ed5d"; context.beginPath(); context.arc(center, center, 9, 0, Math.PI * 2); context.fill();
+    state.aprs.stations.forEach((station) => {
+      const point = radarPoint(station, state.radar.rangeKm, state.radar.orientation); const x = point.x * size; const y = point.y * size;
+      context.strokeStyle = station.stale ? "#8f6b5b" : "#3abca4"; context.lineWidth = 2; context.beginPath();
+      station.trail?.forEach((trail, index) => { const t = radarPoint({ bearing: trail[0], distance: trail[1] }, state.radar.rangeKm, state.radar.orientation); if (index) context.lineTo(t.x * size, t.y * size); else context.moveTo(t.x * size, t.y * size); }); context.stroke();
+      context.fillStyle = station.stale ? "#ff9b7d" : "#43e5c4"; context.beginPath(); context.arc(x, y, state.radar.selectedStation === station.id ? 10 : 7, 0, Math.PI * 2); context.fill();
+      context.fillStyle = "#e9fff9"; context.font = "15px sans-serif"; context.textAlign = x < center ? "right" : "left"; context.fillText(station.call, x + (x < center ? -11 : 11), y - 10);
+    });
+  }
+
+  function handleMemorySubmit(event) {
+    event.preventDefault(); const form = new FormData(event.currentTarget); const memory = validateMemory(Object.fromEntries(form));
+    if (!memory) { setStatus("Memory not saved: use a name up to 18 characters and a frequency from 0.5 to 1300 MHz."); return; }
+    state.memories = [...state.memories, memory]; save(); event.currentTarget.reset(); render(); setStatus(`Saved ${memory.name} to local simulator memory.`);
+  }
+
+  function handleAprsSubmit(event) {
+    event.preventDefault(); const form = event.currentTarget; const data = Object.fromEntries(new FormData(form));
+    const next = pickAprs({ ...data, smartBeacon: form.elements.smartBeacon.checked, txEnabled: form.elements.txEnabled.checked, messaging: form.elements.messaging.checked, kiss: form.elements.kiss.checked });
+    if (!normaliseFrequency(next.frequency)) { setStatus("APRS setup not saved: enter a valid frequency."); return; }
+    state.aprs = { ...state.aprs, ...next }; save(); render(); setStatus("Saved APRS settings locally. No beacon is transmitted.");
+  }
+
+  function handleSatelliteSubmit(event) {
+    event.preventDefault(); const input = Object.fromEntries(new FormData(event.currentTarget));
+    if (!validSatellite(input)) { setStatus("Satellite plan not saved: use a name, valid RX/TX frequencies and mode."); return; }
+    state.satellite = { name: input.name.trim().slice(0, 28), rx: normaliseFrequency(input.rx), tx: normaliseFrequency(input.tx), mode: input.mode }; save(); render(); setStatus("Saved satellite split plan locally. It does not command RF hardware.");
+  }
+
+  byId("profiles").addEventListener("click", (event) => { const button = event.target.closest("[data-profile]"); if (!button) return; state.activeProfile = button.dataset.profile; save(); render(); });
+  byId("seek-button").addEventListener("click", () => { state.lastSeek = stationsForBand(activeProfile().band); save(); render(); setStatus(`Loaded ${state.lastSeek.length} simulated ${activeProfile().band} receiver results.`); });
+  byId("seek-results").addEventListener("click", (event) => { const button = event.target.closest("[data-save-seek]"); if (!button) return; const memory = validateMemory(state.lastSeek[Number(button.dataset.saveSeek)]); if (memory) { state.memories.push(memory); save(); render(); setStatus(`Saved ${memory.name} from seek results.`); } });
+  byId("memory-rows").addEventListener("click", (event) => { const button = event.target.closest("[data-delete-memory]"); if (!button) return; state.memories = state.memories.filter((memory) => memory.id !== button.dataset.deleteMemory); save(); render(); setStatus("Deleted one local memory entry."); });
+  byId("memory-form").addEventListener("submit", handleMemorySubmit);
+  byId("aprs-form").addEventListener("submit", handleAprsSubmit);
+  byId("satellite-form").addEventListener("submit", handleSatelliteSubmit);
+  byId("radar-range").addEventListener("change", (event) => { state.radar.rangeKm = Number(event.target.value); save(); render(); });
+  byId("radar-orientation").addEventListener("change", (event) => { state.radar.orientation = event.target.value; save(); render(); });
+  byId("station-list").addEventListener("click", (event) => { const item = event.target.closest("[data-station]"); if (!item) return; state.radar.selectedStation = item.dataset.station; save(); render(); });
+  byId("clear-stations").addEventListener("click", () => { state.aprs.stations = []; state.radar.selectedStation = ""; save(); render(); setStatus("Cleared local APRS station history."); });
+  document.querySelectorAll("[data-screen-mode]").forEach((button) => button.addEventListener("click", () => { state.screenMode = button.dataset.screenMode; save(); renderScreen(); }));
+  byId("export-button").addEventListener("click", () => { const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "zlink-rt950pro-simulator-backup.json"; link.click(); URL.revokeObjectURL(url); setStatus("Exported simulator JSON. Keep it somewhere safe."); });
+  byId("import-file").addEventListener("change", async (event) => { const file = event.target.files?.[0]; if (!file) return; try { state = cleanState(JSON.parse(await file.text())); save(); render(); setStatus("Imported local simulator JSON."); } catch { setStatus("Import failed: the selected file is not a valid Z-Link simulator backup."); } event.target.value = ""; });
+  byId("reset-button").addEventListener("click", () => { if (!window.confirm("Reset only the browser-local Z-Link simulator data?")) return; state = createInitialState(); save(); render(); setStatus("Reset browser-local simulator data."); });
+  render();
+}
+
+if (typeof document !== "undefined") boot();

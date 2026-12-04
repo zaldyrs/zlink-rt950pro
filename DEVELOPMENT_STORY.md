@@ -1,0 +1,32 @@
+# Development story
+
+## Origin
+
+Z-Link OS is a fresh project for the Radtel RT-950 Pro. Earlier Z-Link feature
+experiments and radio artifacts stay outside this repository. They are neither
+the source of truth for this project nor a release candidate.
+
+## M0 — reference before modification
+
+On 2026-12-04, we created this repository as a clean project and audited
+Ferrite `v0.9.10` before importing any upstream source. The audit provides a
+hardware map, safety boundaries and build references, not permission to ignore
+the upstream licence or branding restrictions.
+
+The first deliverable is intentionally a browser simulator. It lets us settle
+the control model and data shapes without touching the radio, changing Ferrite,
+or guessing the stock bootloader protocol.
+
+## What this project is not
+
+- Not a fork of Ferrite at M0.
+- Not an RT-950 Pro programming utility.
+- Not a firmware release, signed image or recovery tool.
+- Not evidence that an A/B/C UI or any RF feature works on physical hardware.
+
+## Next narrative checkpoint
+
+M1 must start only after a repeatable, read-only hardware inventory and a
+backup/recovery plan are approved. If upstream source is ever incorporated,
+the exact import commit, required notices, third-party licences, and a
+noncommercial distribution decision must be recorded first.

@@ -1,0 +1,9 @@
+{
+  "name": "zlink-rt950pro",
+  "private": true,
+  "version": "0.6.0-alpha.0",
+  "type": "module",
+  "scripts": {
+    "test:web": "node --test tests/web-manager.test.mjs"
+  }
+}
