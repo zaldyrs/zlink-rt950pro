@@ -1,9 +1,30 @@
 # Recovery materials — offline inventory
 
-**Status: not recovery-ready.** This document records file checks, not a
-procedure or permission to flash. Backup and firmware bytes remain local and
-are not in this repository. Identification of the connected radio does not
-independently establish the origin or suitability of any firmware image.
+**Status: not recovery-ready.** The user chose the original Ferrite firmware
+as the preferred fallback and instructed that files that failed checks must
+not be used. This record does not authorize flashing. Backup and firmware
+bytes remain local and are not in this repository.
+
+## Preferred fallback: official Ferrite firmware
+
+The official [Ferrite 0.9.10 release](https://github.com/FerriteFW/ferrite/releases/tag/v0.9.10)
+provides `ferrite-0.9.10.ffw`. A local copy is stored outside the Z-Link Git
+repository, in the workspace's `radio-backups/official-ferrite-v0.9.10/`
+directory. It is a fallback **candidate**, not a Z-Link dependency or image.
+
+| Check | Result |
+| --- | --- |
+| Downloaded package SHA-256 | `78ad3303a1eff73022861019893bdb56b7a9d7e91d125716991d5272de7017bb`; matches official release metadata. |
+| Archive and payload integrity | ZIP CRC and all six manifest payload sizes and SHA-256 values pass. |
+| Signature | Manifest signature passes the pinned Ferrite [`ffw.py` checker](https://github.com/FerriteFW/ferrite/blob/b5fd2a7baa71a3cea2b58ac99e045617849b8c73/tools/ffw.py) against the pinned [`minisign.pub`](https://github.com/FerriteFW/ferrite/blob/b5fd2a7baa71a3cea2b58ac99e045617849b8c73/minisign.pub). Reference package checks also pass. |
+| Manifest identity | Version `0.9.10`, build `b5fd2a7`, model `RT-950`, TX build, layout 3. The running radio reported v0.9.10 TX. |
+| Device recovery | **Not tested.** No compatibility, flash, rollback or restoration test was performed. |
+
+An official firmware package cannot substitute for unit-specific calibration,
+settings, channels or a verified recovery method. Its verified signature and
+hash do not prove it can recover the radio after a failed future Z-Link update.
+Failed candidates are excluded from recovery use; historical results below
+are retained only to explain the audit.
 
 ## Backup
 
@@ -18,7 +39,7 @@ they do not identify a stock model marker under the reference check. It does
 not contain stock menu icons or a complete MCU firmware/bootloader image. This
 does not establish that the captured SPI image is suitable for restoring stock.
 
-## Candidate images
+## Historical stock-image checks — not the selected fallback
 
 Each `.BTF` below was read locally, decoded in memory with the pinned Ferrite
 `v0.9.10` [reference checker](https://github.com/FerriteFW/ferrite/blob/b5fd2a7baa71a3cea2b58ac99e045617849b8c73/tools/btf.py)
@@ -42,8 +63,10 @@ no installable Z-Link image. Preserve the user's existing backup files.
 
 ## Remaining gates
 
-- Identify the radio's original stock version and independently trustworthy
-  stock source; establish whether compatible stock icons are available.
+- For the chosen Ferrite fallback, establish what unit-specific data must be
+  preserved and how recovery would work from a failed Z-Link installation.
+- If a return to Radtel stock is later desired, separately identify a trustworthy
+  compatible stock image and stock icons; that is not the selected fallback.
 - Establish the precise recovery route, required package, backup coverage,
   protected regions and behavior on interruption. Compare live calibration
   only by a separately verified read-only method.

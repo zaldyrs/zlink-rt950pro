@@ -5,6 +5,8 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Record the user's selection of the official, separately stored Ferrite
+  0.9.10 release as a fallback candidate; failed candidates remain excluded.
 - Add an independent host-only startup model with ordered initialization,
   fail-stop recovery and unconditional transmit refusal; no hardware support.
 - Add a native-sized synthetic waterfall showing the actual browser sweep

@@ -53,6 +53,11 @@ trademarks are included here; see [the audit](docs/M0_HARDWARE_REFERENCE_AUDIT.m
 The original Z-Link work has no distribution licence yet. Public visibility
 does not itself grant a licence. Do not represent it as a Ferrite release.
 
+The user selected the official, separately stored Ferrite 0.9.10 release as a
+fallback candidate. It is not included in this repository or needed to run
+Z-Link. Its signature and package checks do not prove a safe restoration or
+replace a unit-specific calibration and settings backup.
+
 ## Development
 
 The Web Manager deliberately has no dependency install or build step.

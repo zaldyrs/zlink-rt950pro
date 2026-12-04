@@ -42,8 +42,9 @@
     exports and migrates local state into a separate browser storage key on the
     next save. Older simulator versions cannot read version 2 exports; older
     tabs continue using the old key and their edits are not synchronized.
-16. **Recovery remains unproven.** The user-selected radio backup passes local
-    consistency checks and matches the radio's reported ID, but contains no
-    stock menu icons or complete MCU firmware/bootloader image, and its recorded
-    model-marker bytes are blank. Stock recovery
-    materials and an actual restoration procedure have not been validated.
+16. **Recovery remains unproven.** The user selected official Ferrite as the
+    preferred fallback; the release package's hash and signature pass, but no
+    restoration has been tested. Firmware alone does not back up unit-specific
+    calibration, channels or settings. Earlier backup checks did not establish
+    a working restore. Files that failed checks must not be used. Stock icons
+    and marker are separate concerns if a return to stock is later requested.

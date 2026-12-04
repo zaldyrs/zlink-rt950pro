@@ -19,6 +19,7 @@
 | D-015 | Keep the initial audio FFT demonstrator on generated samples only. | Accepted | The available path and performance are not yet verified for Z-Link hardware. |
 | D-016 | Use the 2026-12-05 approved UI image and the master instruction's M0–M10 milestone names. | Accepted | Aligns work with the visual reference while keeping incomplete work visible. |
 | D-017 | Keep coordinate and Doppler calculations manual and isolated from device operations. | Accepted | No GPS, TLE propagation, verified step size or radio protocol exists. |
+| D-018 | Use the official Ferrite 0.9.10 release as the preferred external fallback candidate; exclude files that failed checks. | Accepted | User preference; the package is separate from Z-Link and does not replace a unit-specific backup or validated recovery procedure. |
 
 D-001 and the private-plan rationale in D-010 record the original state. The
 owner subsequently chose a public repository and Pages is enabled.

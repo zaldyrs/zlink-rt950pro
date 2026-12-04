@@ -241,6 +241,24 @@ stock model marker. Stock icons were absent from all three local `.fbin` files
 examined. See `docs/RECOVERY_MATERIALS.md` for hashes and remaining gates. The
 commit containing this entry records the results.
 
+## Official Ferrite fallback selected — 2026-12-05
+
+The user chose original Ferrite firmware as the fallback and instructed that
+files which failed checks must not be used. Downloaded the official Ferrite
+0.9.10 `.ffw` release to a separate local recovery folder outside the Z-Link
+repository. The package SHA-256 matches GitHub release metadata; ZIP CRC and
+all six manifest payload hashes and sizes match. The pinned upstream `ffw.py`
+checker, run in memory with its pinned `minisign.pub`, verified the manifest
+signature and accepted the package. It reports v0.9.10, build `b5fd2a7`,
+model `RT-950`, TX build, layout 3. Temporary verification material was removed.
+
+No failed candidate or backup contents were used, no radio was accessed or
+flashed, and no recovery was attempted. A verified release package is not a
+backup of this unit's calibration, settings or channels, and does not prove
+recovery from a future failed Z-Link installation. The original firmware and
+Z-Link remain independent. See `docs/RECOVERY_MATERIALS.md` for gates and the
+commit containing this entry for the record.
+
 ## Receiver waterfall and radar range — 2026-12-05
 
 M2/M4: the browser's 240 × 320 receiver preview lacked a waterfall, although
