@@ -19,7 +19,7 @@ test("frequencies are bounded and normalized to five decimals", () => {
 test("memory accepts normalized safe fields and rejects incomplete input", () => {
   const memory = validateMemory({ name: " Test   channel ", frequency: "439.9", mode: "FM", offset: "-5" });
   assert.match(memory.id, /^mem-/);
-  assert.deepEqual({ ...memory, id: "generated" }, { id: "generated", name: "Test channel", frequency: "439.90000", mode: "FM", zone: "Local", offset: "-5.00000", tone: "" });
+  assert.deepEqual({ ...memory, id: "generated" }, { id: "generated", name: "Test channel", frequency: "439.90000", mode: "FM", zone: "Local", offset: "-5.00000", tone: "", favorite: false });
   assert.equal(validateMemory({ name: "", frequency: "145.5" }), null);
 });
 
@@ -41,6 +41,7 @@ test("seek catalog returns independent result sets", () => {
 test("version 1 simulator backup round-trips saved settings and station history", () => {
   const original = createInitialState();
   original.activeProfile = "C";
+  original.memories = original.memories.map((memory) => ({ ...memory, favorite: false }));
   original.aprs.callsign = "TEST";
   original.satellite.tx = "145.12345";
   const restored = parseBackup(JSON.parse(JSON.stringify(original)));
@@ -62,4 +63,13 @@ test("invalid backups are rejected instead of being replaced by defaults", () =>
   const badAprs = createInitialState();
   badAprs.aprs.frequency = "bad";
   assert.throws(() => parseBackup(badAprs), /APRS/);
+});
+
+test("older memories remain readable and WFM favorites survive export", () => {
+  const state = createInitialState();
+  state.memories.push(validateMemory({ id: "wfm", name: "FM radio", frequency: "101.7", mode: "WFM", favorite: true }));
+  const restored = parseBackup(JSON.parse(JSON.stringify(state)));
+  assert.equal(restored.memories[0].favorite, false);
+  assert.equal(restored.memories.at(-1).mode, "WFM");
+  assert.equal(restored.memories.at(-1).favorite, true);
 });

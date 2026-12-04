@@ -1,3 +1,5 @@
+import { mountSpectrum } from "./spectrum-ui.js";
+
 export const APP_VERSION = "0.6.0-alpha.0";
 export const STORAGE_KEY = "zlink-rt950pro.simulator.v1";
 
@@ -69,10 +71,11 @@ export function validateMemory(input) {
     id: input.id || `mem-${Date.now().toString(36)}`,
     name,
     frequency,
-    mode: ["FM", "AM", "USB", "LSB", "CW"].includes(input.mode) ? input.mode : "FM",
+    mode: ["FM", "WFM", "AM", "USB", "LSB", "CW"].includes(input.mode) ? input.mode : "FM",
     zone: String(input.zone ?? "Local").trim().slice(0, 14) || "Local",
     offset: normaliseOffset(input.offset),
-    tone: String(input.tone ?? "").trim().slice(0, 10)
+    tone: String(input.tone ?? "").trim().slice(0, 10),
+    favorite: input.favorite === true
   };
 }
 
@@ -115,7 +118,7 @@ export function parseBackup(candidate) {
   const ids = new Set();
   for (const memory of candidate.memories) {
     if (!memory || typeof memory.id !== "string" || !memory.id.trim() || ids.has(memory.id) ||
-        !validateMemory(memory) || !["FM", "AM", "USB", "LSB", "CW"].includes(memory.mode)) {
+        !validateMemory(memory) || !["FM", "WFM", "AM", "USB", "LSB", "CW"].includes(memory.mode)) {
       throw new Error("Invalid or duplicate channel memory.");
     }
     ids.add(memory.id);
@@ -142,7 +145,7 @@ function cleanState(candidate) {
   return {
     ...base,
     activeProfile: candidate.activeProfile,
-    screenMode: ["communication", "receiver", "navigation", "settings", "connection"].includes(candidate.screenMode) ? candidate.screenMode : base.screenMode,
+    screenMode: ["communication", "receiver", "spectrum", "navigation", "settings", "connection"].includes(candidate.screenMode) ? candidate.screenMode : base.screenMode,
     memories,
     radar: { rangeKm: validRange(candidate.radar?.rangeKm) ? Number(candidate.radar.rangeKm) : base.radar.rangeKm, orientation: candidate.radar?.orientation === "heading" ? "heading" : "north", selectedStation: String(candidate.radar?.selectedStation || "") },
     aprs: { ...base.aprs, ...pickAprs(candidate.aprs), stations },
@@ -181,6 +184,8 @@ function loadState() {
 
 function boot() {
   let state = loadState();
+  let spectrumSnapshot = null;
+  let spectrum = null;
   const byId = (id) => document.getElementById(id);
   const activeProfile = () => PROFILES.find((profile) => profile.id === state.activeProfile) || PROFILES[0];
   const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -196,7 +201,7 @@ function boot() {
     byId("active-bandwidth").textContent = profile.bandwidth;
     byId("active-use").textContent = profile.use;
     byId("memory-count").textContent = `${state.memories.length} ${state.memories.length === 1 ? "channel" : "channels"}`;
-    byId("memory-rows").innerHTML = state.memories.length ? state.memories.map((memory) => `<tr><td title="${escapeHtml(memory.zone)} · ${escapeHtml(memory.offset)} · ${escapeHtml(memory.tone)}">${escapeHtml(memory.name)}</td><td>${escapeHtml(memory.frequency)}</td><td>${escapeHtml(memory.mode)}</td><td><button class="icon-button" data-delete-memory="${escapeHtml(memory.id)}" type="button" aria-label="Delete ${escapeHtml(memory.name)}">Delete</button></td></tr>`).join("") : "<tr><td colspan=\"4\" class=\"muted\">No saved channels.</td></tr>";
+    byId("memory-rows").innerHTML = state.memories.length ? state.memories.map((memory) => `<tr><td title="${escapeHtml(memory.zone)} · ${escapeHtml(memory.offset)} · ${escapeHtml(memory.tone)}">${escapeHtml(memory.name)}</td><td>${escapeHtml(memory.frequency)}</td><td>${escapeHtml(memory.mode)}</td><td><button class="button button-quiet favorite-button" data-favorite-memory="${escapeHtml(memory.id)}" type="button" aria-pressed="${Boolean(memory.favorite)}" aria-label="Favorite ${escapeHtml(memory.name)}">${memory.favorite ? "★" : "☆"}</button></td><td><button class="button button-quiet memory-tune" data-tune-memory="${escapeHtml(memory.id)}" type="button" aria-label="Tune simulator to ${escapeHtml(memory.name)}">Tune</button> <button class="icon-button" data-delete-memory="${escapeHtml(memory.id)}" type="button" aria-label="Delete ${escapeHtml(memory.name)}">Delete</button></td></tr>`).join("") : "<tr><td colspan=\"5\" class=\"muted\">No saved channels.</td></tr>";
     byId("seek-results").innerHTML = state.lastSeek.map((item, index) => `<article class="seek-card"><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.frequency)} · ${escapeHtml(item.mode)}</p><span class="signal">${escapeHtml(item.signal)} simulated</span><button class="button button-quiet" data-save-seek="${index}" type="button">Save to memory</button></article>`).join("") || "<p class=\"muted\">Select Seek band to populate the receiver scan.</p>";
     byId("radar-range").value = String(state.radar.rangeKm);
     byId("radar-orientation").value = state.radar.orientation;
@@ -225,6 +230,7 @@ function boot() {
     const screen = {
       communication: { label: "COMMUNICATION", html: `<div class="screen-row"><b>PROFILE ${profile.id}</b><b>${escapeHtml(profile.band)}</b></div><div class="screen-frequency">${escapeHtml(profile.frequency)}</div><div class="screen-row"><span>${escapeHtml(profile.mode)}</span><span>${escapeHtml(profile.bandwidth)}</span></div><div class="screen-highlight">A/B/C: profile select</div>` },
       receiver: { label: "UNIVERSAL RECEIVER", html: `<div class="screen-row"><span>MODE</span><b>${escapeHtml(profile.mode)}</b></div><div class="screen-row"><span>STEP</span><b>12.5 kHz</b></div><div class="screen-row"><span>SEEK</span><b>WEB SIM</b></div><div class="screen-highlight">SELECT: seek / save</div>` },
+      spectrum: { label: "SPECTRUM · SYNTHETIC", html: spectrumSnapshot ? `<div class="screen-row"><span>SWEEP</span><b>${escapeHtml(spectrumSnapshot.mode)} · SIM</b></div><div class="screen-frequency">${(spectrumSnapshot.centerHz / 1_000_000).toFixed(5)}</div><div class="screen-row"><span>SPAN</span><b>${spectrumSnapshot.spanHz / 1000} kHz</b></div><svg viewBox="0 0 200 75" role="img" aria-label="Synthetic swept signal" width="200" height="75"><rect width="200" height="75" fill="#153b35"/><polyline fill="none" stroke="#c5ed5d" stroke-width="2" points="${spectrumSnapshot.samples.map((s, i) => `${(i * 2).toFixed(0)},${(72 - s.level * .68).toFixed(0)}`).join(" ")}"/></svg><div class="screen-highlight">NO LIVE RF DATA</div>` : `<div class="screen-highlight">SIMULATOR ONLY</div>` },
       navigation: { label: "NAVIGATION & SAT", html: `<div class="screen-row"><span>APRS</span><b>${state.aprs.stations.length} stations</b></div><div class="screen-row"><span>SAT</span><b>${escapeHtml(state.satellite.name)}</b></div><div class="screen-row"><span>GPS</span><b>SIMULATION</b></div><div class="screen-highlight">TRACK: not connected</div>` },
       settings: { label: "SETTINGS", html: `<div class="screen-row"><span>CALL</span><b>${escapeHtml(state.aprs.callsign)}-${escapeHtml(state.aprs.ssid)}</b></div><div class="screen-row"><span>MEMORY</span><b>${state.memories.length} saved</b></div><div class="screen-row"><span>TX</span><b>SAFE OFF</b></div><div class="screen-highlight">M0 configuration preview</div>` },
       connection: { label: "WEB MANAGER", html: `<div class="screen-row"><span>CABLE</span><b>NOT CONNECTED</b></div><div class="screen-row"><span>USB / SERIAL</span><b>DISABLED</b></div><div class="screen-row"><span>FLASH</span><b>LOCKED</b></div><div class="screen-highlight">Safety gate active</div>` }
@@ -277,7 +283,13 @@ function boot() {
   byId("profiles").addEventListener("click", (event) => { const button = event.target.closest("[data-profile]"); if (!button) return; state.activeProfile = button.dataset.profile; save(); render(); });
   byId("seek-button").addEventListener("click", () => { state.lastSeek = stationsForBand(activeProfile().band); save(); render(); setStatus(`Loaded ${state.lastSeek.length} simulated ${activeProfile().band} receiver results.`); });
   byId("seek-results").addEventListener("click", (event) => { const button = event.target.closest("[data-save-seek]"); if (!button) return; const memory = validateMemory(state.lastSeek[Number(button.dataset.saveSeek)]); if (memory) { state.memories.push(memory); save(); render(); setStatus(`Saved ${memory.name} from seek results.`); } });
-  byId("memory-rows").addEventListener("click", (event) => { const button = event.target.closest("[data-delete-memory]"); if (!button) return; state.memories = state.memories.filter((memory) => memory.id !== button.dataset.deleteMemory); save(); render(); setStatus("Deleted one local memory entry."); });
+  byId("memory-rows").addEventListener("click", (event) => {
+    const tune = event.target.closest("[data-tune-memory]");
+    if (tune) { const memory = state.memories.find((item) => item.id === tune.dataset.tuneMemory); if (memory && spectrum?.recall(memory)) setStatus(`Tuned the synthetic receiver to ${memory.name}.`); return; }
+    const favorite = event.target.closest("[data-favorite-memory]");
+    if (favorite) { state.memories = state.memories.map((memory) => memory.id === favorite.dataset.favoriteMemory ? { ...memory, favorite: !memory.favorite } : memory); save(); render(); setStatus("Updated local favorite."); return; }
+    const button = event.target.closest("[data-delete-memory]"); if (!button) return; state.memories = state.memories.filter((memory) => memory.id !== button.dataset.deleteMemory); save(); render(); setStatus("Deleted one local memory entry.");
+  });
   byId("memory-form").addEventListener("submit", handleMemorySubmit);
   byId("aprs-form").addEventListener("submit", handleAprsSubmit);
   byId("satellite-form").addEventListener("submit", handleSatelliteSubmit);
@@ -302,6 +314,19 @@ function boot() {
     event.target.value = "";
   });
   byId("reset-button").addEventListener("click", () => { if (!window.confirm("Reset only the browser-local Z-Link simulator data?")) return; state = createInitialState(); save(); render(); setStatus("Reset browser-local simulator data."); });
+  spectrum = mountSpectrum({
+    saveMemory: (input) => {
+      if (state.memories.length >= 128) return false;
+      let id; do { id = `sim-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`; } while (state.memories.some((memory) => memory.id === id));
+      const memory = validateMemory({ ...input, id });
+      if (!memory) return false;
+      const previous = state.memories;
+      state.memories = [...previous, memory];
+      try { save(); } catch { state.memories = previous; return false; }
+      render(); setStatus(`Saved ${memory.name} to local simulator memory.`); return true;
+    },
+    onUpdate: (value) => { spectrumSnapshot = value; if (state.screenMode === "spectrum") renderScreen(); }
+  });
   render();
 }
 

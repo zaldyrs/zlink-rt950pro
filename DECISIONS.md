@@ -13,6 +13,9 @@
 | D-009 | Use `web-manager/` for the Pages artifact and reserve `simulator/` for a future headless/UI-test simulator. | Accepted | The static manager is directly deployable; firmware simulation needs a separate contract and toolchain. |
 | D-010 | Gate the Pages deployment job on `ZLINK_PAGES_ENABLED=true`. | Accepted | The current plan rejects Pages for this private repository; CI must remain green while account/visibility choices stay with the owner. |
 | D-011 | Build an original, dependency-free `no_std` core, with transmit unconditionally refused in the model. | Accepted | Host-test the independent state foundation before adding any physical output or firmware image. |
+| D-012 | Label all spectrum samples and CSV rows synthetic; present relative levels, not dBm. | Accepted | No radio measurement or calibration exists. |
+| D-013 | Treat I/Q access as unverified and audio as a separately sourced demodulated signal. | Accepted | The pinned source does not establish a usable I/Q path on this board. |
+| D-014 | Keep spectrum state separate from A/B/C profile and APRS state; only explicit memory actions change browser memory. | Accepted | A simulated sweep must not imply RF ownership or disturb other modes. |
 
 D-001 and the private-plan rationale in D-010 record the original state. The
 owner subsequently chose a public repository and Pages is enabled.

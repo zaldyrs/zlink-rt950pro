@@ -76,3 +76,18 @@ the Windows host has no Rust toolchain and no ARM target was installed. No
 board initialization, electrical safety behaviour, firmware image or hardware
 validation exists yet. Next: define a hardware abstraction and requirements,
 then verify hardware and recovery with a separate authorized procedure.
+
+## SDR-inspired receiver study — 2026-12-04
+
+Reviewed the pinned upstream audio, scope, UART, memory, display and chip
+drivers and the MCU vendor datasheet. The evidence supports an RF sweep and a
+demodulated-audio path as areas to investigate, but does not establish raw I/Q
+access. Added an independently written browser-only synthetic swept-level
+visualization, waterfall, marker, peak hold/seek, tuning, memory/favorites,
+signal log and CSV export. Kept the existing radio firmware and flashing gates.
+
+Local tests and browser interaction checks passed; generator-only host timing
+is documented separately from unknown radio performance. No real RF, audio FFT,
+decoder, streaming or physical radio validation is claimed. A future milestone
+must establish ownership, cancellation, measured timing, capture and recovery
+before any hardware integration.

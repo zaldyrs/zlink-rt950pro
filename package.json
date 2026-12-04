@@ -4,6 +4,6 @@
   "version": "0.6.0-alpha.0",
   "type": "module",
   "scripts": {
-    "test:web": "node --test tests/web-manager.test.mjs"
+    "test:web": "node --test tests/*.test.mjs"
   }
 }

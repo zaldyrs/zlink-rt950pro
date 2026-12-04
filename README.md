@@ -11,6 +11,9 @@ that writes to a radio.
 - A static Web Manager/simulator with A, B and C radio profiles.
 - Local channel memory, receiver seek/save, APRS radar/setup and separate
   satellite TX/RX controls.
+- A synthetic swept-level spectrum and waterfall, peak hold/seek, marker tuning,
+  receiver memory favorites, CSV export and a 240×320 scope preview. These are
+  not live RF, I/Q or calibrated measurements; see [SDR feasibility](docs/SDR_FEASIBILITY.md).
 - Browser-local configuration persistence and JSON export/import.
 - A hard-disabled firmware-update area. There is deliberately no WebUSB,
   WebSerial or flashing code.
@@ -18,8 +21,10 @@ that writes to a radio.
 - An original, hardware-independent Rust core modelling three profiles and
   rejecting every transmit request. It is not a firmware image.
 
-Open `web-manager/index.html` directly for a local simulator, or use the GitHub Pages
-deployment after its workflow has completed.
+Use the [GitHub Pages simulator](https://zaldyrs.github.io/zlink-rt950pro/).
+For a local preview, serve `web-manager/` over HTTP (for example,
+`python -m http.server 4173 --bind 127.0.0.1`) and open
+`http://127.0.0.1:4173/`. Browsers may block module imports from a `file:` URL.
 
 ## Safety boundary
 
@@ -44,7 +49,7 @@ does not itself grant a licence. Do not represent it as a Ferrite release.
 The Web Manager deliberately has no dependency install or build step.
 
 ```powershell
-node tests/web-manager.test.mjs
+npm run test:web
 cargo test --workspace --locked --offline
 ```
 

@@ -31,6 +31,17 @@
 - [ ] Connect the browser simulator to a read-only mock transport.
 - [ ] Specify data-loss, cancellation and recovery UX.
 
+### Universal Receiver / SDR
+
+- [x] Document source-backed sweep, audio, memory, display and I/Q limits.
+- [x] Prototype synthetic swept spectrum, waterfall, marker/peak controls,
+  memory/favorites, CSV export and a 240×320 scope preview.
+- [ ] Measure real tuning/settling, RSSI, sweep time, CPU, memory, display and
+  battery use after hardware access and safety gates are met.
+- [ ] Design chip ownership and restore-on-exit around communications/APRS.
+- [ ] Evaluate audio FFT and decoders with captured audio and resource budgets.
+- [ ] Demonstrate a raw I/Q/IF path before claiming true SDR or I/Q streaming.
+
 ## M3 — transport and safety gate
 
 - [ ] Implement read-only transport behind a feature flag.
@@ -40,9 +51,10 @@
   full-chip backup and an independently tested recovery procedure.
 - [ ] Obtain an explicit go/no-go decision before adding any write or flash code.
 
-## M4 — firmware feasibility
+## M4 — firmware implementation
 
-- [ ] Decide whether to develop original firmware, make a properly noticed
-  noncommercial derivative, or stop at a manager/simulator.
+- [x] Begin an original independent Z-Link firmware foundation.
+- [ ] Define the hardware abstraction and build/test an embedded target after
+  the board and recovery boundaries are established.
 - [ ] If source is imported, preserve upstream notices/licences and publish a
   provenance manifest before changes.

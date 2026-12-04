@@ -11,6 +11,11 @@ stage; no firmware has been imported, built, signed or flashed.
 - Add backup round-trip and invalid-import tests.
 - Start an original hardware-independent Rust core with three profiles and an
   unconditional transmit inhibit, plus host CI. No firmware image is built.
+- Add a synthetic receiver spectrum and waterfall with band presets, manual
+  tuning, step/span/mode controls, peak seek/hold, marker, memory save/recall,
+  favorites, synthetic signal log, CSV export and expanded view.
+- Document the pinned hardware evidence and unverified I/Q, audio, performance
+  and streaming boundaries in `docs/SDR_FEASIBILITY.md`.
 
 ## 0.6.0-alpha.0 — 2026-12-04
 

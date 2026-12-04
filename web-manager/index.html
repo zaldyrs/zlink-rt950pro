@@ -63,11 +63,56 @@
             <div class="screen-controls" role="group" aria-label="Simulated physical keypad modes">
               <button class="screen-button" data-screen-mode="communication" type="button">COMM</button>
               <button class="screen-button" data-screen-mode="receiver" type="button">RX</button>
+              <button class="screen-button" data-screen-mode="spectrum" type="button">SCOPE</button>
               <button class="screen-button" data-screen-mode="navigation" type="button">NAV</button>
               <button class="screen-button" data-screen-mode="settings" type="button">SET</button>
               <button class="screen-button" data-screen-mode="connection" type="button">LINK</button>
             </div>
           </div>
+        </article>
+
+        <article class="panel spectrum-panel" id="spectrum-panel" aria-labelledby="spectrum-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">UNIVERSAL RECEIVER / LEVEL 1</p>
+              <h2 id="spectrum-heading">Spectrum lab</h2>
+            </div>
+            <span class="synthetic-badge">SYNTHETIC DATA</span>
+          </div>
+          <p class="spectrum-intro">Simulated swept signal levels and waterfall. This is not live RF, an FFT, or I/Q data.</p>
+          <div class="spectrum-controls">
+            <label>Band preset<select id="spectrum-band"><option value="CUSTOM">Custom</option><option value="HF">HF / shortwave</option><option value="BROADCAST">FM broadcast</option><option value="AIR">Air band</option><option value="VHF" selected>VHF</option><option value="UHF">UHF</option></select></label>
+            <label>Center MHz<input id="spectrum-center" inputmode="decimal" value="145.50000" aria-describedby="spectrum-status"></label>
+            <label>Mode<select id="spectrum-mode"><option>FM</option><option>WFM</option><option>AM</option><option>USB</option><option>LSB</option><option>CW</option></select></label>
+            <label>Step<select id="spectrum-step"><option value="1000">1 kHz</option><option value="5000">5 kHz</option><option value="6250">6.25 kHz</option><option value="10000">10 kHz</option><option value="12500" selected>12.5 kHz</option><option value="25000">25 kHz</option></select></label>
+            <label>Span<select id="spectrum-span"><option value="100000">100 kHz</option><option value="250000">250 kHz</option><option value="500000" selected>500 kHz</option><option value="1000000">1 MHz</option><option value="2000000">2 MHz</option></select></label>
+            <button class="button button-secondary" id="spectrum-apply" type="button">Tune center</button>
+          </div>
+          <div class="spectrum-toolbar">
+            <button class="button button-quiet" id="spectrum-down" type="button">Step −</button>
+            <button class="button button-quiet" id="spectrum-up" type="button">Step +</button>
+            <button class="button button-primary" id="spectrum-run" type="button" aria-pressed="false">Start sweeps</button>
+            <button class="button button-quiet" id="spectrum-peak-hold" type="button" aria-pressed="false">Peak hold off</button>
+            <button class="button button-quiet" id="spectrum-expand" type="button" aria-pressed="false">Expand view</button>
+          </div>
+          <div class="spectrum-readout"><div><span>MARKER</span><strong id="spectrum-marker-text">145.50000 MHz</strong></div><div><span>RELATIVE LEVEL</span><strong id="spectrum-level">— / 100</strong></div><div><span>SWEEP</span><strong id="spectrum-count">1</strong></div></div>
+          <div class="spectrum-plot">
+            <div class="plot-heading"><span>SWEPT LEVEL</span><span>100 · relative · 0</span></div>
+            <canvas id="spectrum-graph" width="1000" height="230" aria-label="Synthetic swept signal levels. Use the marker slider to select frequency."></canvas>
+            <div class="plot-heading"><span>WATERFALL</span><span>newest at top</span></div>
+            <canvas id="spectrum-waterfall" width="1000" height="180" aria-label="Synthetic successive sweeps waterfall"></canvas>
+            <div class="plot-axis"><span id="spectrum-start"></span><span id="spectrum-end"></span></div>
+          </div>
+          <label class="marker-control">Frequency marker<input id="spectrum-marker" type="range" min="0" max="100" value="50" step="1"></label>
+          <div class="spectrum-toolbar">
+            <button class="button button-quiet" id="spectrum-prev" type="button">Previous peak</button>
+            <button class="button button-quiet" id="spectrum-next" type="button">Next peak</button>
+            <button class="button button-secondary" id="spectrum-tune-marker" type="button">Tune marker</button>
+            <button class="button button-quiet" id="spectrum-save" type="button">Save marker to memory</button>
+            <button class="button button-quiet" id="spectrum-csv" type="button">Export sweep CSV</button>
+          </div>
+          <p class="sim-note" id="spectrum-status" role="status">Synthetic signals are repeatable. Controls change the simulator only.</p>
+          <details class="spectrum-log"><summary>Recent synthetic signal log</summary><ol id="spectrum-log"></ol></details>
         </article>
 
         <article class="panel seek-panel" aria-labelledby="seek-heading">
@@ -93,7 +138,7 @@
           <form id="memory-form" class="memory-form">
             <label>Name<input name="name" maxlength="18" required placeholder="Local repeater"></label>
             <label>Frequency MHz<input name="frequency" inputmode="decimal" required placeholder="145.65000"></label>
-            <label>Mode<select name="mode"><option>FM</option><option>AM</option><option>USB</option><option>LSB</option><option>CW</option></select></label>
+            <label>Mode<select name="mode"><option>FM</option><option>WFM</option><option>AM</option><option>USB</option><option>LSB</option><option>CW</option></select></label>
             <label>Zone<input name="zone" maxlength="14" placeholder="Local"></label>
             <label>Offset MHz<input name="offset" inputmode="decimal" placeholder="-0.60000"></label>
             <label>Tone / DCS<input name="tone" maxlength="10" placeholder="88.5"></label>
@@ -101,7 +146,7 @@
           </form>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Name</th><th>Frequency</th><th>Mode</th><th><span class="sr-only">Action</span></th></tr></thead>
+              <thead><tr><th>Name</th><th>Frequency</th><th>Mode</th><th>Favorite</th><th><span class="sr-only">Action</span></th></tr></thead>
               <tbody id="memory-rows"></tbody>
             </table>
           </div>
