@@ -23,6 +23,16 @@ impl<B:Backend> App<B>{
         self.active=Some(id);
         Ok(())
     }
+    /// Change the active profile volume without losing its frequency or mode.
+    /// Persist only in volatile profile state after the backend acknowledges.
+    pub fn set_volume(&mut self,volume:u8)->Result<(),Error<B::Error>>{
+        if volume>100{return Err(Error::Profile(crate::rx_profiles::Error::Volume));}
+        let Some(id)=self.active else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
+        if let Err(e)=self.session.set_volume(volume){self.active=None;return Err(Error::Session(e));}
+        let mut profile=self.profiles.get(id);profile.volume=volume;
+        self.profiles.replace(id,profile).map_err(Error::Profile)?;
+        Ok(())
+    }
     pub fn tick(&mut self,now:u64)->Result<Decision,Error<B::Error>>{
         match self.session.tick(now){
             Ok(d)=>Ok(d),
@@ -71,6 +81,18 @@ mod tests{
             assert_eq!(a.request_transmit(),Err(TransmitInhibited));
         }
         a.stop().unwrap();assert_eq!(a.active(),None);
+    }
+    #[test]fn volume_edit_is_local_and_zero_mutes(){
+        let mut a=app();a.select(ProfileId::A).unwrap();
+        a.tick(0).unwrap();assert!(a.tick(20).unwrap().audible());
+        a.set_volume(0).unwrap();assert_eq!(a.profile(ProfileId::A).volume,0);
+        assert_eq!(a.profile(ProfileId::B).volume,50);
+        assert!(!a.tick(21).unwrap().audible());
+        assert_eq!(a.set_volume(101),Err(Error::Profile(crate::rx_profiles::Error::Volume)));
+        assert_eq!(a.active(),Some(ProfileId::A));
+        a.select(ProfileId::B).unwrap();a.select(ProfileId::A).unwrap();
+        assert!(!a.tick(30).unwrap().audible());assert!(!a.tick(50).unwrap().audible());
+        a.stop().unwrap();assert_eq!(a.set_volume(50),Err(Error::Session(crate::rx_session::Error::Inactive)));
     }
     #[test]fn fault_clears_active_profile_and_prevents_retune(){
         let mut a=app();a.select(ProfileId::A).unwrap();a.tick(20).unwrap();
