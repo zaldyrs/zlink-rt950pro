@@ -144,6 +144,13 @@ frequency/power calibration evidence, and separate controlled RF bench tests.
 
 ## Reduced boot diagnostic
 
+The DMA isolation routine now records a failed channel enable-bit readback
+and continues the remaining channel clears before attempting to gate both DMA
+clocks. If either clock fails to read back enabled, it skips the channel
+register accesses, attempts clock gating, and returns failure. The guarded
+ARM build and linked reset check passed. The image occupies five transfer
+blocks. The sequence was reviewed in disassembly and awaits device evidence.
+
 The minimal build now excludes the receiver, LCD, input and SPI diagnostic modules.
 The build with RF output latch readback has 4,628 decoded bytes and occupies
 five 1 KiB transfer blocks. The reference
