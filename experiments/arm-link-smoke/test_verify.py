@@ -61,5 +61,7 @@ class ReferenceLayoutTests(unittest.TestCase):
             self.inspect(bad)
 
 
+from test_preflight_decoded import DecodedPreflightTests
+
 if __name__ == "__main__":
     unittest.main()

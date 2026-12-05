@@ -127,7 +127,7 @@ pub fn render_diagnostic_tile(
     ].into_iter().enumerate() {
         let y=42+i*32;
         let (text,color)=match status {
-            Status::Wait => (&b"WAIT"[..],MUTED),
+            Status::Wait => (&b"..."[..],MUTED),
             Status::Ack => (&b"1"[..],SELECTED),
             Status::Fail => (&b"FAIL"[..],Rgb565::from_rgb888(255,100,90)),
         };
@@ -149,7 +149,7 @@ pub fn render_diagnostic_tile(
         p.text(100,222,b"SW:",FontSize::Small,MUTED,BG);
         p.text(135,222,&sw,FontSize::Small,WHITE,BG);
     }
-    p.text(12,250,b"1: SUCCESS",FontSize::Small,MUTED,BG);
+    p.text(12,250,b"1: SW SUCCESS",FontSize::Small,MUTED,BG);
     p.text(12,270,b"RF: NO LIVE",FontSize::Small,WHITE,BG);
     p.text(12,290,b"NO SAVE",FontSize::Small,WHITE,BG);
     Ok(())
@@ -275,6 +275,25 @@ mod tests {
     use super::*;
     use crate::{FrequencyHz, Profile};
     use std::vec;
+
+
+    #[test]
+    fn diagnostic_tiles_match_full_frame_and_report_changes() {
+        use crate::diagnostic_flow::{Report, Status};
+        let mut report=Report::default();
+        let mut full=vec![0; WIDTH*HEIGHT];
+        let mut tiles=vec![0; WIDTH*HEIGHT];
+        render_diagnostic_tile(&report,&mut full,0,HEIGHT).unwrap();
+        for y in 0..HEIGHT {
+            render_diagnostic_tile(&report,&mut tiles[y*WIDTH..(y+1)*WIDTH],y,1).unwrap();
+        }
+        assert_eq!(full,tiles);
+        report.calibration=Status::Fail;
+        report.snapshot=Some(0x50001);
+        render_diagnostic_tile(&report,&mut tiles,0,HEIGHT).unwrap();
+        assert_ne!(full,tiles);
+        assert!(render_diagnostic_tile(&report,&mut tiles,HEIGHT,1).is_err());
+    }
 
     fn state() -> RadioState {
         let profile = |hz, mode| Profile::new(FrequencyHz::new(hz).unwrap(), mode);

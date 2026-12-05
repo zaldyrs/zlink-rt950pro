@@ -120,3 +120,22 @@ its known firmware/reader/restorer marks as stock and can pad them through the
 stock marker page. Do not use it in its default stock-restore mode for Z-Link.
 No BTF has been produced. Independently review envelope, exact transferred
 blocks, erase extents and recovery route before implementing an uploader.
+
+## Parallel reset, preflight and UI work
+
+An offline native reset candidate sets MSP/CONTROL, VTOR, interrupt state
+and FPU access before candidate board operations. Its stackless fault stop
+attempts RF low latches and DAC reset; it cannot establish safe pin modes,
+external RF state, or power-off/recovery on every fault. Neither candidate is
+referenced by the actual vectors. There is no initialized writable static
+storage; the reference ELF verifier rejects it. Bootloader handoff privilege,
+DMA, clocks, watchdog, board isolation and electrical measurements remain open.
+
+The offline decoded-image preflight checks explicit SHA-256, both model tags,
+reset/stack, exact 1 KiB transferred content/padding and candidate 2 KiB erase
+extent below the marker. It emits no BTF, opens no port and grants no flash
+authorization. Test fixtures are synthetic. The actual bootloader erase and
+transfer semantics must still be verified. Do not use default stock restore.
+
+Diagnostic rendering now has full-frame versus row rendering tests and status
+change tests. The waiting label uses supported font glyphs only.

@@ -10,6 +10,7 @@ mod candidate_spi;
 mod candidate_inputs;
 mod candidate_diagnostic;
 mod candidate_quiesce;
+mod candidate_native;
 
 core::arch::global_asm!(
     ".syntax unified",

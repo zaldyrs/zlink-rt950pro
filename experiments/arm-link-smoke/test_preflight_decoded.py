@@ -1,0 +1,33 @@
+import hashlib
+import struct
+import unittest
+from preflight_decoded import inspect, BASE, LIMIT, MARKER
+
+class DecodedPreflightTests(unittest.TestCase):
+    def fixture(self, size=0x901):
+        b=bytearray(size)
+        struct.pack_into("<II", b, 0, 0x20018000, BASE+0x801)
+        for off in (0x3e0,0x7e0):
+            b[off:off+12]=b"RT-950      "
+        return bytes(b)
+    def verify(self,b,transfer=None,sha=None):
+        if transfer is None:
+            transfer=b+b"\xff"*((-len(b))%1024)
+        return inspect(b,transfer,sha if sha is not None else hashlib.sha256(b).hexdigest())
+    def test_valid_synthetic_transfer(self):
+        report=self.verify(self.fixture())
+        self.assertEqual(report["transfer_blocks"],3)
+        self.assertEqual(report["reference_erase_end_exclusive"],BASE+4096)
+        self.assertFalse(report["flash_authorized"])
+    def test_boundary_and_oversize(self):
+        self.assertEqual(self.verify(self.fixture(LIMIT))["reference_erase_end_exclusive"],MARKER)
+        with self.assertRaises(ValueError): self.verify(self.fixture(LIMIT+1))
+    def test_reject_stock_padding_or_corrupt_payload(self):
+        b=self.fixture()
+        for transfer in (b, b+b"\xff"*(LIMIT+2048-len(b)), b+b"\x00"*((-len(b))%1024)):
+            with self.assertRaises(ValueError): self.verify(b,transfer)
+        with self.assertRaises(ValueError): self.verify(b,sha="0"*64)
+    def test_reject_invalid_experiment_tags(self):
+        b=bytearray(self.fixture())
+        b[0x3e0:0x3ec]=bytes(12)
+        with self.assertRaises(ValueError): self.verify(bytes(b))

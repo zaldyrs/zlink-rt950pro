@@ -55,6 +55,15 @@ This establishes the observed official-reader-to-Ferrite recovery route, not
 restoration of erased calibration or recovery after arbitrary Z-Link faults.
 No Z-Link firmware has been installed or authorized.
 
+## Active development branch
+
+See PR #1, branch dev/rx-alpha-calibration, for the independent diagnostic
+core, candidate physical peripheral drivers, ARM link experiments and
+packaging preflight. CI at dad0f5b passed. Later commits must be checked
+separately. Both invalid model tags remain; no installable Z-Link image
+exists. Physical startup/fault safety, timing, watchdog, actual bootloader
+transfer and first-flash authorization remain open.
+
 ## Historical verified state at the original snapshot (superseded where noted above)
 
 - Ferrite v0.9.10 hardware reference is pinned to commit
