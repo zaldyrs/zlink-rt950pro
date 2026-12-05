@@ -29,8 +29,8 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `bbb5c457a4244c790e57f1aa5675dbb3b19033a0`.
-- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47522238445
+- Most recently tested code commit: `1dc2a338f50f98d7402e76f62c465ccaa69f58cc`.
+- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47522442833
   — passed 210 Rust and 36 Python tests, zero failures or skips. Both offline
   ARM variants built and their invalid model tags were verified.
 - This handoff can be committed after the tested code commit; check the branch
@@ -107,6 +107,6 @@ own evidence and bench gates are satisfied. Review `docs/RX_AUDIO_QUALIFICATION.
 `reports/qualification.json` and `TEST_HISTORY.md`. Record exact tests and
 blockers; never invent a readiness percentage or physical success.
 
-## Verified correction and pending follow-up
+## Verified regression follow-up and pending iteration
 
-CI 47519265353 failed two timing fixtures after adding DWT checkpoints. The corrected fixtures at bbb5c45 passed CI 47522238445: 210 Rust and 36 Python tests, zero failures or skips. The native shutdown ordering and timing checkpoints are retained. This follow-up adds simulated shutdown-order assertions, and strengthens the slow-read test so it cannot pass merely because the next counter observation is missing. Follow-up CI is pending; no physical evidence changed.
+CI 47522442833 passed for 1dc2a33, including the BK/SI shutdown-order and slow-read regression assertions. The next code change moves timed Triple Watch dwell start to successful tune completion and checks missing or reversed post-tune time. New regression tests model 550 ms tuning delays and clock faults. This change is pending CI; no physical evidence changed. Sequential watch remains distinct from simultaneous reception.

@@ -80,17 +80,17 @@ impl<B:Backend> App<B>{
     }
     /// Compatibility watch path assumes instantaneous receiver reads.
     pub fn watch_tick(&mut self,watch:&mut crate::multi_watch::Watch,now:u64)->Result<Decision,Error<B::Error>>{
-        let d=self.tick(now)?;self.apply_watch(watch,now,d)
+        let d=self.tick(now)?;self.apply_watch(watch,now,d,||Some(now))
     }
     /// Hardware-facing watch path checks clock after the read and schedules
     /// switches from sample completion, not the earlier request timestamp.
     pub fn watch_tick_timed(&mut self,watch:&mut crate::multi_watch::Watch,now:u64,
-        after_read:impl FnOnce()->Option<u64>)->Result<Decision,Error<B::Error>>{
-        let d=self.tick_timed(now,after_read)?;
+        mut clock:impl FnMut()->Option<u64>)->Result<Decision,Error<B::Error>>{
+        let d=self.tick_timed(now,&mut clock)?;
         let Some(completed)=self.session.last_tick()else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
-        self.apply_watch(watch,completed,d)
+        self.apply_watch(watch,completed,d,clock)
     }
-    fn apply_watch(&mut self,watch:&mut crate::multi_watch::Watch,now:u64,d:Decision)->Result<Decision,Error<B::Error>>{
+    fn apply_watch(&mut self,watch:&mut crate::multi_watch::Watch,now:u64,d:Decision,after_tune:impl FnOnce()->Option<u64>)->Result<Decision,Error<B::Error>>{
         let Some(id)=self.active else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
         let next=match watch.update(id,now,d){
             Ok(next)=>next,
@@ -98,7 +98,8 @@ impl<B:Backend> App<B>{
         };
         if let Some(next)=next{
             self.select(next)?;
-            if let Err(e)=watch.switched(next,now){self.stop()?;return Err(Error::Watch(e));}
+            let Some(tuned)=after_tune()else{self.stop()?;return Err(Error::Session(crate::rx_session::Error::ClockUnavailable));};
+            if let Err(e)=watch.switched(next,tuned){self.stop()?;return Err(Error::Watch(e));}
             return Ok(Decision{squelch_open:false,volume:0});
         }
         Ok(d)
@@ -178,6 +179,28 @@ mod tests{
         let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
         assert!(!a.watch_tick_timed(&mut w,80,||Some(100)).unwrap().audible());
         assert_eq!(a.active(),Some(ProfileId::B));
+    }
+    #[test]fn timed_watch_dwell_begins_after_tune_completion(){
+        let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+        let mut times=[100,650].into_iter();
+        a.watch_tick_timed(&mut w,80,||times.next()).unwrap();
+        assert_eq!(a.active(),Some(ProfileId::B));assert_eq!(times.next(),None);
+        a.watch_tick_timed(&mut w,740,||Some(749)).unwrap();
+        assert_eq!(a.active(),Some(ProfileId::B));
+        let mut times=[750,1300].into_iter();
+        a.watch_tick_timed(&mut w,749,||times.next()).unwrap();
+        assert_eq!(a.active(),Some(ProfileId::C));
+    }
+    #[test]fn timed_watch_rejects_missing_or_reversed_post_tune_clock(){
+        for after in [None,Some(99)]{
+            let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
+            let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+            let mut times=[Some(100),after].into_iter();
+            let expected=if after.is_none(){Error::Session(crate::rx_session::Error::ClockUnavailable)}else{Error::Watch(crate::multi_watch::Error::Clock)};
+            assert_eq!(a.watch_tick_timed(&mut w,80,||times.next().flatten()),Err(expected));
+            assert_eq!(a.active(),None);
+        }
     }
     #[test]fn timed_watch_clock_failure_stops_and_does_not_switch(){
         let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
