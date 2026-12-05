@@ -30,6 +30,7 @@ pub mod rx_audio;
 pub mod rx_session;
 pub mod rx_app;
 pub mod rx_profiles;
+pub mod channel_memory;
 pub mod rx_seek;
 pub mod rx_controller;
 pub mod rx_wire;

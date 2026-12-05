@@ -57,6 +57,17 @@ impl<B:Backend> App<B>{
         ->Result<bool,Error<B::Error>>{
         self.tune_step(encoder.sample(a,b),step_hz)
     }
+    /// Recall a validated channel into the active profile. Commit the new
+    /// profile only after the muted receiver session starts successfully.
+    pub fn recall_profile(&mut self,profile:RxProfile)->Result<(),Error<B::Error>>{
+        let Some(id)=self.active else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
+        let plan=self.profiles.validate(profile).map_err(Error::Profile)?;
+        let cfg=match plan.path().receiver(){Receiver::Si4732=>self.si,_=>self.bk};
+        self.active=None;
+        self.session.start(plan,cfg,profile.volume).map_err(Error::Session)?;
+        self.profiles.replace(id,profile).map_err(Error::Profile)?;
+        self.active=Some(id);Ok(())
+    }
     /// Change the active profile volume without losing its frequency or mode.
     /// Persist only in volatile profile state after the backend acknowledges.
     pub fn set_volume(&mut self,volume:u8)->Result<(),Error<B::Error>>{
@@ -181,6 +192,19 @@ mod tests{
         assert_eq!(a.active(),Some(ProfileId::C));
         assert!(a.tune_step(1,100_000).unwrap());
         assert_eq!(a.profile(ProfileId::C).frequency.get(),99_600_000);
+    }
+    #[test]fn channel_recall_changes_only_active_profile(){
+        let mut a=app();let mut bank=crate::channel_memory::Bank::new();
+        a.select(ProfileId::A).unwrap();
+        let saved=a.profile(ProfileId::C);
+        bank.save(3,saved,false,false).unwrap();
+        a.recall_profile(bank.recall(3).unwrap()).unwrap();
+        assert_eq!(a.profile(ProfileId::A),saved);
+        assert_eq!(a.profile(ProfileId::B).frequency.get(),433_500_000);
+        assert_eq!(a.active(),Some(ProfileId::A));
+        assert!(a.recall_profile(profile(700_000_000,RxMode::Nfm,40)).is_err());
+        assert_eq!(a.profile(ProfileId::A),saved);
+        assert_eq!(a.active(),Some(ProfileId::A));
     }
     #[test]fn fault_clears_active_profile_and_prevents_retune(){
         let mut a=app();a.select(ProfileId::A).unwrap();a.tick(20).unwrap();
