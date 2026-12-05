@@ -117,6 +117,7 @@ pub extern "C" fn candidate_rf_off_mmio() -> u32 {
 }
 
 /// Offline only: reference board-control sequence, after RF-off.
+#[cfg(not(feature = "boot-stop"))]
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".offline_candidate")]
 pub extern "C" fn candidate_board_prepare() -> u32 {
@@ -125,11 +126,13 @@ pub extern "C" fn candidate_board_prepare() -> u32 {
 
 /// Disable candidate amplifier latches without changing active RF routing.
 /// This is only register-level evidence, not verified amplifier polarity.
+#[cfg(not(feature = "boot-stop"))]
 pub(crate) fn speaker_disable_only()->bool {
     zlink_core::speaker_gpio::disable(&mut RestrictedRegisters).is_ok()
 }
 
 /// Offline-only amplifier disable and output-latch verification.
+#[cfg(not(feature = "boot-stop"))]
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".offline_candidate")]
 pub extern "C" fn candidate_speaker_off() -> u32 {
@@ -138,6 +141,7 @@ pub extern "C" fn candidate_speaker_off() -> u32 {
 }
 
 /// Candidate shutdown. Reassert inhibit before releasing power hold.
+#[cfg(not(feature = "boot-stop"))]
 pub(crate) fn shutdown()->bool {
     if candidate_speaker_off()!=0 {return false;}
     zlink_core::reference_board_control::release_power(&mut RestrictedRegisters).is_ok()

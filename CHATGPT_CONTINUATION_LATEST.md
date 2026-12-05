@@ -144,11 +144,19 @@ frequency/power calibration evidence, and separate controlled RF bench tests.
 
 ## Reduced boot diagnostic
 
+The latest local boot-stop build excludes the board-preparation and speaker
+entry points. The guarded ELF has 3,796 decoded bytes in four transfer
+blocks, with two reference erase pages ending at 0x08004000 exclusive.
+The reset, guard, TX simulation absence and 56 local Python checks passed.
+The diagnostic gate now places startup and watchdog measurements during the
+monitored first run. It defers LCD, keypad, audio and continuous receive
+qualification to the later RX-only milestone.
+
 The DMA isolation routine now records a failed channel enable-bit readback
 and continues the remaining channel clears before attempting to gate both DMA
 clocks. If either clock fails to read back enabled, it skips the channel
 register accesses, attempts clock gating, and returns failure. The guarded
-ARM build and linked reset check passed. The current image has 4,636 decoded
+ARM build and linked reset check passed. That build had 4,636 decoded
 bytes in five transfer blocks. The sequence was reviewed in disassembly and
 awaits device evidence.
 

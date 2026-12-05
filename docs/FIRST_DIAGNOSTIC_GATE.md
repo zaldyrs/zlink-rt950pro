@@ -23,6 +23,13 @@ Run two preparation tracks in parallel:
 
 Bring both tracks together for exact-image preflight and separate approval.
 
+Before the first run, review the bootloader entry assumptions and failure
+paths, confirm the fallback and prepare the equipment to detect RF, current
+and the diagnostic stop state. Use the first monitored run to obtain Z-Link
+startup and watchdog measurements. These are acceptance results for the run.
+Display, keypad, audio and continuous receive checks apply to the later
+RX-only firmware milestone.
+
 ## Confirmed offline and recovery evidence
 
 - Two independently captured fresh SPI backups and calibration fingerprint
@@ -41,7 +48,7 @@ Bring both tracks together for exact-image preflight and separate approval.
 | Electrical safe state | Independent board review plus suitable RF dummy load, calibrated RF monitoring and current monitoring; observe startup and fault behavior without relying on software indicators. |
 | Bootloader handoff | Establish privileged Thread mode, MCU variant, memory map and actual interrupt/DMA/watchdog state. Candidate early DMA isolation and internal oscillator selection are not hardware-tested. |
 | Watchdog | Establish whether WDT is already running or hardware-enabled via option configuration, its prescaler/reload and worst-case diagnostic latency. Do not start, blindly feed or write option bytes to hide an unverified watchdog condition. |
-| Physical display/input | Check LCD reset timing, clock-derived delays, JTAG pin ownership, GPIO levels and power-switch behavior. |
+| Physical display/input | Deferred to the RX-only milestone. The boot-stop build uses neither subsystem. |
 | Recovery | Confirm practical non-booting-app recovery path and preserve verified local backups; previous reader-to-Ferrite restoration is not proof of recovery from all faults. |
 | Package | Independently review native disassembly and stack use; exact candidate decoded/transfer hashes, model tags, BTF key block and bounded block/erase plan. No marker, bootloader or external SPI writes. |
 | Authorization | Explicit approval of specific validated artifact and recovery procedure before any flash. |

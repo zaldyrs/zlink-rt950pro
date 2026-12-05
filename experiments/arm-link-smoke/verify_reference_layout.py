@@ -88,7 +88,8 @@ def inspect(data):
     if b"zlink_minimal_boot" in values:
         for name in (b"candidate_boot_stop", b"candidate_rf_off_mmio", b"candidate_quiesce", b"candidate_dma_isolate"):
             require(name in values, "minimal startup symbol missing")
-        for name in (b"candidate_native_diagnostic", b"candidate_rx_session", b"candidate_lcd_mmio", b"candidate_calibration_mmio", b"candidate_tx_policy_sim"):
+        for name in (b"candidate_native_diagnostic", b"candidate_rx_session", b"candidate_lcd_mmio", b"candidate_calibration_mmio",
+                     b"candidate_tx_policy_sim", b"candidate_board_prepare", b"candidate_speaker_off"):
             require(name not in values, "unexpected subsystem in minimal diagnostic")
         require(len(code) <= 8192, "minimal diagnostic exceeds code size budget")
         return sections
