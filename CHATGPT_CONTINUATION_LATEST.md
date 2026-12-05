@@ -78,7 +78,10 @@ audio, device or release acceptance.
 Live serial check: the RT-950 Pro returned a valid Ferrite application
 `HELLO` on the CH340 cable at COM15, 115200 baud. A 40-second probe-only
 window across a user-confirmed power cycle produced no valid bootloader
-reply. The application link is verified. Bootloader access is still open.
+reply. The user then approved Ferrite's reboot command. An immediate
+probe on COM15 returned a CRC-valid bootloader reply. This verifies entry
+from running Ferrite. Entry after an interrupted update and the CPU handoff
+to a Z-Link image remain unverified. No firmware was transferred.
 
 The pinned Ferrite uploader's file-only dry run also accepted the signed
 0.9.10 recovery package. It validated package framing and calculated 846
