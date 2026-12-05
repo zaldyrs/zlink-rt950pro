@@ -65,3 +65,14 @@ with shutdown between selections. Host tests exercise the same code using
 scripted receiver buses, including failure on the second route switch. It is
 sequential and not an on-device, timed, audible or sustained reception test.
 The reset path remains diagnostic-only and the ELF remains non-installable.
+
+## Bounded native input and display exercise (2026-12-05)
+
+An offline-only target entry now binds the silent RX session to candidate
+matrix input, encoder and partial-row display refresh. It accepts caller-supplied
+A/B/C key positions rather than claiming a physical mapping. Host tests exercise
+profile selection, one encoder detent, unchanged-view refresh suppression and
+cleanup on input, display and backlight faults using simulated peripherals.
+There is no calibrated real-time loop, verified input mapping, watchdog service,
+speaker output, live RF proof or physical execution. It is not called by reset;
+both model tags remain invalid. Power-sense polarity remains unverified.

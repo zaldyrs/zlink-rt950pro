@@ -199,3 +199,9 @@ application coordinator; scripted host tests cover successful sequential VHF,
 UHF and WFM and failure on profile B. This is not a live or timed loop. The
 first controlled RX-only flash has six gate groups in PREFLASH_READINESS.md;
 TX additionally needs a real driver, calibration and separate RF qualification.
+
+Native RX now has an unreachable, bounded input/display exercise with caller-
+supplied key positions, simulated ticks, partial-row refresh, silent receiver
+binding and shutdown on error. Its host integration tests use mocked inputs,
+display and receiver buses. This is not a timed hardware loop or flashable
+firmware; pin mapping, clocks, watchdog and electrical behavior remain open.

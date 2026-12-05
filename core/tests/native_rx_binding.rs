@@ -4,7 +4,7 @@ use std::{cell::RefCell, collections::VecDeque};
 use zlink_core::bk_rx::Chip;
 
 #[derive(Default)]
-struct Fixture { bits:VecDeque<bool>, si_bits:VecDeque<bool>, events:Vec<&'static str>, fail_connect:bool, fail_connect_at:Option<usize>, fail_once:Option<&'static str>, fail_bk_at:Option<usize>, bk_reads:usize }
+struct Fixture { bits:VecDeque<bool>, si_bits:VecDeque<bool>, input:VecDeque<u32>, events:Vec<&'static str>, fail_connect:bool, fail_connect_at:Option<usize>, fail_once:Option<&'static str>, fail_bk_at:Option<usize>, bk_reads:usize }
 thread_local! {static FIX:RefCell<Fixture>=RefCell::new(Fixture::default());}
 fn operation(e:&'static str)->bool{FIX.with(|f|{let mut f=f.borrow_mut();f.events.push(e);if f.fail_once==Some(e){f.fail_once=None;false}else{true}})}
 fn append(v:u16){FIX.with(|f|{let word=u32::from(v)<<1;for i in (0..17).rev(){f.borrow_mut().bits.push_back(word&(1<<i)!=0);}});}
@@ -56,6 +56,39 @@ mod candidate_rx_route {
     use zlink_core::rx_plan::Path;
     pub(crate) fn isolate()->bool{operation("isolate")}
     pub(crate) fn connect(_:Path)->bool{operation("connect") && FIX.with(|f|{let f=f.borrow();!f.fail_connect && f.fail_connect_at!=Some(f.events.iter().filter(|&&e|e=="connect").count())})}
+}
+mod candidate_inputs {
+    use super::*;
+    pub(crate) fn prepare()->bool{operation("input_prepare")}
+    pub(crate) fn sample_prepared()->u32{
+        if !operation("input_sample"){return 1<<31;}
+        FIX.with(|f|f.borrow_mut().input.pop_front().unwrap_or(1<<31))
+    }
+}
+mod candidate_lcd {
+    use super::*;
+    use zlink_core::{communication_ui::CommView,panel_transfer::PanelBus,panel_init::PanelControl};
+    pub(crate) struct Panel;
+    pub(crate) fn open(_:u32,_:u8,_:bool)->Result<Panel,()>{if operation("panel_open"){Ok(Panel)}else{Err(())}}
+    impl Panel {
+        pub(crate) fn refresh_rx_view(&mut self,view:CommView,previous:&mut Option<CommView>)->bool{
+            if !operation("panel_refresh"){*previous=None;return false;}
+            if view.dirty_rows(previous.as_ref()).iter().any(Option::is_some){operation("panel_dirty");}
+            *previous=Some(view);true
+        }
+    }
+    impl PanelBus for Panel {
+        type Error=();
+        fn command(&mut self,_:u8)->Result<(),()>{Ok(())}
+        fn data(&mut self,_:&[u8])->Result<(),()>{Ok(())}
+    }
+    impl PanelControl for Panel {
+        fn reset(&mut self,_:bool)->Result<(),()>{Ok(())}
+        fn delay_ms(&mut self,_:u32)->Result<(),()>{Ok(())}
+        fn backlight(&mut self,on:bool)->Result<(),()>{
+            if operation(if on{"light_on"}else{"light_off"}){Ok(())}else{Err(())}
+        }
+    }
 }
 #[path="../../experiments/arm-link-smoke/src/candidate_rx_session.rs"]
 mod candidate_rx_session;
@@ -219,4 +252,81 @@ fn profile_switch_fault_stops_without_trying_remaining_profiles(){
         assert!(f.events.iter().filter(|&&e|e=="isolate").count()>=3);
         assert!(f.events.iter().filter(|&&e|e=="amp_off").count()>=4);
     });
+}
+
+#[test]
+fn native_ui_loop_selects_profile_and_refreshes_only_changed_view(){
+    FIX.with(|f|*f.borrow_mut()=Fixture{input:VecDeque::from([0,0,0,0,2,2,2]),..Fixture::default()});
+    id_off();id_off();bk_tune_samples(0x03f0,0x00de,5);
+    append(0);id_off();bk_tune_samples(0x77f0,0x0295,1);
+    append(0);id_off();
+    assert_eq!(candidate_rx_session::candidate_rx_ui_loop(0x210,12_500,6,240_000_000,0xc0,true),6);
+    FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());assert!(f.input.is_empty());
+        assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),2);
+        assert_eq!(f.events.iter().filter(|&&e|e=="panel_dirty").count(),2);
+        assert_eq!(f.events.iter().filter(|&&e|e=="light_on").count(),1);
+        assert_eq!(f.events.iter().filter(|&&e|e=="light_off").count(),1);
+    });
+}
+#[test]
+fn native_ui_input_or_display_fault_turns_light_off_and_isolates(){
+    for fault in ["panel_refresh","input_sample"]{
+        FIX.with(|f|*f.borrow_mut()=Fixture{fail_once:Some(fault),input:VecDeque::from([0]),..Fixture::default()});
+        id_off();id_off();
+        if fault=="panel_refresh"{bk_tune_samples(0x03f0,0x00de,0);append(0);}
+        id_off();
+        assert_eq!(candidate_rx_session::candidate_rx_ui_loop(0x210,12_500,1,240_000_000,0xc0,true),1<<31);
+        FIX.with(|f|{let f=f.borrow();
+            assert!(f.events.contains(&"light_off"),"{fault}");
+            assert!(f.events.contains(&"isolate"),"{fault}");
+            assert!(f.events.contains(&"amp_off"),"{fault}");
+        });
+    }
+}
+#[test]
+fn invalid_native_ui_config_does_not_touch_gpio(){
+    FIX.with(|f|*f.borrow_mut()=Fixture::default());
+    for (keys,step,polls,clock) in [(0,12_500,1,240_000_000),(0x210,0,1,240_000_000),
+        (0x210,12_500,0,240_000_000),(0x210,12_500,1,0)]{
+        assert_eq!(candidate_rx_session::candidate_rx_ui_loop(keys,step,polls,clock,0xc0,true),1<<31);
+    }
+    FIX.with(|f|assert!(f.borrow().events.is_empty()));
+}
+
+#[test]
+fn native_ui_encoder_tunes_once_after_complete_detent(){
+    FIX.with(|f|*f.borrow_mut()=Fixture{input:VecDeque::from([0,1<<16,3<<16,2<<16,0]),..Fixture::default()});
+    id_off();id_off();bk_tune_samples(0x03f0,0x00de,3);
+    append(0);id_off();bk_tune_samples(0x08d2,0x00de,1);
+    append(0);id_off();
+    assert_eq!(candidate_rx_session::candidate_rx_ui_loop(0x210,12_500,4,240_000_000,0xc0,true),4);
+    FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());
+        assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),2);
+        assert_eq!(f.events.iter().filter(|&&e|e=="panel_dirty").count(),2);
+        assert!(f.events.contains(&"light_off"));
+    });
+}
+#[test]
+fn native_ui_initialization_and_backlight_errors_attempt_safe_shutdown(){
+    for fault in ["input_prepare","panel_open","light_on","light_off"]{
+        FIX.with(|f|*f.borrow_mut()=Fixture{fail_once:Some(fault),input:VecDeque::from([0,0]),..Fixture::default()});
+        id_off();
+        if fault=="light_on"||fault=="light_off"{
+            id_off();bk_tune_samples(0x03f0,0x00de,usize::from(fault=="light_off"));append(0);
+        }
+        id_off();
+        assert_eq!(candidate_rx_session::candidate_rx_ui_loop(0x210,12_500,1,240_000_000,0xc0,true),1<<31,"{fault}");
+        FIX.with(|f|{let f=f.borrow();
+            assert!(f.events.contains(&"isolate"),"{fault}");assert!(f.events.contains(&"amp_off"),"{fault}");
+            if fault=="light_on"||fault=="light_off"{assert!(f.events.contains(&"light_off"),"{fault}");}
+        });
+    }
+}
+#[test]
+fn native_ui_power_sense_ends_exercise_without_tuning(){
+    FIX.with(|f|*f.borrow_mut()=Fixture{input:VecDeque::from([1<<18]),..Fixture::default()});
+    id_off();id_off();
+    assert_eq!(candidate_rx_session::candidate_rx_ui_loop(0x210,12_500,1,240_000_000,0xc0,true),0);
+    FIX.with(|f|{let f=f.borrow();assert!(!f.events.contains(&"connect"));
+        assert!(f.events.contains(&"light_off"));assert!(f.events.contains(&"isolate"));});
 }

@@ -137,3 +137,57 @@ pub extern "C" fn candidate_rx_profile_cycle()->u32{
     })();
     if app.stop().is_ok(){result.unwrap_or(1<<31)}else{1<<31}
 }
+
+/// Offline bounded input/display exercise. Caller supplies the unverified A/B/C
+/// matrix positions and panel settings; no key mapping or timing is assumed.
+/// Synthetic tick values are not milliseconds. Never called by reset.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_rx_ui_loop(keys:u32,step_hz:u32,polls:u8,clock:u32,madctl:u8,invert:bool)->u32{
+    use zlink_core::{ProfileId,rx_app::App,rx_profiles::{Profiles,RxProfile},
+        navigation::Navigation,diagnostic_input::Encoder,communication_ui::CommView,
+        panel_init::PanelControl};
+    use super::{candidate_inputs,candidate_lcd};
+    if keys & !0xfff != 0 || step_hz==0 || !(1..=64).contains(&polls)
+        || !(1_000_000..=240_000_000).contains(&clock){return 1<<31;}
+    let Ok(mut nav)=Navigation::new([(keys&15) as u8,((keys>>4)&15) as u8,((keys>>8)&15) as u8])else{return 1<<31;};
+    let make=|hz,mode|FrequencyHz::new(hz).map(|frequency|RxProfile{frequency,mode,volume:0});
+    let (Some(a),Some(b),Some(c))=(make(145_500_000,RxMode::Nfm),
+        make(433_500_000,RxMode::Nfm),make(99_500_000,RxMode::Wfm))else{return 1<<31;};
+    let Ok(profiles)=Profiles::new([a,b,c],false)else{return 1<<31;};
+    let bk=Config{thresholds:Thresholds::Bk{open_half_dbm:-220,close_half_dbm:-230},
+        open_ms:1,hang_ms:1,max_age_ms:2};
+    let si=Config{thresholds:Thresholds::Si{open_dbuv:30,close_dbuv:25,min_snr:10},..bk};
+    let Ok(board)=MutedBoard::prepare()else{return 1<<31;};
+    let Ok(mut app)=App::new(profiles,board,bk,si)else{return 1<<31;};
+    let result=(||{
+        if !candidate_inputs::prepare(){return None;}
+        let Ok(mut panel)=candidate_lcd::open(clock,madctl,invert)else{return None;};
+        let inner=(||{
+            let first=candidate_inputs::sample_prepared();
+            if first & (1<<31)!=0{return None;}
+            // Power-sense polarity remains a reference hypothesis, never a
+            // validated power-off mechanism. This only ends the exercise.
+            if first & (1<<18)!=0{return Some(0);}
+            let mut encoder=Encoder::new(first & (1<<17)!=0,first & (1<<16)!=0);
+            app.select(ProfileId::A).ok()?;
+            let mut previous=None;
+            if !panel.refresh_rx_view(CommView::capture(&app),&mut previous){return None;}
+            panel.backlight(true).ok()?;
+            for n in 0..polls{
+                let raw=candidate_inputs::sample_prepared();
+                if raw & (1<<31)!=0{return None;}
+                if raw & (1<<18)!=0{return Some(u32::from(n));}
+                app.keypad(&mut nav,Some(raw as u16)).ok()?;
+                app.encoder(&mut encoder,raw & (1<<17)!=0,raw & (1<<16)!=0,step_hz).ok()?;
+                if app.tick(u64::from(n)).ok()?.audible(){return None;}
+                if !panel.refresh_rx_view(CommView::capture(&app),&mut previous){return None;}
+            }
+            Some(u32::from(polls))
+        })();
+        let dark=panel.backlight(false).is_ok();
+        if dark{inner}else{None}
+    })();
+    let stopped=app.stop().is_ok();
+    if stopped{result.unwrap_or(1<<31)}else{1<<31}
+}

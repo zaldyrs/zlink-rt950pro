@@ -1,9 +1,9 @@
 {
   "date": "2026-12-05",
   "scope": "local test of modified working tree before commit",
-  "base_commit": "20e761efbbbfbc322ec821adbc149fa402d10637",
+  "base_commit": "89277f8b3e71db91a0c2a713810445c43fb36099",
   "automated": {
-    "rust_passed": 185,
+    "rust_passed": 191,
     "python_passed": 31,
     "failed": 0,
     "skipped": 0
@@ -40,15 +40,19 @@
     "native_binding_profile_switch": {
       "passed": 1,
       "total": 1
+    },
+    "native_ui_input_display": {
+      "passed": 6,
+      "total": 6
     }
   },
   "suite_durations_seconds": {
-    "rust_unit": 0.1,
+    "rust_unit": 0.11,
     "rust_native_binding_integration": 0.0,
     "rust_tx_policy_integration": 0.0,
-    "python_partial": 0.062,
-    "python_calibration": 0.192,
-    "python_elf": 0.035,
+    "python_partial": 0.067,
+    "python_calibration": 0.225,
+    "python_elf": 0.049,
     "python_qualification_report": 0.0
   },
   "native_arm_build": "pass",
@@ -62,7 +66,7 @@
   "flash": "not_performed",
   "release_decision": "no_go",
   "blockers": [
-    "Native continuous RX loop and watchdog not integrated or physically tested",
+    "Native real-time RX loop and watchdog not integrated or physically tested",
     "Native silent session binding host-simulated and ARM-compiled; GPIO polarity, RF timing and amplifier routing unverified",
     "Hardware startup, protected memory, image envelope and recovery compatibility unqualified",
     "Exact independent hardware image and explicit flash authorization absent",
