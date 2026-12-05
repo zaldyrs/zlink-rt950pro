@@ -94,6 +94,18 @@ mod tests{
         assert!(!a.tick(30).unwrap().audible());assert!(!a.tick(50).unwrap().audible());
         a.stop().unwrap();assert_eq!(a.set_volume(50),Err(Error::Session(crate::rx_session::Error::Inactive)));
     }
+    #[test]fn communication_renderer_tracks_selection_and_stopped_state(){
+        use crate::communication_ui::{render_rx_app_tile,WIDTH};
+        let mut a=app();
+        let mut idle=[0u16;WIDTH*8];let mut selected=idle;let mut stopped=idle;
+        render_rx_app_tile(&a,&mut idle,31,8).unwrap();
+        a.select(ProfileId::A).unwrap();
+        render_rx_app_tile(&a,&mut selected,31,8).unwrap();
+        assert_ne!(idle,selected);
+        a.stop().unwrap();
+        render_rx_app_tile(&a,&mut stopped,31,8).unwrap();
+        assert_eq!(idle,stopped);
+    }
     #[test]fn fault_clears_active_profile_and_prevents_retune(){
         let mut a=app();a.select(ProfileId::A).unwrap();a.tick(20).unwrap();
         assert_eq!(a.tick(19),Err(Error::Session(crate::rx_session::Error::ClockReversed)));

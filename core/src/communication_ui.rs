@@ -5,7 +5,7 @@
 
 use crate::generated_font as font;
 use crate::surface::{Rgb565, Surface, SurfaceError};
-use crate::{Mode, ProfileId, RadioState};
+use crate::{ProfileId, RadioState};
 
 pub const WIDTH: usize = 240;
 pub const HEIGHT: usize = 320;
@@ -33,6 +33,31 @@ pub fn render_tile(
     top: usize,
     height: usize,
 ) -> Result<(), RenderError> {
+    let ids=[ProfileId::A,ProfileId::B,ProfileId::C];
+    let entries=ids.map(|id|{
+        let p=state.profile(id);
+        (p.frequency.get(), crate::rx_plan::RxMode::from(p.mode))
+    });
+    render_profiles(entries,Some(state.active_id()),pixels,top,height)
+}
+
+/// Render the actual application's volatile profile data without inventing
+/// signal measurements or highlighting a receiver that failed to start.
+/// Geometry, colors, typography and softkeys match the existing prototype.
+pub fn render_rx_app_tile<B:crate::rx_session::Backend>(
+    app:&crate::rx_app::App<B>, pixels:&mut [u16], top:usize,height:usize
+)->Result<(),RenderError>{
+    let entries=[ProfileId::A,ProfileId::B,ProfileId::C].map(|id|{
+        let p=app.profile(id);(p.frequency.get(),p.mode)
+    });
+    render_profiles(entries,app.active(),pixels,top,height)
+}
+
+fn render_profiles(
+    entries:[(u32,crate::rx_plan::RxMode);3], active_id:Option<ProfileId>,
+    pixels:&mut [u16],top:usize,height:usize
+)->Result<(),RenderError>{
+    use crate::rx_plan::RxMode;
     if height == 0 || top.checked_add(height).is_none_or(|end| end > HEIGHT) {
         return Err(RenderError::InvalidTile);
     }
@@ -54,7 +79,7 @@ pub fn render_tile(
         .enumerate()
     {
         let y = 31 + i * 54;
-        let active = id == state.active_id();
+        let active = Some(id) == active_id;
         p.rect(6, y, 228, 48, if active { SELECTED_BG } else { PANEL });
         p.rect(6, y, 30, 48, if active { SELECTED } else { PANEL });
         p.text(
@@ -65,8 +90,8 @@ pub fn render_tile(
             if active { BG } else { WHITE },
             if active { SELECTED } else { PANEL },
         );
-        let profile = state.profile(id);
-        let (frequency, len) = frequency_label(profile.frequency.get());
+        let (hz, rx_mode) = entries[i];
+        let (frequency, len) = frequency_label(hz);
         p.text(
             42,
             y + 8,
@@ -75,12 +100,13 @@ pub fn render_tile(
             WHITE,
             if active { SELECTED_BG } else { PANEL },
         );
-        let mode = match profile.mode {
-            Mode::Fm => &b"FM"[..],
-            Mode::Am => &b"AM"[..],
-            Mode::Usb => &b"USB"[..],
-            Mode::Lsb => &b"LSB"[..],
-            Mode::Cw => &b"CW"[..],
+        let mode = match rx_mode {
+            RxMode::Nfm => &b"FM"[..],
+            RxMode::Wfm => &b"WFM"[..],
+            RxMode::Am => &b"AM"[..],
+            RxMode::Usb => &b"USB"[..],
+            RxMode::Lsb => &b"LSB"[..],
+            RxMode::Cw => &b"CW"[..],
         };
         p.text(
             203,
@@ -283,7 +309,7 @@ impl Painter<'_> {
 mod tests {
     extern crate std;
     use super::*;
-    use crate::{FrequencyHz, Profile};
+    use crate::{FrequencyHz, Profile, Mode};
     use std::vec;
 
 
