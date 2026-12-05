@@ -29,9 +29,9 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `a934758ad85fe7517308b80f1ad83c76cecb5749`.
-- [GitHub push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47569789362)
-  passed the independent-core workflow for the four-block image. The guarded ARM
+- Most recently tested code commit: `8fb0132`.
+- [GitHub push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47570159388)
+  passed the independent-core workflow with the startup stack checks. The guarded ARM
   diagnostic also passed local disassembly and package checks.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
@@ -73,6 +73,12 @@ performed. Do not represent sample readback, unit tests or compilation as RF,
 audio, device or release acceptance.
 
 ## Recovery evidence and privacy
+
+The [Ferrite manual](https://ferritefw.dev/manual/#update-ferrite) describes
+manual recovery entry by holding both lower side buttons while powering on.
+A probe-only window on COM15 got no valid bootloader frame. The physical
+key sequence was not observed or confirmed. The earlier verified reboot from
+running Ferrite remains the only confirmed entry path on this unit.
 
 The latest powered-radio check on COM15 reported Ferrite v0.9.10, receive
 build, with the official flag unset. The older partial snapshot's settings,
