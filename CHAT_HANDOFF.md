@@ -131,3 +131,9 @@ See docs/FIRST_DIAGNOSTIC_GATE.md for updated evidence and local verification.
 User requests RX-first development. See docs/RX_ALPHA.md and core RX modules.
 Latest preceding diagnostic CI at 2abb7ff passed. No receiver is connected to
 physical startup. Continue offline; no transmit, flash or private data upload.
+
+## RX operation continuation
+
+PR #1 was merged into main at 5592a94. Further RX operation work is on
+ dev/rx-alpha-operation, with receive-only audio policy, scan execution and
+A/B/C profile models. No physical receiver transport or installation.
