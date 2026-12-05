@@ -29,9 +29,9 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `841485a39497c962e1d9fc56ae7116ee3125a313`.
-- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47561745790
-  — passed 226 Rust and 40 Python tests, zero failures or skips. Both offline
+- Most recently tested code commit: `44042da02e6eef77b0cae354fd2668aa7ba45352`.
+- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47563075378
+  — passed 226 Rust and 45 Python tests, zero failures or skips. Both offline
   ARM variants built and their invalid model tags were verified.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
@@ -132,3 +132,12 @@ unsupported. The test now uses an unsupported BK HF path and a separate mocked
 regression checks 99.5 MHz NFM routing. CI 47561745790 passed at code commit
 841485a: 226 Rust and 40 Python tests. Both offline ARM variants remain
 non-installable. No radio was contacted or flashed in this iteration.
+
+## Guarded ELF mapping follow-up — 2026-12-06
+
+CI 47563075378 passed on 44042da: 226 Rust and 45 Python tests, both
+offline variants still non-installable. The reference ELF verifier now rejects
+invalid load permissions, alignment, overlapping loads, and mismatched
+section-to-segment file/address mappings. Seven synthetic rejection cases pass.
+This does not prove the target bootloader or handler execution, watchdog, RF or
+physical hardware behavior. The six pre-flash gate groups remain open.
