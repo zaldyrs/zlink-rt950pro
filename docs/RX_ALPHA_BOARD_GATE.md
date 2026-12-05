@@ -98,3 +98,9 @@ chip-select behavior require review. The pure input model debounces single
 matrix keys, rejects ambiguous multi-key samples and tracks quadrature cycles.
 No physical keypad scanning or encoder wiring is proven yet. Both invalid
 bootloader tags and unreachable candidate routines remain in place.
+
+The offline target also retains candidate physical matrix scan and encoder/
+power-switch sampling. Unselected rows are high-impedance inputs, no PTT
+is interpreted, and raw matrix positions are not mapped to key labels.
+JTAG pin ownership, pull-ups, timing, actual board wiring and power semantics
+remain unresolved. No candidate code is called from reset or fault.
