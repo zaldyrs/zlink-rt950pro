@@ -32,6 +32,26 @@ update areas, and identifies which reference recovery operations write flash.
 
 ## Backup
 
+### New partial read-only snapshot — 2026-12-05
+
+The running v0.9.10 TX firmware refused a text-dump request with status 9; no
+text-dump file was created. A separate session then read SPI ranges
+`0x001000–0x007FFF` and `0x010000–0x057FFF` through `DATA_READ`: settings,
+trims, presets, satellites, channel, zone and APRS areas per the upstream
+layout. Each range's radio CRC matched before and after the read and matched
+the locally calculated CRC; the stored file's region lengths and SHA-256 values
+were rechecked. The new JSON snapshot is local only, under the workspace's
+`radio-backups/readonly-exports/`, outside this repository. It contains private
+radio data; do not publish it.
+
+This is a **partial raw snapshot**, not a full backup: calibration, the MCU
+firmware and bootloader, update area and other regions are excluded. CRC checks
+do not guarantee an atomic snapshot or authenticate data; restoration and
+semantic completeness have not been tested. No excluded or failed backup file
+was used, no flash-write request was sent, and the radio connection was closed.
+
+### Historical file observations
+
 The user-selected `.fbin` contains a 4 MiB SPI image and passes ZIP CRC plus
 its own manifest SHA-256 and CRC-32. Its reported radio ID matches the ID
 observed through Ferrite Console. Its calibration region is nonblank, and two

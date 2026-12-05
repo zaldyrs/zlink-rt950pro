@@ -53,7 +53,7 @@ physical display's colors, timing or layout.
 | 13 Satellite selection | Native-sized single-plan preview | Database and native selection. |
 | 14 Satellite tracking | Native-sized split-frequency preview with unavailable tracking fields | SGP4, GPS/UTC and actual tracking. |
 | 15 Doppler | Native-sized unavailable-state preview and browser manual calculator | On-screen calculator, predictor, rounding and reference validation. |
-| 16 Settings | Partial preview and forms | Full navigation and actual device settings. |
+| 16 Settings | Native-sized menu links to simulated radio, receiver, APRS and satellite views; GPS, Display and System are disabled | Actual device settings, full navigation and visual acceptance. |
 | 17 Web connection | Partial preview, disconnected | Verified protocol and transport. |
 | 18 Web Manager | Published browser prototype | Reference layout and missing device management functions. |
 

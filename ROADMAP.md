@@ -6,7 +6,7 @@ hardware deliverable. Milestone numbers below supersede the earlier labels.
 | Milestone | Current status | Remaining work |
 | --- | --- | --- |
 | M0 — hardware and licensing audit | In progress | Reference commit and licence pinned; read-only Console identification and local backup consistency checks recorded. Interrupts, complete storage map, packaging, recovery, licences and physical mappings still need evidence. |
-| M1 — independent firmware foundation | In progress | `no_std` profiles, startup/failure model and a simulated-backend startup executor have host tests. Design a physical board backend and electrically verified TX-safe startup; no firmware target or image exists. |
+| M1 — independent firmware foundation | In progress | `no_std` profiles, startup model, simulated backend executor and caller-configured storage-range guard have host tests. Design a physical board backend and electrically verified TX-safe startup; no firmware image exists. |
 | M2 — approved UI and simulator | In progress | Original approved composite saved; browser previews and a host-tested RGB565 drawing surface exist. Implement display driver and screens, complete navigation and visual comparison, and measure device resources. |
 | M3 — communication, memory and scanning | In progress | Browser-only independent editable profiles, local channel editing/copy/search, paged on-screen recall and synthetic seek exist. More profile settings, zone operations, scanning and persistence on hardware remain. |
 | M4 — universal receiver and SDR | In progress | Synthetic sweep/waterfall and generated-audio FFT exist; real chip routing, audio capture, decoders, performance and I/Q path are unverified. See `docs/SDR_FEASIBILITY.md`. |
@@ -14,7 +14,7 @@ hardware deliverable. Milestone numbers below supersede the earlier labels.
 | M6 — satellite tracking and Doppler | In progress | Browser split plan and manual first-order Doppler estimator exist. TLE metadata, SGP4, UTC/GPS validation, actual hardware tuning and independently validated reference cases remain. |
 | M7 — USB protocol and Web Manager | In progress | Public Pages manager and local backup exist; there is no device protocol, transport, radio backup or flashing. |
 | M8 — firmware build and integration testing | In progress | Independent core compiles as a library for the candidate Cortex-M4F target. Verify the actual embedded target, application, image format, size budget and integration tests; there is no firmware image. |
-| M9 — hardware validation and recovery testing | Blocked | Radio identified; official signed Ferrite 0.9.10 is the user-selected fallback candidate. Unit-specific data preservation and actual recovery remain unverified; stock icons/marker matter if stock recovery is later sought. |
+| M9 — hardware validation and recovery testing | Blocked | Radio identified; a new local partial settings/channel snapshot passed integrity checks. Calibration preservation and actual recovery remain unverified; signed Ferrite 0.9.10 is the selected fallback candidate. |
 | M10 — approved physical deployment | Blocked | Requires M8/M9 safety gates and explicit user authorization for installation; no unverified image may be flashed. |
 
 Parallel work can proceed before earlier milestones are complete, but cannot

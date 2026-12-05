@@ -7,6 +7,7 @@
 
 pub mod startup;
 pub mod startup_runner;
+pub mod storage_guard;
 pub mod surface;
 
 /// A UI profile identifier; it does not imply a physical receiver allocation.

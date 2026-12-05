@@ -13,6 +13,10 @@ The `surface` module draws RGB565 pixels and clipped rectangles into a
 caller-provided buffer. It can operate on tiles and does not allocate a full
 screen or implement a display driver. See [display foundation](../docs/UI_DESIGN_SPEC.md#independent-display-foundation).
 
+The `storage_guard` module checks caller-supplied allowed and protected ranges
+without accessing storage. It is not integrated into a driver and cannot
+enforce protection on hardware.
+
 Run `cargo test --workspace --locked --offline` from the repository root.
 Passing host tests does not prove the transmitter is electrically disabled.
 The library also has a [candidate ARM target check](../docs/TARGET_BUILD.md);

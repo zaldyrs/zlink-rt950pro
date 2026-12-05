@@ -5,6 +5,10 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Record a fresh, private, read-only partial settings/channel snapshot with CRC
+  checks; calibration and a proven restore remain outstanding.
+- Add a host-tested storage-range planning guard and a native-sized simulated
+  Settings menu; neither controls real hardware.
 - Add a host-tested RGB565 drawing surface with caller-owned tile buffers and
   clipped rectangles; no display driver or physical screen output is provided.
 - Cross-compile the independent `no_std` core library for the candidate

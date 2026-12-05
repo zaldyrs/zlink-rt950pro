@@ -15,3 +15,9 @@ describes the following. These are not authorized Z-Link write boundaries.
 
 No target backup, full-chip layout, image envelope, write access, recovery or
 calibration restore has been proven. A simulator JSON export is not a backup.
+
+The independent core's `storage_guard` validates caller-supplied half-open
+ranges and rejects invalid configuration, protected overlap, out-of-range,
+empty and overflowing requests. This is a host-tested planning primitive: it
+contains no device map, accesses no storage and cannot stop a driver that does
+not enforce it. Reference ranges above are not authorized write permissions.

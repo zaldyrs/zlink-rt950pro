@@ -118,6 +118,12 @@ h2 { font-size: 1.12rem; line-height: 1.2; margin-bottom: 0; }
 .screen-nav { display: block; width: 100%; margin-top: 5px; padding: 5px; border: 1px solid #254c68; background: #102333; color: #fff; cursor: pointer; font-size: 9px; }
 .screen-menu { padding: 7px 8px; border: 1px solid #24435c; background: #091827; font-size: 12px; }
 .screen-menu.selected { background: #19c7ac; color: #050d16; font-weight: 700; }
+.screen-settings { border: 1px solid #24435c; }
+.screen-settings button { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 26px; padding: 0 8px; border: 0; border-bottom: 1px solid #24435c; color: #fff; background: #091827; text-align: left; font-size: 11px; cursor: pointer; }
+.screen-settings button:last-child { border-bottom: 0; }
+.screen-settings button:not(:disabled):hover, .screen-settings button:not(:disabled):focus-visible { color: #050d16; background: #19c7ac; outline: none; }
+.screen-settings button:disabled { color: #80919e; cursor: default; }
+.screen-settings button small { font-size: 8px; }
 .screen-rx-frequency { margin: 8px 0 4px; padding: 8px 4px; border: 1px solid #24435c; text-align: right; font-size: 27px; font-weight: 800; white-space: nowrap; }
 .screen-rx-mode { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 5px; }
 .screen-rx-mode strong { color: #43f55c; font-size: 20px; }
