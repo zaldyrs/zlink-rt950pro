@@ -7,13 +7,17 @@ pub enum Error{Forbidden,Identity,Ambiguous}
 #[derive(Clone,Copy,Debug,Eq,PartialEq)]
 pub enum Align{First16,Last16}
 pub fn bk_read_address(reg:u8)->Result<u8,Error>{
-    if matches!(reg,0x00|0x30|0x31|0x38|0x39|0x67){Ok(reg|0x80)}else{Err(Error::Forbidden)}
+    if matches!(reg,0x00|0x10..=0x14|0x2a|0x2b|0x30|0x31|0x37|0x38|0x39|0x42|0x43|0x47|0x67){Ok(reg|0x80)}else{Err(Error::Forbidden)}
 }
 pub fn bk_rx_write_frame(reg:u8,value:u16)->Result<[u8;3],Error>{
     let allowed=match reg{
         0x30=>matches!(value,0|0x0200|0xbff1),
         0x37=>value==0x9f1f,
         0x38|0x39=>true,
+        0x10=>value==0x0318,0x11=>value==0x033a,0x12=>value==0x03db,
+        0x13=>value==0x03df,0x14=>value==0x0210,
+        0x2a=>value==0x7400,0x2b=>value==0,0x42=>value==0x6b5a,
+        0x43=>value==0x4008,0x47=>value==0x6042,
         // Do not permit arbitrary REG31 writes from an unverified inherited
         // state. A complete reviewed configuration is needed for that write.
         _=>false

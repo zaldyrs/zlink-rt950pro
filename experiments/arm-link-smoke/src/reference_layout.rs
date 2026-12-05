@@ -15,6 +15,7 @@ mod candidate_clock;
 mod candidate_watchdog;
 mod candidate_bk_probe;
 mod candidate_si_identity;
+mod candidate_rx_route;
 
 core::arch::global_asm!(
     ".syntax unified",

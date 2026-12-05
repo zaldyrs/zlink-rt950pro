@@ -68,3 +68,28 @@ pub extern "C" fn candidate_bk_idle_tune(hz:u32)->u32{
     if probe.stage_idle(chip,0x30,0).is_err(){return 6;}
     0
 }
+
+/// Isolated, finite, muted RX candidate, retained for inspection only.
+/// Does not run from reset. No full cold-start or PLL-lock proof.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_bk_muted_sample(hz:u32)->u32{
+    use zlink_core::{FrequencyHz,rx_plan::{plan,RxMode,Path,Receiver},rx_protocol::bk_tune};
+    let Some(f)=FrequencyHz::new(hz)else{return 1<<31;};
+    let Ok(p)=plan(f,RxMode::Nfm,false)else{return 1<<31;};
+    if !matches!(p.path(),Path::BkVhf|Path::BkUhf){return 1<<31;}
+    let Some(t)=bk_tune(p)else{return 1<<31;};
+    let chip=match t.receiver{Receiver::Bk0=>Chip::Zero,Receiver::Bk1=>Chip::One,_=>return 1<<31};
+    if super::candidate_mmio::candidate_rf_off_mmio()!=0||super::candidate_mmio::candidate_board_prepare()!=0{return 1<<31;}
+    let Ok(w)=Wire::prepare()else{return 1<<31;};
+    let mut probe=Probe::new(w);
+    if probe.identify(chip).is_err(){return 1<<31;}
+    let result=if super::candidate_rx_route::connect(p.path()){
+        probe.sample_muted_nfm(chip,t.low,t.high).ok()
+    }else{None};
+    // Independent board isolation even if serial cleanup failed.
+    let a=super::candidate_rx_route::isolate();
+    let b=super::candidate_mmio::candidate_rf_off_mmio()==0;
+    if !a||!b{return 1<<31;}
+    result.map(u32::from).unwrap_or(1<<31)
+}

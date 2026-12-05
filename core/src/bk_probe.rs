@@ -49,14 +49,18 @@ impl<P:Pins> Probe<P>{
         if a.is_err()||b.is_err()||c.is_err(){self.failed=true;return Err(Error::Cleanup);}
         r.map_err(Error::Pin)
     }
-    /// Only power-off and frequency staging while already powered off.
+    /// Only power-off and allowlisted RX preparation while already powered off.
     /// No RX/TX enable or generic register writes. Verify every write.
     pub fn stage_idle(&mut self,chip:Chip,reg:u8,value:u16)->Result<(),Error<P::Error>>{
         if self.failed{return Err(Error::Cleanup);}
-        if !matches!((reg,value),(0x30,0)|(0x38|0x39,_)){return Err(Error::Protocol(rx_wire::Error::Forbidden));}
+        if !matches!((reg,value),(0x30,0)|(0x10..=0x14|0x2a|0x2b|0x37|0x38|0x39|0x42|0x43|0x47,_)){return Err(Error::Protocol(rx_wire::Error::Forbidden));}
         let frame=rx_wire::bk_rx_write_frame(reg,value).map_err(Error::Protocol)?;
         self.align.read(chip,0).map_err(Error::Protocol)?;
         if reg!=0x30&&self.read(chip,0x30)?!=0{return Err(Error::Protocol(rx_wire::Error::Forbidden));}
+        self.write_frame(chip,frame,reg,value)
+    }
+    fn write_frame(&mut self,chip:Chip,frame:[u8;3],reg:u8,value:u16)->Result<(),Error<P::Error>>{
+        if self.failed{return Err(Error::Cleanup);}
         let result=(||{
             self.pins.deselect_all()?;self.pins.clock(false)?;
             self.pins.select(chip)?;self.pins.delay_half();
@@ -71,8 +75,41 @@ impl<P:Pins> Probe<P>{
         let a=self.pins.deselect_all();let b=self.pins.clock(false);let c=self.pins.release_data();
         if a.is_err()||b.is_err()||c.is_err(){self.failed=true;return Err(Error::Cleanup);}
         if let Err(e)=result{self.failed=true;return Err(Error::Pin(e));}
-        if self.read(chip,reg)?!=value{self.failed=true;return Err(Error::Protocol(rx_wire::Error::Forbidden));}
+        match self.read(chip,reg){Ok(v) if v==value=>{},Ok(_)=>{self.failed=true;return Err(Error::Protocol(rx_wire::Error::Forbidden));},Err(e)=>{self.failed=true;return Err(e);}}
         Ok(())
+    }
+    /// Reference NFM preparation subset; not a complete cold-start profile.
+    /// Refuse inherited AM mode or unreviewed shared function bits: this
+    /// exercise requires REG31==0, and never writes REG31.
+    pub fn prepare_muted_nfm(&mut self,chip:Chip,low:u16,high:u16)->Result<(),Error<P::Error>>{
+        self.stage_idle(chip,0x30,0)?;
+        if self.read(chip,0x31)?!=0{return Err(Error::Protocol(rx_wire::Error::Forbidden));}
+        for (r,v) in [(0x37,0x9f1f),(0x10,0x0318),(0x11,0x033a),(0x12,0x03db),
+            (0x13,0x03df),(0x14,0x0210),(0x42,0x6b5a),(0x2a,0x7400),
+            (0x2b,0),(0x43,0x4008),(0x47,0x6042),(0x38,low),(0x39,high)] {
+            self.stage_idle(chip,r,v)?;
+        }
+        Ok(())
+    }
+    /// Bounded muted sample exercise. Rechecks exact profile by calling
+    /// prepare_muted_nfm; no generic power control exposed. External PA and
+    /// TX paths must remain inhibited. This is not a hardware safety claim.
+    pub fn sample_muted_nfm(&mut self,chip:Chip,low:u16,high:u16)->Result<u16,Error<P::Error>>{
+        self.prepare_muted_nfm(chip,low,high)?;
+        let result=(||{
+            for v in [0x0200,0xbff1] {
+                let frame=rx_wire::bk_rx_write_frame(0x30,v).map_err(Error::Protocol)?;
+                self.write_frame(chip,frame,0x30,v)?;
+                // At least 50us with a future verified >=5us half-period.
+                for _ in 0..10{self.pins.delay_half();}
+            }
+            for _ in 0..2000{self.pins.delay_half();}
+            self.read(chip,0x67)
+        })();
+        // Always request off, including after a latched error. If the bus
+        // cannot be trusted, caller must independently isolate RF paths.
+        let stop=self.stage_idle(chip,0x30,0);
+        match (result,stop){(Ok(v),Ok(()))=>Ok(v),(Err(e),_)|(_,Err(e))=>Err(e)}
     }
     pub fn identify(&mut self,chip:Chip)->Result<Align,Error<P::Error>>{
         // Clear any prior alignment even if the new wire transaction fails.
@@ -130,6 +167,24 @@ mod tests{
         assert!(p.stage_idle(Chip::Zero,0x30,0xbff1).is_err());
         p.stage_idle(Chip::Zero,0x30,0).unwrap();
         p.stage_idle(Chip::Zero,0x38,0x1234).unwrap();
+        assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
+    }
+    #[test]fn rejects_unknown_function_state_before_setup(){
+        let mut f=Fake::default();
+        for word in [0x4829u32,0x4829,0,1]{append(&mut f,word<<1);}
+        let mut p=Probe::new(f);p.identify(Chip::Zero).unwrap();
+        assert!(p.prepare_muted_nfm(Chip::Zero,1,2).is_err());
+        assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
+    }
+    #[test]fn muted_rx_sequence_and_off_readback(){
+        let mut f=Fake::default();
+        for word in [0x4829u32,0x4829,0,0]{append(&mut f,word<<1);}
+        for v in [0x9f1f,0x0318,0x033a,0x03db,0x03df,0x0210,0x6b5a,0x7400,0,0x4008,0x6042,0x1234,0x56]{
+            append(&mut f,0);append(&mut f,v<<1);
+        }
+        for word in [0x0200u32,0xbff1,100,0]{append(&mut f,word<<1);}
+        let mut p=Probe::new(f);p.identify(Chip::One).unwrap();
+        assert_eq!(p.sample_muted_nfm(Chip::One,0x1234,0x56),Ok(100));
         assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
     }
     #[test]fn inconsistent_alignment_not_accepted(){

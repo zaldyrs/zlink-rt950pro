@@ -102,3 +102,16 @@ and power-down exercise, with reset asserted on return. No antenna/audio
 routing. Pure board route map records reference SI input selection and single
 VHF/UHF RX selection; no hardware route writes. BK HF deferred. Three new
 host tests. No entry is reachable from native reset; invalid tags remain.
+
+## Muted BK receiver exercise and physical route candidate
+
+The BK wire now accepts a limited reference NFM AGC/filter/LDO/mute subset
+with idle power readback before every configuration write, exact value
+readback, and an explicit REG31==0 precondition (no REG31 write). A bounded
+muted RX sample exercise attempts power-off, then independent board isolation.
+This is not a full cold-start profile or PLL lock proof; unverified shared
+register values are deliberately not imported. No audio amplifier activation.
+The target-specific RX selector adapter uses break-before-make, permits only
+reference receive and SI switches, never raises TX/PA or HF/relay selects.
+Four new host tests. Offline retained entry is not invoked from reset.
+Both invalid model tags remain; no physical execution permitted.
