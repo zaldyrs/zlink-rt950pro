@@ -9,6 +9,8 @@ pub mod calibration;
 pub mod communication_ui;
 mod generated_font;
 pub mod image_envelope;
+pub mod panel_transfer;
+pub mod reference_gpio;
 pub mod spi_read;
 pub mod startup;
 pub mod startup_runner;

@@ -34,7 +34,7 @@ def inspect(data):
         require(s[0] < len(names), "bad section name")
         end = names.find(b"\0", s[0])
         require(end >= 0, "bad section name")
-        name = names[s[0]:end]
+        name = bytes(names[s[0]:end])
         require(name not in sections, "duplicate section")
         sections[name] = s
         if s[2] & 2:

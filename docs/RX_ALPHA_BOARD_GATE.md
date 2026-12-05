@@ -42,3 +42,15 @@ Pinned upstream board roles describe active-high RF path selects and PA drive
 on PA5, with DAC held inactive; power hold PA11 and SPI select PB12 have
 distinct required states. These are upstream claims, not a measurement of this
 unit. Establish reset and fault requirements for all paths before driving them.
+
+## Register and panel protocol work
+
+The independent reference_gpio module models clock gating, DAC reset and
+low output-latch/configuration sequencing for the seven RF-related outputs.
+Register facts were checked against Artery's AT32F403A/407 device headers:
+https://github.com/ArteryTek/AT32F403A_407_Firmware_Library/tree/master/libraries/drivers/inc
+and board roles against the pinned upstream board reference. This is a
+partial RF-off sequence on a mock register backend only; do not install.
+The panel_transfer module transfers bounded RGB565 tiles via a command/data
+abstraction for a previously initialized ST7789 panel. GPIO strobes,
+reset/init timing, orientation and backlight remain to be implemented.
