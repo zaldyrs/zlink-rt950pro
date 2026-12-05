@@ -109,4 +109,4 @@ blockers; never invent a readiness percentage or physical success.
 
 ## Pending iteration (not yet verified)
 
-Native silent RX shutdown ordering and additional DWT checkpoints are being revised. The last verified code and CI above remain the baseline until a successful new CI run is recorded. No physical evidence has changed.
+Commit `76cc8e711395cf9c4b710e4d75cbc08b850af75d` failed CI run 47519265353: two native UI timing integration fixtures failed after additional counter checkpoints were introduced. The follow-up extends the scripted counter sequence and positions injected gaps at receiver-read completion; it also checks the actual display refresh count, not only dirty frames. Follow-up CI is pending. The last verified code and CI above remain the baseline. No physical evidence has changed.
