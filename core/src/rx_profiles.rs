@@ -20,6 +20,7 @@ impl Profiles{
     }
     pub fn active(&self)->ProfileId{self.active}
     pub fn get(&self,id:ProfileId)->RxProfile{self.items[idx(id)]}
+    pub fn plan_for(&self,id:ProfileId)->Result<Plan,Error>{self.get(id).checked(self.patch)}
     pub fn select(&mut self,id:ProfileId)->Result<Plan,Error>{
         let p=self.get(id).checked(self.patch)?;self.active=id;Ok(p)
     }
