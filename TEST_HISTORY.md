@@ -96,3 +96,7 @@ Before the fix, four mutation assertions failed because malformed load
 mappings were accepted. The verifier was corrected and seven malformed-load
 scenarios now reject. The subsequent local suite passed 226 Rust and 45 Python
 tests and both invalid-tagged ARM variants. No target execution was performed.
+
+## Offline runtime supervision - 2026-12-06
+
+Code commit 1e8582fd3ea294651c6c840e62f66303ff27707d passed GitHub run 47564673611: 236 Rust and 45 Python tests, with both non-installable ARM variants verified. The new supervisor is a simulated policy only; no watchdog, radio, RF or physical safety behavior was tested.

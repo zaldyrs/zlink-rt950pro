@@ -29,9 +29,9 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `44042da02e6eef77b0cae354fd2668aa7ba45352`.
-- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47563075378
-  — passed 226 Rust and 45 Python tests, zero failures or skips. Both offline
+- Most recently tested code commit: `1e8582fd3ea294651c6c840e62f66303ff27707d`.
+- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47564673611
+  — passed 236 Rust and 45 Python tests, zero failures or skips. Both offline
   ARM variants built and their invalid model tags were verified.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
@@ -46,8 +46,14 @@ spins before the candidate requests RF-off, and accepted handoffs isolate DMA
 and quiesce interrupts before that request. This is an unresolved safety gap;
 do not reorder blindly or treat the current diagnostic as an installable image.
 Rust workspace host tests and 26 browser tests passed locally during the audit;
-no device test or firmware change was made. The CI link above remains the
-last tested code CI, not a new CI run for this documentation-only comparison.
+no device test or firmware change was made during that comparison.
+
+The following independent iteration added `core/src/runtime_supervisor.rs`:
+an offline policy for required task progress, feed permits, acknowledgement,
+deadlines and latched faults. The local suite and CI passed. It does not
+operate a watchdog, establish a clock, execute from reset or prove electrical
+safety. Its progress and feed acknowledgements are caller reports. See
+`docs/TIMING_WATCHDOG_AUDIT.md`; the reset-ordering problem remains open.
 
 Z-Link OS is an **independent firmware implementation**. Ferrite is a hardware
 and protocol reference, not the Z-Link runtime. Do not merge the Ferrite overlay
