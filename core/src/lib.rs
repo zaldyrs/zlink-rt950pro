@@ -5,6 +5,7 @@
 //! This crate does not initialize a board, control RF, or produce a firmware
 //! image. Transmit is intentionally unavailable in this milestone.
 
+pub mod communication_ui;
 pub mod startup;
 pub mod startup_runner;
 pub mod storage_guard;

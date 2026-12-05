@@ -12,6 +12,9 @@ device transport, flash storage or RF driver exists.
 The `surface` module draws RGB565 pixels and clipped rectangles into a
 caller-provided buffer. It can operate on tiles and does not allocate a full
 screen or implement a display driver. See [display foundation](../docs/UI_DESIGN_SPEC.md#independent-display-foundation).
+The `communication_ui` prototype renders caller-supplied A/B/C profiles into
+full-width RGB565 tiles. Its host-only example generates a synthetic BMP; it
+does not talk to a radio or demonstrate an accepted device screen.
 
 The `storage_guard` module checks caller-supplied allowed and protected ranges
 without accessing storage. It is not integrated into a driver and cannot

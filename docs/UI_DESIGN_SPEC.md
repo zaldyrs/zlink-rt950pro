@@ -30,8 +30,17 @@ buffer alone needs 153,600 bytes (150 KiB), more than the upstream reference's
 been independently measured on this unit. Tile size, available RAM and display
 transfer strategy remain design and measurement work.
 
-This is not a panel driver or an implementation of the approved screens. It
-does not define wire byte order, access hardware, render text or prove the
+The core also contains an early A/B/C communication-screen renderer with
+original bitmap glyphs, RGB565 colors and caller-supplied profile values. It
+draws into horizontal tiles without allocating a full screen, shows unavailable
+signal data, and includes a host-only preview generator. A synthetic
+[240 × 320 preview](visual-references/communication-ui-prototype-20261205.bmp)
+was generated and visually inspected; it is an early approximation and is not
+accepted against the reference. Its placeholder font, icons and layout require
+further refinement.
+
+There is no panel driver or complete implementation of the approved screens.
+The renderer does not define wire byte order, access hardware or prove the
 physical display's colors, timing or layout.
 
 ## Comparison against the original composite
@@ -40,7 +49,7 @@ physical display's colors, timing or layout.
 | --- | --- | --- |
 | 01 Startup | Native-sized browser preview with simulated visual progress and a Home action | Visual acceptance, actual startup sequence, real progress, diagnostics and electrical safety. |
 | 02 Home | Partial interactive preview, dark colors and six links | Approved icons, control focus/navigation, real status and visual acceptance. |
-| 03 Communication | Partial A/B/C rows, selection and browser-local frequency/mode editing | Further profile fields, softkeys, accurate layout and hardware behavior. |
+| 03 Communication | Partial browser preview and independent host-rendered, tiled RGB565 prototype | Further profile fields, working softkeys, accurate layout, display driver and hardware behavior. |
 | 04 Memory | Browser edit/copy/search plus native-sized paged selection and simulated recall | On-screen editing, zone operations, visual acceptance and radio persistence. |
 | 05 Scanning | Native-sized menu and browser synthetic seek | Actual VFO/memory/zone scans, settings and hardware behavior. |
 | 06 Receiver | Native-sized frequency/mode preview and synthetic tools | Full controls and verified hardware functionality. |

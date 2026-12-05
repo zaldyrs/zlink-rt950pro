@@ -5,6 +5,8 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Add an independent tiled RGB565 A/B/C communication-screen prototype and a
+  synthetic host preview; no device display driver or firmware image exists.
 - Prepare a read-only comparator for two future calibration captures; no real
   calibration capture or restore has been established.
 - Add erase/page geometry checks to the abstract storage guard, a read-only
