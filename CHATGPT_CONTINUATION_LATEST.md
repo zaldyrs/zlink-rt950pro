@@ -29,9 +29,9 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `1dc2a338f50f98d7402e76f62c465ccaa69f58cc`.
-- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47522442833
-  — passed 210 Rust and 36 Python tests, zero failures or skips. Both offline
+- Most recently tested code commit: `24dd6718db9597f806743e4a30f4c605cb19281c`.
+- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47525158600
+  — passed 212 Rust and 40 Python tests, zero failures or skips. Both offline
   ARM variants built and their invalid model tags were verified.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
@@ -107,6 +107,13 @@ own evidence and bench gates are satisfied. Review `docs/RX_AUDIO_QUALIFICATION.
 `reports/qualification.json` and `TEST_HISTORY.md`. Record exact tests and
 blockers; never invent a readiness percentage or physical success.
 
-## Verified regression follow-up and pending iteration
+## Latest verified safety and preflight work
 
-CI 47522442833 passed for 1dc2a33, including the BK/SI shutdown-order and slow-read regression assertions. The next code change moves timed Triple Watch dwell start to successful tune completion and checks missing or reversed post-tune time. New regression tests model 550 ms tuning delays and clock faults. This change is pending CI; no physical evidence changed. Sequential watch remains distinct from simultaneous reception.
+The combined branch includes the later RX shutdown ordering, timed UI boundary
+checks and completion-based sequential-watch dwell. The offline decoded/BTF
+preflight additionally checks non-reserved core exception handlers for a Thumb
+address within the application and requires reserved entries to be zero.
+Synthetic tests cover 43 rejection scenarios. The verifier does not check
+external IRQ vectors, actual handler execution or physical fault safety. CI
+47525158600 passed the combined code. Sequential watch is not simultaneous
+reception. No hardware evidence changed.
