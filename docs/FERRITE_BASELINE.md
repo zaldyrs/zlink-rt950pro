@@ -76,3 +76,23 @@ must retain every upstream safety check and region/power/battery limit.
 No new independent RF initialization experiments. Do not use failed backups,
 write private fingerprints to GitHub, flash hardware, or publish artifacts.
 See upstream DEVELOPING.md, LICENSE.md, TRADEMARKS.md, firmware/Cargo.toml.
+
+## Experimental use confirmation and first overlay
+
+User confirmed experimental purpose. Proceed on the noncommercial hobby/research
+basis only; no commercial permission assumed. Baseline run 47479887235 had RX
+and TX jobs pass original target builds, slowcheck and stackcheck; host job was
+still running at observation. No physical execution.
+
+Use baseline/apply_presentation.py against a clean checkout of the exact pin.
+It modifies only boot.rs and screens/info.rs: Z-Link wordmark, no upstream
+logo drawing, unofficial experimental notice and retained copyright/licence.
+Two obsolete original logo animation tests are replaced by a new wordmark
+regression; other boot tests remain. The owner card, failure text, version,
+boot timing and radio command paths are retained. About's original update
+hint is removed from its short note; upstream update mechanism unchanged.
+The logo part is not yet changed in packer/resources; no packaging or release
+is allowed until brand/resource review completes. Existing UI golden images
+may need intentional update, not blanket acceptance. New workflow verifies
+UI and both target builds in separate jobs, without publishing firmware.
+No radio hardware modules copied or modified by the overlay.

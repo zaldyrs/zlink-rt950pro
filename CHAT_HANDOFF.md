@@ -151,3 +151,5 @@ manual VHF/UHF FM TX only after independent bench validation. See
 
 RX/TX foundation b4fef8c CI passed. Added offline BK read-only probe candidate
 and TX calibration evidence checklist; no real radio operation authorized.
+
+Experimental use confirmed; pinned baseline RX/TX target jobs passed. First Z-Link presentation overlay and separate CI workflow added. No package or flash.
