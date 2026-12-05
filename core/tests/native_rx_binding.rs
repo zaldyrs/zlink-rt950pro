@@ -525,8 +525,22 @@ fn native_bk_gain_rejects_readback_mismatch_and_attempts_board_cleanup(){
 #[test]
 fn native_bk_gain_rejects_invalid_requests_without_io(){
     FIX.with(|f|*f.borrow_mut()=Fixture::default());
-    for (hz,percent,cycles) in [(145_500_000,0,1),(433_500_000,21,1),(145_500_000,10,0),(433_500_000,10,17),(0,10,1),(99_500_000,10,1)]{
+    for (hz,percent,cycles) in [(145_500_000,0,1),(433_500_000,21,1),(145_500_000,10,0),(433_500_000,10,17),(0,10,1),(27_000_000,10,1)]{
         assert_eq!(candidate_rx_session::candidate_bk_gain_cycle(hz,percent,cycles),1<<31);
     }
     FIX.with(|f|assert!(f.borrow().events.is_empty()));
+}
+
+#[test]
+fn native_bk_gain_accepts_nfm_at_fm_broadcast_frequency_in_simulation(){
+    FIX.with(|f|*f.borrow_mut()=Fixture::default());
+    id_off();bk_tune_samples(0xd330,0x0097,0);
+    for gain in [0xb04f,0xb00f]{
+        for word in [0xbff1,0,0xd330,0x0097,0x6042,0,gain]{append(word);}
+    }
+    append(0);id_off();
+    assert_eq!(candidate_rx_session::candidate_bk_gain_cycle(99_500_000,10,1),1);
+    FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());
+        assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),1);
+        assert!(f.events.contains(&"isolate"));assert!(f.events.contains(&"si_reset"));});
 }

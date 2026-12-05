@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-05",
-  "scope": "local full test of combined branch after replaying preflight changes onto remote RX safety commits",
-  "base_commit": "39633073ee6ab83f9247584865b874c5741b189c",
+  "date": "2026-12-06",
+  "scope": "local full test of corrected test case and simulated NFM gain regression on modified tree",
+  "base_commit": "9a818cafb70df92f016d78b8f14c95f7fa238866",
   "automated": {
-    "rust_passed": 212,
+    "rust_passed": 226,
     "python_passed": 40,
     "failed": 0,
     "skipped": 0
@@ -75,10 +75,10 @@
     "rust_cycle_observer_integration": 0.0,
     "rust_native_binding_integration": 0.01,
     "rust_tx_policy_integration": 0.0,
-    "python_partial": 0.071,
-    "python_calibration": 0.259,
-    "python_elf": 0.298,
-    "python_qualification_report": 0.001
+    "python_partial": 0.065,
+    "python_calibration": 0.211,
+    "python_elf": 0.267,
+    "python_qualification_report": 0.0
   },
   "native_arm_build": "pass",
   "reference_elf_invalid_model_tags": "pass",
@@ -112,5 +112,6 @@
     "signature_reverified": false,
     "live_radio_checked": false,
     "future_restore_tested": false
-  }
+  },
+  "ci_failure_under_repair": "47561196064: invalid-test assumption on 99.5 MHz NFM"
 }

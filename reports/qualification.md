@@ -1,14 +1,11 @@
-# Offline qualification snapshot — 2026-12-05
+# Offline qualification snapshot — 2026-12-06
 
-The checked-in JSON describes a local full test after the preflight change was
-replayed onto remote RX safety commit
-`39633073ee6ab83f9247584865b874c5741b189c`; it is not a claim that this
-snapshot is the latest CI result. GitHub Actions now generates a separate
-`qualification-report` artifact from the actual Rust and Python test logs and
-records the tested checkout SHA. The report is produced only after all earlier
-workflow steps pass. Missing or failed Python summaries are rejected.
+The checked-in JSON describes a full local test on a modified working tree
+based on `9a818cafb70df92f016d78b8f14c95f7fa238866`. The prior CI run
+47561196064 failed due to an invalid test assumption; the corrected case and
+99.5 MHz NFM regression pass locally. A later CI result must be checked.
 
-Local results: 212 Rust and 40 Python tests passed, none failed or skipped.
+Local results: 226 Rust and 40 Python tests passed, none failed or skipped.
 Amplifier fault cases: 30 initial-selection and 30 active-switch scenarios
 passed in mocked registers. Two BK polling-error shutdown scenarios passed in a
 mock. Neither proves electrical behavior. Native ARM reference ELF built and
@@ -19,7 +16,7 @@ Physical independent firmware tests: zero; measurements not recorded. Release
 and physical-flash decision: **NO-GO**. See the JSON and
 `docs/RX_AUDIO_QUALIFICATION.md` for blockers and physical acceptance targets.
 
-Twenty-one Rust integration tests execute the same silent native binding with simulated GPIO, including BK, SI AM and SI WFM polling, invalid requests, sequential A/B/C switching, and nine initialization, route and receiver communication fault scenarios. These do not exercise real MMIO or RF.
+Thirty-three Rust integration tests execute the same silent native binding with simulated GPIO, including BK, SI AM and SI WFM polling, invalid requests, sequential A/B/C switching, and nine initialization, route and receiver communication fault scenarios. These do not exercise real MMIO or RF.
 
 The RX reference and TX-policy-simulation variants both pass non-installable ELF layout and flavor checks. The latter contains no transmitter driver and is not a TX firmware release.
 

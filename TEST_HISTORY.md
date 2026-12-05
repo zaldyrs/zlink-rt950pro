@@ -80,3 +80,12 @@ Tests reject 36 invalid required-vector combinations, five nonzero reserved
 entries, an incomplete final halfword and one invalid BTF vector despite
 matching hashes. After replaying onto remote RX safety changes, the full local suite passed
 212 Rust and 40 Python tests. No radio, live fault or flash was tested.
+
+## BK gain invalid-input CI fix — 2026-12-06
+
+GitHub run 47561196064 failed one native receiver-gain test because its invalid
+input list included 99.5 MHz NFM, which the current RX plan permits on the BK
+VHF path. The case now uses an unsupported BK HF path, and a simulated 99.5 MHz
+NFM gain-cycle regression was added. The combined local suite passed 226 Rust
+and 40 Python tests; both reference ARM flavors built and remained invalid-tagged.
+These are simulated receiver operations; no radio, speaker or RF was exercised.
