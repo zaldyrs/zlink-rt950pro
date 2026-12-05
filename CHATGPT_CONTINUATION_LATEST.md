@@ -29,10 +29,10 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `9b2fbaaa93050d0ba60b5f2a8aae0ec2ac016eee`.
-- [GitHub push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47568779338)
-  passed the independent-core workflow. Local verification passed 239 Rust
-  tests and all 56 Python experiment tests. The guarded ARM diagnostic verified.
+- Most recently tested code commit: `806c937a894227846894405cb4beef155266a5c1`.
+- [GitHub push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47569346709)
+  passed the independent-core workflow for the DMA cleanup. The guarded ARM
+  diagnostic also passed local disassembly and package checks.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
   does not itself prove that later code was tested.
@@ -148,11 +148,12 @@ The DMA isolation routine now records a failed channel enable-bit readback
 and continues the remaining channel clears before attempting to gate both DMA
 clocks. If either clock fails to read back enabled, it skips the channel
 register accesses, attempts clock gating, and returns failure. The guarded
-ARM build and linked reset check passed. The image occupies five transfer
-blocks. The sequence was reviewed in disassembly and awaits device evidence.
+ARM build and linked reset check passed. The current image has 4,636 decoded
+bytes in five transfer blocks. The sequence was reviewed in disassembly and
+awaits device evidence.
 
 The minimal build now excludes the receiver, LCD, input and SPI diagnostic modules.
-The build with RF output latch readback has 4,628 decoded bytes and occupies
+The earlier build with RF output latch readback had 4,628 decoded bytes and occupied
 five 1 KiB transfer blocks. The reference
 erase model covers three 2 KiB pages ending at 0x08004800 exclusive.
 The normal reset path checks all seven RF path and PA control output latches
