@@ -122,6 +122,13 @@ frequency/power calibration evidence, and separate controlled RF bench tests.
 
 ## Most useful next work
 
+The `boot-stop` build option now produces a guarded ARM ELF for offline
+review. Disassembly confirms that reset branches to the debugger-visible
+stop label after RF-off acknowledgement, skipping the normal diagnostic.
+The standalone ELF passed layout and TX-policy absence checks. Unsupported
+handoff and watchdog ownership remain open. The stop label loops indefinitely
+and is not a verified shutdown or a physical status signal.
+
 Prioritize a separate boot and RF-inhibit diagnostic as the first hardware
 milestone. Run diagnostic firmware/package review and bench/recovery
 preparation in parallel. Keep the functional RX-only release as the next
