@@ -1,0 +1,55 @@
+//! Offline SI4732 GPIO candidate. Not called from reset, no antenna route,
+//! PA, speaker, RF selector or transmitter writes. Both I2C lines open drain.
+//! Pullups, reset ownership and timing require board review.
+use zlink_core::{si_wire::{Pins,Wire},si_rx::Si,rx_plan::RxMode};
+const A:usize=0x40010800;
+const B:usize=0x40010c00;
+const CRM:usize=0x40021018;
+fn read(a:usize)->u32{unsafe{core::ptr::read_volatile(a as *const u32)}}
+fn write(a:usize,v:u32){unsafe{core::ptr::write_volatile(a as *mut u32,v);core::arch::asm!("dsb sy",options(nostack,preserves_flags));}}
+fn level(port:usize,mask:u32,high:bool){write(port+if high{0x10}else{0x14},mask);}
+fn config(addr:usize,mask:u32,v:u32)->Result<(),()>{
+    write(addr,(read(addr)&!mask)|v);
+    if read(addr)&mask==v{Ok(())}else{Err(())}
+}
+struct Lines;
+impl Lines{
+    fn prepare()->Result<Self,()>{
+        write(CRM,read(CRM)|(3<<2));
+        if read(CRM)&(3<<2)!=3<<2{return Err(());}
+        // Hold SI reset low while setting bus output latches to released.
+        level(A,1<<6,false);config(A,0xf<<24,2<<24)?;
+        level(B,(1<<6)|(1<<7),true);
+        // GPIO output open-drain, candidate moderate speed.
+        config(B,0xff<<24,0x66<<24)?;
+        Ok(Self)
+    }
+}
+impl Pins for Lines{
+    type Error=();
+    fn scl_low(&mut self,low:bool)->Result<(),()>{level(B,1<<6,!low);Ok(())}
+    fn sda_low(&mut self,low:bool)->Result<(),()>{level(B,1<<7,!low);Ok(())}
+    fn scl_high(&mut self)->Result<bool,()>{Ok(read(B+8)&(1<<6)!=0)}
+    fn sda_high(&mut self)->Result<bool,()>{Ok(read(B+8)&(1<<7)!=0)}
+    fn reset_pulse(&mut self)->Result<(),()>{
+        level(A,1<<6,false);self.delay_ms(20);level(A,1<<6,true);self.delay_ms(20);Ok(())
+    }
+    fn delay_half(&mut self){
+        for _ in 0..1200{unsafe{core::arch::asm!("nop",options(nomem,nostack,preserves_flags));}}
+    }
+    fn delay_ms(&mut self,ms:u32){
+        for _ in 0..ms{for _ in 0..240000{unsafe{core::arch::asm!("nop",options(nomem,nostack,preserves_flags));}}}
+    }
+}
+/// Offline SI FM/AM power/identity/power-down exercise; no tuning or audio.
+/// Keep reset asserted on return even if command handling failed.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_si_identity(am:bool)->u32{
+    if super::candidate_mmio::candidate_rf_off_mmio()!=0{return 1;}
+    let Ok(lines)=Lines::prepare()else{return 2;};
+    let mut si=Si::new(Wire::new(lines));
+    let ok=si.power_up(if am{RxMode::Am}else{RxMode::Wfm}).is_ok()&&si.power_down().is_ok();
+    level(A,1<<6,false);
+    if ok{0}else{3}
+}

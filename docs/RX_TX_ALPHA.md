@@ -66,3 +66,15 @@ The TX calibration evidence model checks exact frequency/power and existence
 of measurements, not acceptance limits or legal permission. It is not wired
 to TX interlock or hardware; no device-specific offsets guessed or data read.
 Five new host tests. Both invalid tags unchanged.
+
+## SI4732 physical command transport candidate
+
+Added an independent open-drain bit-level wire transport with fixed SI address,
+command allowlist, bounded clock stretching, ACK/NACK handling and response
+length checks. Three new mock tests cover normal commands, NACK, timeout,
+forbidden commands and status reads. An ARM GPIO adapter for PB6/PB7 and PA6
+is retained only for offline inspection. Its identity exercise performs
+FM/AM power-up, revision validation and power-down, then holds reset low.
+No tuning, antenna switching or speaker output. Actual pullups, bus ownership,
+reset timing, clock and physical behavior remain unverified. Neither receiver
+candidate is called from native reset. Both invalid model tags unchanged.
