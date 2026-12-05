@@ -44,7 +44,7 @@ pub extern "C" fn candidate_bk_readonly_probe()->u32{
     if super::candidate_mmio::candidate_rf_off_mmio()!=0{return 1<<31;}
     let Ok(wire)=Wire::prepare() else{return 1<<31;};
     let mut probe=Probe::new(wire);
-    let a=probe.identify(Chip::Zero).is_ok();
-    let b=probe.identify(Chip::One).is_ok();
+    let a=match probe.identify(Chip::Zero){Ok(_)=>true,Err(zlink_core::bk_probe::Error::Protocol(_))=>false,Err(_)=>return 1<<31};
+    let b=match probe.identify(Chip::One){Ok(_)=>true,Err(zlink_core::bk_probe::Error::Protocol(_))=>false,Err(_)=>return 1<<31};
     u32::from(a)|(u32::from(b)<<1)
 }

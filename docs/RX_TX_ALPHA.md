@@ -78,3 +78,15 @@ FM/AM power-up, revision validation and power-down, then holds reset low.
 No tuning, antenna switching or speaker output. Actual pullups, bus ownership,
 reset timing, clock and physical behavior remain unverified. Neither receiver
 candidate is called from native reset. Both invalid model tags unchanged.
+
+## Receiver integration candidate
+
+The diagnostic report now renders BK0/BK1/SI identity status in its footer.
+A separate retained offline entry coordinates probes and renders the report;
+normal reset still does not run these probes. The SI probe is skipped unless
+both BK IDs respond. BK pin/cleanup errors stop the combined probe and cleanup
+failure latches the bus instance. Identity acknowledgement is not RF reception.
+A separate mock route controller models inhibit/mute/isolate/stop before
+route preparation, muted tune and RX connection, with cleanup on failure.
+It initially rejects BK AM/HF and SSB; no physical route or audio actuation.
+Four additional host tests. Both invalid model tags unchanged.

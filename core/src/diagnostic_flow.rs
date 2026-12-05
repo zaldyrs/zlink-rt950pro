@@ -8,11 +8,13 @@ pub struct Report {
     pub calibration: Status,
     pub inputs: Status,
     pub snapshot: Option<u32>,
+    /// BK0, BK1, SI4732. Acknowledgement means identity only.
+    pub receivers: [Status;3],
 }
 impl Default for Report {
     fn default() -> Self {
         Self { rf: Status::Wait, board: Status::Wait, calibration: Status::Wait,
-               inputs: Status::Wait, snapshot: None }
+               inputs: Status::Wait, snapshot: None, receivers: [Status::Wait;3] }
     }
 }
 pub trait DiagnosticBoard {
@@ -108,5 +110,24 @@ mod tests {
                 assert_eq!(if fail==3 {r.calibration} else {r.inputs},Status::Fail);
             }
         }
+    }
+}
+
+/// Decode the guarded BK probe result and optional SI result. A failed
+/// prerequisite or transport cleanup leaves later probes unattempted.
+pub fn receiver_status(bk:u32,si:Option<u32>)->[Status;3] {
+    if bk & (1<<31)!=0 {return [Status::Fail,Status::Wait,Status::Wait];}
+    let flag=|bit|if bk&bit!=0 {Status::Ack}else{Status::Fail};
+    [flag(1),flag(2),match si{None=>Status::Wait,Some(0)=>Status::Ack,Some(_)=>Status::Fail}]
+}
+#[cfg(test)]
+mod receiver_tests {
+    use super::*;
+    #[test]
+    fn identity_report_distinguishes_unattempted_and_failed() {
+        assert_eq!(receiver_status(3,Some(0)),[Status::Ack;3]);
+        assert_eq!(receiver_status(1,None),[Status::Ack,Status::Fail,Status::Wait]);
+        assert_eq!(receiver_status(1<<31,Some(0)),[Status::Fail,Status::Wait,Status::Wait]);
+        assert_eq!(receiver_status(3,Some(3)),[Status::Ack,Status::Ack,Status::Fail]);
     }
 }

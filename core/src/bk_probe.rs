@@ -13,10 +13,11 @@ pub trait Pins {
 }
 #[derive(Clone,Copy,Debug,Eq,PartialEq)]
 pub enum Error<E>{Pin(E),Protocol(rx_wire::Error),Cleanup}
-pub struct Probe<P>{pins:P,align:rx_wire::Alignment}
+pub struct Probe<P>{pins:P,align:rx_wire::Alignment,failed:bool}
 impl<P:Pins> Probe<P>{
-    pub fn new(pins:P)->Self{Self{pins,align:rx_wire::Alignment::default()}}
+    pub fn new(pins:P)->Self{Self{pins,align:rx_wire::Alignment::default(),failed:false}}
     fn samples(&mut self,chip:Chip,address:u8)->Result<u32,Error<P::Error>>{
+        if self.failed{return Err(Error::Cleanup);}
         let r=(||{
             self.pins.deselect_all()?;
             self.pins.clock(false)?;
@@ -45,7 +46,7 @@ impl<P:Pins> Probe<P>{
         let a=self.pins.deselect_all();
         let b=self.pins.clock(false);
         let c=self.pins.release_data();
-        if a.is_err()||b.is_err()||c.is_err(){return Err(Error::Cleanup);}
+        if a.is_err()||b.is_err()||c.is_err(){self.failed=true;return Err(Error::Cleanup);}
         r.map_err(Error::Pin)
     }
     pub fn identify(&mut self,chip:Chip)->Result<Align,Error<P::Error>>{

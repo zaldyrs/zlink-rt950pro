@@ -73,3 +73,19 @@ fn local_crc()->Option<u32> {
     // Build script validates exact eight hexadecimal characters.
     option_env!("ZLINK_LOCAL_CAL_CRC").and_then(|s|u32::from_str_radix(s,16).ok())
 }
+
+/// Separate offline diagnostic exercise, not the normal reset path.
+/// Must not run on hardware: oscillator/loop timing and watchdog are open.
+/// Do not continue to the SI probe unless both BK identities responded and
+/// the RF-off register operation succeeds again.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_receiver_report()->u32{
+    if candidate_mmio::candidate_rf_off_mmio()!=0 || candidate_mmio::candidate_board_prepare()!=0{return 1;}
+    let bk=super::candidate_bk_probe::candidate_bk_readonly_probe();
+    let si=if bk==3 {Some(super::candidate_si_identity::candidate_si_identity(false))}else{None};
+    if candidate_mmio::candidate_rf_off_mmio()!=0{return 2;}
+    let report=Report{rf:diagnostic_flow::Status::Ack,board:diagnostic_flow::Status::Ack,
+        receivers:diagnostic_flow::receiver_status(bk,si),..Report::default()};
+    if candidate_lcd::show_report(240_000_000,0xc0,true,&report){0}else{3}
+}

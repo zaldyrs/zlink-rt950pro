@@ -149,9 +149,19 @@ pub fn render_diagnostic_tile(
         p.text(100,222,b"SW:",FontSize::Small,MUTED,BG);
         p.text(135,222,&sw,FontSize::Small,WHITE,BG);
     }
-    p.text(12,250,b"1: SW SUCCESS",FontSize::Small,MUTED,BG);
-    p.text(12,270,b"RF: NO LIVE",FontSize::Small,WHITE,BG);
-    p.text(12,290,b"NO SAVE",FontSize::Small,WHITE,BG);
+    // Font subset has no K, D, T, X. B0/B1/SI are explicit chip labels.
+    for (i,(label,status)) in [(&b"B0"[..],report.receivers[0]),(&b"B1"[..],report.receivers[1]),(&b"SI"[..],report.receivers[2])].into_iter().enumerate() {
+        let x=8+i*78;
+        let (label_status,color)=match status {
+            Status::Wait=>(&b"..."[..],MUTED),
+            Status::Ack=>(&b"1"[..],SELECTED),
+            Status::Fail=>(&b"FAIL"[..],Rgb565::from_rgb888(255,100,90)),
+        };
+        p.rect(x,248,72,34,PANEL);
+        p.text(x+4,249,label,FontSize::Small,WHITE,PANEL);
+        p.text(x+4,265,label_status,FontSize::Small,color,PANEL);
+    }
+    p.text(8,291,b"RF OFF: NO SAVE",FontSize::Small,MUTED,BG);
     Ok(())
 }
 
