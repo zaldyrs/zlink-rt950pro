@@ -144,3 +144,6 @@ CI for 2292dbc passed (PR #2). User asks to prepare RX and TX, antenna attached.
 Continue offline RX transport and simulated TX interlocks, with RX first and
 manual VHF/UHF FM TX only after independent bench validation. See
  docs/RX_TX_ALPHA.md. No flashable image or hardware action.
+
+RX/TX foundation b4fef8c CI passed. Added offline BK read-only probe candidate
+and TX calibration evidence checklist; no real radio operation authorized.

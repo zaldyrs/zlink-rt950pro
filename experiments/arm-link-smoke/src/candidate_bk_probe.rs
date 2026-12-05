@@ -1,0 +1,50 @@
+//! Offline physical BK read-only probe. Never invoked from reset.
+//! PE8/15 selects, PE10 clock, PE11 bidirectional data. No RF path enable.
+use zlink_core::{bk_probe::{Pins,Probe},bk_rx::Chip};
+const CRM:usize=0x40021018;
+const E:usize=0x40011800;
+const CS:u32=(1<<8)|(1<<15);
+const CLK:u32=1<<10;
+const DATA:u32=1<<11;
+fn read(a:usize)->u32{unsafe{core::ptr::read_volatile(a as *const u32)}}
+fn write(a:usize,v:u32){unsafe{core::ptr::write_volatile(a as *mut u32,v);core::arch::asm!("dsb sy",options(nostack,preserves_flags));}}
+fn level(mask:u32,high:bool){write(E+if high{0x10}else{0x14},mask);}
+fn config(mask:u32,value:u32)->Result<(),()>{
+    write(E+4,(read(E+4)&!mask)|value);
+    if read(E+4)&mask==value{Ok(())}else{Err(())}
+}
+struct Wire;
+impl Wire{
+    fn prepare()->Result<Self,()>{
+        write(CRM,read(CRM)|(1<<6));
+        if read(CRM)&(1<<6)==0{return Err(());}
+        level(CS,true);level(CLK,false);
+        config(0xf000_ff0f,0x2000_4202)?;
+        // Explicit fields: PE8, PE10, PE11, PE15 only.
+        Ok(Self)
+    }
+}
+impl Pins for Wire{
+    type Error=();
+    fn deselect_all(&mut self)->Result<(),()>{level(CS,true);Ok(())}
+    fn select(&mut self,c:Chip)->Result<(),()>{level(CS,true);level(match c{Chip::Zero=>1<<8,Chip::One=>1<<15},false);Ok(())}
+    fn clock(&mut self,v:bool)->Result<(),()>{level(CLK,v);Ok(())}
+    fn data_out(&mut self,v:bool)->Result<(),()>{level(DATA,v);config(0xf<<12,2<<12)}
+    fn release_data(&mut self)->Result<(),()>{config(0xf<<12,4<<12)}
+    fn data_in(&mut self)->Result<bool,()>{Ok(read(E+8)&DATA!=0)}
+    fn delay_half(&mut self){
+        // Conservative uncalibrated delay: no physical timing claim.
+        for _ in 0..1200{unsafe{core::arch::asm!("nop",options(nomem,nostack,preserves_flags));}}
+    }
+}
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_bk_readonly_probe()->u32{
+    // Keep both RF paths disabled, DAC reset; no physical execution permitted.
+    if super::candidate_mmio::candidate_rf_off_mmio()!=0{return 1<<31;}
+    let Ok(wire)=Wire::prepare() else{return 1<<31;};
+    let mut probe=Probe::new(wire);
+    let a=probe.identify(Chip::Zero).is_ok();
+    let b=probe.identify(Chip::One).is_ok();
+    u32::from(a)|(u32::from(b)<<1)
+}

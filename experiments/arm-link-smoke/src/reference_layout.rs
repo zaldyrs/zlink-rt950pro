@@ -13,6 +13,7 @@ mod candidate_quiesce;
 mod candidate_native;
 mod candidate_clock;
 mod candidate_watchdog;
+mod candidate_bk_probe;
 
 core::arch::global_asm!(
     ".syntax unified",

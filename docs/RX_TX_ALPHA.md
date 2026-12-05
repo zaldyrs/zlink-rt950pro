@@ -54,3 +54,15 @@ Reference sources:
 
 No real radio has executed Z-Link code. No BTF is produced. Both invalid
 bootloader tags remain. See FIRST_DIAGNOSTIC_GATE.md.
+
+## Physical BK read-only candidate and TX calibration review
+
+Added an independent pin-level read transaction with two consistent ID reads
+per chip, separate alignment, bounded register allowlist and cleanup. An ARM
+GPIO adapter is retained for offline inspection only; it is not called by
+reset, does not send register writes or enable RF paths. Actual pin ownership,
+clock timing and chip response are unverified. SI physical bus remains open.
+The TX calibration evidence model checks exact frequency/power and existence
+of measurements, not acceptance limits or legal permission. It is not wired
+to TX interlock or hardware; no device-specific offsets guessed or data read.
+Five new host tests. Both invalid tags unchanged.

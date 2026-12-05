@@ -20,6 +20,8 @@ pub mod reference_board_control;
 pub mod reference_gpio;
 pub mod spi_read;
 pub mod bk_rx;
+pub mod bk_probe;
+pub mod tx_calibration_evidence;
 pub mod si_rx;
 pub mod rx_audio;
 pub mod rx_profiles;
