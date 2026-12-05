@@ -59,7 +59,7 @@ No Z-Link firmware has been installed or authorized.
 
 See PR #1, branch dev/rx-alpha-calibration, for the independent diagnostic
 core, candidate physical peripheral drivers, ARM link experiments and
-packaging preflight. CI at 6c10d52 passed; native reset/vector integration and BTF inspector are linked and tested offline. Later commits must be checked
+packaging preflight. CI at 7818c1f passed; native diagnostic polling, local-only CRC and guarded extraction are linked and tested offline. Later commits must be checked
 separately. Both invalid model tags remain; no installable Z-Link image
 exists. Physical startup/fault safety, timing, watchdog, actual bootloader
 transfer and first-flash authorization remain open.

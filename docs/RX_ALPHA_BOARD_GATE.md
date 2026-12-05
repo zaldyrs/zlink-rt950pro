@@ -181,3 +181,17 @@ extract_guarded.py extracts verified PT_LOAD segments in memory, reports size
 and digest only and proves the production-oriented decoded preflight rejects
 the invalid tags. It does not write or generate an installable binary/BTF.
 Both invalid tags remain; no serial access or physical execution authorized.
+
+## Peripheral handoff and fault-state hardening
+
+The guarded native startup now includes stackless DMA channel disable/readback
+and clock gating before relying on MSP, followed by bounded internal oscillator
+selection after RF-off/board control. Prescalers and PLL settings are preserved.
+Vendor register facts are pinned to Artery firmware library commit
+29f8bfd95b190fa38070d2e0fbbb9f3871b0b3f5. The stackless fault path now sets
+reference low RF/audio/reset latches and high chip selects, then configures
+those pins as push-pull outputs. It remains best effort; bus faults, watchdog
+reset loops, alternate pin ownership and actual electrical behavior are not
+proven safe. No watchdog configuration or option bytes are changed. Both
+invalid model tags remain. See FIRST_DIAGNOSTIC_GATE.md for concrete evidence
+needed before an installable image may be authorized.

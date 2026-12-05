@@ -74,5 +74,6 @@ def inspect(data):
     require(values.get(b"candidate_native_reset") == entry, "native entry symbol mismatch")
     fault=values.get(b"candidate_fault_stop")
     require(fault is not None and all(v == fault for v in vectors[2:] if v), "fault vector target mismatch")
-    require(b"candidate_native_diagnostic" in values, "native diagnostic wrapper missing")
+    for name in (b"candidate_native_diagnostic", b"candidate_dma_isolate", b"candidate_clock_handoff"):
+        require(name in values, "native handoff symbol missing")
     return sections

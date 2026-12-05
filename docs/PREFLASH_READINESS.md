@@ -9,8 +9,8 @@ Z-Link image currently exists.
 | Device and target | Ferrite v0.9.10 TX answered on the radio; the independent core compiles for the candidate Cortex-M4F target. | Verify the actual board and MCU variant, electrical safe states, memory map and bootloader compatibility. |
 | Unit data | User-reported two fresh full SPI captures match one another, radio CRC and original calibration fingerprint; marker captured. | Keep private copies; verify post-recovery header report and establish restoration strategy for loss or corruption. |
 | Recovery firmware | User logs show signed official Ferrite v0.9.10 recovery from the official reader; all nine hardware checks subsequently reported passed. | Recovery from an interrupted or non-booting Z-Link application remains untested. |
-| Z-Link application | An independent `no_std` library builds for the candidate target. | Implement and link the application, safe reset and fault behavior, board support, UI, storage and intended radio functions. |
-| Package and testing | Host tests cover the core and the browser prototype. | Verify the actual target build, bootloader envelope, package integrity, size, protected storage and interruption behavior, using an appropriate test setup. |
+| Z-Link application | Guarded native diagnostic ELF links and CI at 7818c1f passed. No installable image. | Review physical reset/fault behavior, watchdog, electrical state and target validation; see [first diagnostic gate](FIRST_DIAGNOSTIC_GATE.md). |
+| Package and testing | Host and ARM CI cover the diagnostic core, guarded ELF, extraction and offline decoded/BTF validators. | Verify the actual target build, bootloader envelope, package integrity, size, protected storage and interruption behavior, using an appropriate test setup. |
 | Hardware safety | TX-inhibit behavior is modeled in host code. | Establish electrical safe behavior, suitable power and bench monitoring. Tests requiring an installed image cannot be claimed before an actual installation. |
 | Installation | Browser flashing is disabled and no Z-Link image exists. | Complete the gates above and obtain the user's explicit installation authorization. |
 

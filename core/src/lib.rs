@@ -6,6 +6,7 @@
 //! image. Transmit is intentionally unavailable in this milestone.
 
 pub mod calibration;
+pub mod clock_handoff;
 pub mod communication_ui;
 pub mod diagnostic_input;
 pub mod diagnostic_flow;

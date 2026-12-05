@@ -11,6 +11,7 @@ mod candidate_inputs;
 mod candidate_diagnostic;
 mod candidate_quiesce;
 mod candidate_native;
+mod candidate_clock;
 
 core::arch::global_asm!(
     ".syntax unified",
