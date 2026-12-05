@@ -55,5 +55,5 @@ def inspect(data):
             require(vector == 0, "reserved vector nonzero")
         else:
             require(vector & 1 and APP+0x800 <= vector & ~1 < APP+0x800+len(code), "invalid trap pointer")
-    require(b"candidate_rf_off_mmio" in data and b"candidate_quiesce" in data, "candidate symbols missing")
+    require(b"candidate_rf_off_mmio" in data and b"candidate_quiesce" in data and b"candidate_lcd_mmio" in data, "candidate symbols missing")
     return sections

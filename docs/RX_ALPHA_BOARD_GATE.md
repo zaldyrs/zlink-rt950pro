@@ -77,3 +77,13 @@ sleep-out, RGB565 setup and configurable orientation/inversion). Both operate
 on abstract interfaces; no physical display bus or measured timing is yet
 established. Backlight stays off until the caller draws a valid frame.
 The candidate settings and reference wiring require board validation.
+
+## Candidate physical LCD bus
+
+The offline target ELF now retains a restricted 8080 GPIO bus for the
+reference LCD pins, including preloaded idle control levels, reset, backlight,
+command/data strobes and a complete row-at-a-time sample communication screen
+transfer. No full framebuffer. It is unreachable from reset/fault vectors.
+Controller settings, clock upper bound, strobe timing, GPIO readback and
+board electrical behavior require independent review; no panel was operated.
+Both deliberately invalid model tags remain. No flashable BTF is produced.

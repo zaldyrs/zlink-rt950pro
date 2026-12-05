@@ -5,6 +5,7 @@
 //! electrical TX inhibit, runtime, radio application or BTF is provided.
 use core::panic::PanicInfo;
 mod candidate_mmio;
+mod candidate_lcd;
 mod candidate_quiesce;
 
 core::arch::global_asm!(
