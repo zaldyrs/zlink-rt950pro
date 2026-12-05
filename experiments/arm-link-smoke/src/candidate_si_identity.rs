@@ -98,9 +98,10 @@ pub extern "C" fn candidate_si_monitor(hz:u32,am:bool)->u32{
     let Ok(lines)=Lines::prepare()else{return 1<<31;};
     let mut si=Si::new(Wire::new(lines));
     let result=(||{
-        si.power_up(mode).ok()?;si.hard_mute(true).ok()?;si.volume(0).ok()?;
+        si.start_muted(p).ok()?;
         if !super::candidate_rx_route::connect(p.path()){return None;}
-        si.tune(p).ok()?;
+        si.bench_gain_muted(10).ok()?;
+        si.bench_gain_muted(0).ok()?;
         let mut last=None;
         for _ in 0..4 {
             let q=si.quality().ok()?;

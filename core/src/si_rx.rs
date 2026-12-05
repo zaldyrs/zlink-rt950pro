@@ -58,6 +58,22 @@ impl<B:Bus>Si<B>{
         })();
         match result{Ok(())=>{self.state=State::Powered(mode);Ok(())},Err(e)=>self.fail(e)}
     }
+    /// Start an isolated, muted receive session before any external route is connected.
+    pub fn start_muted(&mut self,p:Plan)->Result<(),Error<B::Error>>{
+        if p.path().receiver()!=Receiver::Si4732{return Err(Error::WrongMode);}
+        self.power_up(p.mode())?;
+        self.hard_mute(true)?;
+        self.volume(0)?;
+        self.tune(p)
+    }
+    /// Set a bounded bench gain while keeping the analog output hard-muted.
+    /// The external amplifier remains under independent board control.
+    pub fn bench_gain_muted(&mut self,percent:u8)->Result<(),Error<B::Error>>{
+        if !matches!(self.state,State::Tuned(_)){return Err(Error::NotReady);}
+        if percent>20{return Err(Error::Rejected);}
+        self.hard_mute(true)?;
+        self.volume(((u16::from(percent)*63+50)/100) as u8)
+    }
     pub fn tune(&mut self,p:Plan)->Result<(),Error<B::Error>>{
         let mode=match self.state{State::Powered(m)|State::Tuned(m)=>m,State::Fault=>return Err(Error::Fault),_=>return Err(Error::NotReady)};
         if p.mode()!=mode||p.path().receiver()!=Receiver::Si4732{return Err(Error::WrongMode);}
@@ -151,6 +167,21 @@ mod tests{
         assert_eq!(s.bus.writes.last().unwrap().as_slice(),[0x12,0,0x40,0,0,31]);
         s.hard_mute(false).unwrap();
         assert_eq!(s.bus.writes.last().unwrap().as_slice(),[0x12,0,0x40,1,0,0]);
+    }
+    #[test]fn muted_session_and_bench_gain(){
+        let mut s=Si::new(Mock{stc:true,..Mock::default()});
+        s.start_muted(p(99_500_000,RxMode::Wfm)).unwrap();
+        assert_eq!(s.bus.writes[2].as_slice(),[0x12,0,0x40,1,0,3]);
+        assert_eq!(s.bus.writes[3].as_slice(),[0x12,0,0x40,0,0,0]);
+        for _ in 0..16{assert!(s.quality().unwrap().valid);}
+        let before=s.bus.writes.len();
+        assert_eq!(s.bench_gain_muted(21),Err(Error::Rejected));
+        assert_eq!(s.bus.writes.len(),before);
+        s.bench_gain_muted(10).unwrap();
+        assert_eq!(s.bus.writes.last().unwrap().as_slice(),[0x12,0,0x40,0,0,6]);
+        s.bench_gain_muted(0).unwrap();s.power_down().unwrap();
+        assert_eq!(s.quality(),Err(Error::NotReady));
+        assert_eq!(s.bus.resets,1);
     }
     #[test]fn mismatched_tune_readback_latches(){
         let mut s=Si::new(Mock{stc:true,bad_freq:true,..Mock::default()});s.power_up(RxMode::Am).unwrap();
