@@ -56,6 +56,23 @@ or modifies a watchdog.
 
 None of these steps authorizes a flash or physical radio operation.
 
+## Independent supervision policy (offline, 2026-12-06)
+
+`core/src/runtime_supervisor.rs` models a watchdog-feed permit only after
+every configured task reports new progress. It latches clock regressions,
+missed task or feed deadlines, externally reported faults and failed feed
+acknowledgements. A permit remains pending until acknowledged, and progress
+reported while it is pending does not count toward the next permit. Tests
+cover missing or late acknowledgements, deadline boundaries and frozen or
+regressing supplied timestamps. No particular deadline is qualified here.
+
+This is a host-testable policy, not a watchdog driver or a hardware safety
+mechanism. It is not called from the reset path and cannot detect a permanently
+stalled processor, prove that a task made meaningful progress, independently
+measure time or shut off RF. An acknowledged feed is only the caller's report.
+An independent, verified clock, watchdog backend, progress definitions, actual
+execution-time bounds and electrical fault response remain required.
+
 ## Follow-up offline candidate changes
 
 The silent native receiver backend now attempts amplifier disable, route isolation and RF inhibit before potentially blocking chip shutdown transactions. The timed UI exercise also observes the counter before and after input handling, profile selection, encoder tuning and display refresh, including the initial selection and frame. These checkpoints detect more observed gaps, but cannot establish an independent upper bound on blocking duration or detect complete counter wraps. No watchdog control, physical execution or flash authorization is added.

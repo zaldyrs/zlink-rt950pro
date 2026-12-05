@@ -1,0 +1,208 @@
+//! Offline watchdog-feed policy, independent of any hardware watchdog driver.
+//!
+//! Every required task must report fresh progress between feed permits. Time
+//! is supplied by the caller; tests do not establish its accuracy, periodic
+//! invocation, actual task progress, RF inhibit, or electrical safety.
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Task { Receiver, Input, Display }
+
+impl Task {
+    const fn index(self) -> usize {
+        match self { Self::Receiver => 0, Self::Input => 1, Self::Display => 2 }
+    }
+    pub const fn mask(self) -> u8 { 1 << self.index() }
+}
+
+const ALL_TASKS: u8 = 0b111;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Fault { ClockRegression, FeedDeadline, TaskStalled(Task), FeedFailed, External }
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Decision { Wait, FeedPermitted, Inhibit(Fault) }
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum AckError { NoPermit, Fault(Fault) }
+
+/// A latched policy. No register, interrupt or physical device access.
+pub struct Supervisor {
+    required: u8,
+    progressed: u8,
+    pending: bool,
+    last_task: [u64; 3],
+    last_feed: u64,
+    observed: u64,
+    max_feed_gap: u64,
+    max_task_gap: u64,
+    fault: Option<Fault>,
+}
+
+impl Supervisor {
+    /// Durations and timestamps use the same caller-defined monotonic unit.
+    /// A zero duration, empty task set, or unknown task bit is rejected.
+    pub fn new(start: u64, max_feed_gap: u64, max_task_gap: u64, required: u8) -> Option<Self> {
+        if max_feed_gap == 0 || max_task_gap == 0 || required == 0 || required & !ALL_TASKS != 0 {
+            return None;
+        }
+        Some(Self { required, progressed: 0, pending: false, last_task: [start; 3], last_feed: start,
+            observed: start, max_feed_gap, max_task_gap, fault: None })
+    }
+
+    fn check(&mut self, now: u64) -> Result<(), Fault> {
+        if let Some(fault) = self.fault { return Err(fault); }
+        let fault = if now < self.observed {
+            Some(Fault::ClockRegression)
+        } else if now - self.last_feed > self.max_feed_gap {
+            Some(Fault::FeedDeadline)
+        } else {
+            [Task::Receiver, Task::Input, Task::Display].into_iter().find_map(|task| {
+                (self.required & task.mask() != 0 && now - self.last_task[task.index()] > self.max_task_gap)
+                    .then_some(Fault::TaskStalled(task))
+            })
+        };
+        self.observed = now;
+        if let Some(fault) = fault { self.fault = Some(fault); Err(fault) } else { Ok(()) }
+    }
+
+    /// Late or regressing reports latch a fault instead of reviving a task.
+    pub fn progress(&mut self, task: Task, now: u64) -> Result<(), Fault> {
+        self.check(now)?;
+        if self.required & task.mask() != 0 {
+            self.last_task[task.index()] = now;
+            self.progressed |= task.mask();
+        }
+        Ok(())
+    }
+
+    /// One permit remains outstanding until acknowledged; repeated polls wait.
+    pub fn poll(&mut self, now: u64) -> Decision {
+        if let Err(fault) = self.check(now) { return Decision::Inhibit(fault); }
+        if self.pending || self.progressed & self.required != self.required || now == self.last_feed { return Decision::Wait; }
+        self.pending = true;
+        Decision::FeedPermitted
+    }
+
+    /// Record the outcome of a permitted feed. A failed feed permanently
+    /// faults; success starts a new cycle and consumes prior progress reports.
+    /// A backend's success report is not proof the hardware was actually fed.
+    pub fn acknowledge(&mut self, now: u64, succeeded: bool) -> Result<(), AckError> {
+        self.check(now).map_err(AckError::Fault)?;
+        if !self.pending { return Err(AckError::NoPermit); }
+        if !succeeded {
+            self.fault = Some(Fault::FeedFailed);
+            return Err(AckError::Fault(Fault::FeedFailed));
+        }
+        self.pending = false;
+        self.progressed = 0;
+        self.last_feed = now;
+        Ok(())
+    }
+
+    /// An independent caller can permanently latch another observed failure.
+    pub fn fail(&mut self) -> Fault {
+        *self.fault.get_or_insert(Fault::External)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const RX: u8 = Task::Receiver.mask();
+    const UI: u8 = Task::Input.mask() | Task::Display.mask();
+    fn supervisor() -> Supervisor { Supervisor::new(100, 20, 10, RX | UI).unwrap() }
+    fn all(s: &mut Supervisor, now: u64) {
+        for task in [Task::Receiver, Task::Input, Task::Display] { s.progress(task, now).unwrap(); }
+    }
+    #[test]
+    fn rejects_invalid_policy() {
+        for (feed, task, required) in [(0, 1, RX), (1, 0, RX), (1, 1, 0), (1, 1, 8)] {
+            assert!(Supervisor::new(0, feed, task, required).is_none());
+        }
+    }
+    #[test]
+    fn permits_one_feed_only_after_every_required_task_progresses() {
+        let mut s = supervisor();
+        s.progress(Task::Receiver, 101).unwrap();
+        s.progress(Task::Input, 102).unwrap();
+        assert_eq!(s.poll(102), Decision::Wait);
+        s.progress(Task::Display, 103).unwrap();
+        assert_eq!(s.poll(103), Decision::FeedPermitted);
+        assert_eq!(s.poll(103), Decision::Wait);
+        s.acknowledge(103, true).unwrap();
+        all(&mut s, 104);
+        assert_eq!(s.poll(104), Decision::FeedPermitted);
+    }
+    #[test]
+    fn stalled_task_latches_before_late_progress_can_recover_it() {
+        let mut s = supervisor();
+        s.progress(Task::Receiver, 108).unwrap();
+        assert_eq!(s.progress(Task::Input, 111), Err(Fault::TaskStalled(Task::Input)));
+        assert_eq!(s.poll(111), Decision::Inhibit(Fault::TaskStalled(Task::Input)));
+        assert_eq!(s.fail(), Fault::TaskStalled(Task::Input));
+    }
+    #[test]
+    fn feed_deadline_applies_even_if_one_task_keeps_progressing() {
+        let mut s = Supervisor::new(0, 5, 20, RX).unwrap();
+        s.progress(Task::Receiver, 5).unwrap();
+        assert_eq!(s.poll(6), Decision::Inhibit(Fault::FeedDeadline));
+        assert_eq!(s.progress(Task::Receiver, 6), Err(Fault::FeedDeadline));
+    }
+    #[test]
+    fn clock_regression_and_external_failure_are_permanent() {
+        let mut s = supervisor();
+        s.progress(Task::Receiver, 105).unwrap();
+        assert_eq!(s.poll(104), Decision::Inhibit(Fault::ClockRegression));
+        assert_eq!(s.poll(106), Decision::Inhibit(Fault::ClockRegression));
+        let mut s = supervisor();
+        assert_eq!(s.fail(), Fault::External);
+        assert_eq!(s.poll(101), Decision::Inhibit(Fault::External));
+    }
+    #[test]
+    fn ignores_unrequired_progress_and_accepts_exact_deadline() {
+        let mut s = Supervisor::new(0, 10, 10, RX).unwrap();
+        s.progress(Task::Input, 9).unwrap();
+        assert_eq!(s.poll(9), Decision::Wait);
+        s.progress(Task::Receiver, 10).unwrap();
+        assert_eq!(s.poll(10), Decision::FeedPermitted);
+    }
+    #[test]
+    fn arithmetic_is_safe_near_u64_limit() {
+        let mut s = Supervisor::new(u64::MAX - 1, 2, 2, RX).unwrap();
+        s.progress(Task::Receiver, u64::MAX).unwrap();
+        assert_eq!(s.poll(u64::MAX), Decision::FeedPermitted);
+        assert_eq!(s.poll(0), Decision::Inhibit(Fault::ClockRegression));
+    }
+    #[test]
+    fn a_frozen_timestamp_cannot_issue_repeated_feed_permits() {
+        let mut s = Supervisor::new(0, 10, 10, RX).unwrap();
+        s.progress(Task::Receiver, 0).unwrap();
+        assert_eq!(s.poll(0), Decision::Wait);
+        assert_eq!(s.poll(1), Decision::FeedPermitted);
+        s.acknowledge(1, true).unwrap();
+        s.progress(Task::Receiver, 1).unwrap();
+        assert_eq!(s.poll(1), Decision::Wait);
+    }
+    #[test]
+    fn feed_failure_or_missing_acknowledgement_cannot_reset_deadline() {
+        let mut s = Supervisor::new(0, 5, 10, RX).unwrap();
+        assert_eq!(s.acknowledge(0, true), Err(AckError::NoPermit));
+        s.progress(Task::Receiver, 1).unwrap();
+        assert_eq!(s.poll(1), Decision::FeedPermitted);
+        assert_eq!(s.acknowledge(2, false), Err(AckError::Fault(Fault::FeedFailed)));
+        assert_eq!(s.poll(3), Decision::Inhibit(Fault::FeedFailed));
+        let mut s = Supervisor::new(0, 5, 10, RX).unwrap();
+        s.progress(Task::Receiver, 1).unwrap();
+        assert_eq!(s.poll(1), Decision::FeedPermitted);
+        assert_eq!(s.acknowledge(6, true), Err(AckError::Fault(Fault::FeedDeadline)));
+    }
+    #[test]
+    fn progress_while_permit_is_pending_does_not_count_for_next_feed() {
+        let mut s = Supervisor::new(0, 10, 10, RX).unwrap();
+        s.progress(Task::Receiver, 1).unwrap();
+        assert_eq!(s.poll(1), Decision::FeedPermitted);
+        s.progress(Task::Receiver, 2).unwrap();
+        s.acknowledge(2, true).unwrap();
+        assert_eq!(s.poll(3), Decision::Wait);
+    }
+}

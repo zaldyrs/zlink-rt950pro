@@ -8,6 +8,7 @@
 pub mod calibration;
 pub mod clock_handoff;
 pub mod watchdog_observation;
+pub mod runtime_supervisor;
 pub mod communication_ui;
 pub mod diagnostic_input;
 pub mod navigation;

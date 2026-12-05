@@ -39,6 +39,10 @@ injection and independent review before any physical candidate.
 
 ## Practical sequence
 
+Follow-up: an independent offline watchdog-supervision policy now models
+fresh per-task progress and acknowledged feed permits; see the [timing audit](TIMING_WATCHDOG_AUDIT.md).
+It does not change the reset ordering or qualify a watchdog on hardware.
+
 1. Review startup, fault and bad-handoff paths against the exact upstream and
    MCU references; define testable independent invariants and unknowns.
 2. Design and host-test bounded runtime, clock and watchdog ownership, then
