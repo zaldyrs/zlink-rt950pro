@@ -34,6 +34,7 @@
 | 2026-12-05 | Offline recovery candidates | Mixed | Pinned `btf.py` reference checks: non-Pro V0.29 failed both model tags; Pro V0.27, Pro V0.29 and V0.30 SSB-patched candidates passed structural checks. Authenticity, original version, compatibility and restore unverified. |
 | 2026-12-05 | Backup marker clarification | Checked | Selected archive has 16 marker bytes, but they are all `FF`, not a recognized stock model marker. Stock icons were absent from all three inspected backups. |
 | 2026-12-05 | Official Ferrite fallback candidate | Pass, offline package only | Official v0.9.10 `.ffw` SHA-256 matches release metadata; ZIP CRC, six payload hashes/sizes and manifest signature pass with pinned upstream checker and public key. No device, installation or recovery test. |
+| 2026-12-05 | Ferrite recovery source audit | Source review only | Documented protected ranges and read/write limits in `docs/FERRITE_RECOVERY_AUDIT.md`; no radio access or restoration test. |
 | 2026-12-04 | Hardware/USB/flashing | Not run by design | No hardware interaction is in scope for M0. |
 
 ## Test policy

@@ -26,6 +26,10 @@ hash do not prove it can recover the radio after a failed future Z-Link update.
 Failed candidates are excluded from recovery use; historical results below
 are retained only to explain the audit.
 
+The [Ferrite recovery audit](FERRITE_RECOVERY_AUDIT.md) distinguishes the
+running firmware's partial data-read route from its protected calibration and
+update areas, and identifies which reference recovery operations write flash.
+
 ## Backup
 
 The user-selected `.fbin` contains a 4 MiB SPI image and passes ZIP CRC plus
