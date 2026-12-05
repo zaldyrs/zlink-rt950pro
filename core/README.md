@@ -11,3 +11,5 @@ device transport, flash storage or RF driver exists.
 
 Run `cargo test --workspace --locked --offline` from the repository root.
 Passing host tests does not prove the transmitter is electrically disabled.
+The library also has a [candidate ARM target check](../docs/TARGET_BUILD.md);
+it is not an embedded firmware image or a board integration test.

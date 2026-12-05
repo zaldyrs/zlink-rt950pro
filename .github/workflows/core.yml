@@ -15,3 +15,5 @@ jobs:
       - uses: actions/checkout@v4
       - run: cargo test --workspace --locked --offline
       - run: cargo check --workspace --locked --offline
+      - run: rustup target add thumbv7em-none-eabihf
+      - run: cargo check --workspace --locked --offline --target thumbv7em-none-eabihf
