@@ -48,3 +48,23 @@ pub extern "C" fn candidate_bk_readonly_probe()->u32{
     let b=match probe.identify(Chip::One){Ok(_)=>true,Err(zlink_core::bk_probe::Error::Protocol(_))=>false,Err(_)=>return 1<<31};
     u32::from(a)|(u32::from(b)<<1)
 }
+
+/// Offline staging exercise: identify, force power off, write/read back
+/// frequency words while idle, leave power off. No RX/TX activation.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_bk_idle_tune(hz:u32)->u32{
+    use zlink_core::{FrequencyHz,rx_plan::{plan,RxMode,Receiver},rx_protocol::bk_tune};
+    let Some(f)=FrequencyHz::new(hz)else{return 1;};
+    let Ok(p)=plan(f,RxMode::Nfm,false)else{return 1;};
+    let Some(t)=bk_tune(p)else{return 1;};
+    let chip=match t.receiver{Receiver::Bk0=>Chip::Zero,Receiver::Bk1=>Chip::One,_=>return 1};
+    if super::candidate_mmio::candidate_rf_off_mmio()!=0{return 2;}
+    let Ok(w)=Wire::prepare()else{return 2;};
+    let mut probe=Probe::new(w);
+    if probe.identify(chip).is_err(){return 3;}
+    if probe.stage_idle(chip,0x30,0).is_err(){return 4;}
+    if probe.stage_idle(chip,0x38,t.low).is_err()||probe.stage_idle(chip,0x39,t.high).is_err(){return 5;}
+    if probe.stage_idle(chip,0x30,0).is_err(){return 6;}
+    0
+}

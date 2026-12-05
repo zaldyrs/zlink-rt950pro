@@ -30,6 +30,7 @@ pub mod rx_seek;
 pub mod rx_controller;
 pub mod rx_wire;
 pub mod rx_route;
+pub mod rx_board_lines;
 pub mod tx_interlock;
 pub mod rx_plan;
 pub mod rx_protocol;

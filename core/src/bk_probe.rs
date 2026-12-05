@@ -1,4 +1,4 @@
-//! BK4829 read-only wire probe. No register write transactions.
+//! BK4829 read probe and restricted idle-only write transaction.
 //! Transport owns both selects; SDA must be released before read turnaround.
 use crate::{bk_rx::Chip,rx_wire::{self,Align}};
 pub trait Pins {
@@ -49,6 +49,31 @@ impl<P:Pins> Probe<P>{
         if a.is_err()||b.is_err()||c.is_err(){self.failed=true;return Err(Error::Cleanup);}
         r.map_err(Error::Pin)
     }
+    /// Only power-off and frequency staging while already powered off.
+    /// No RX/TX enable or generic register writes. Verify every write.
+    pub fn stage_idle(&mut self,chip:Chip,reg:u8,value:u16)->Result<(),Error<P::Error>>{
+        if self.failed{return Err(Error::Cleanup);}
+        if !matches!((reg,value),(0x30,0)|(0x38|0x39,_)){return Err(Error::Protocol(rx_wire::Error::Forbidden));}
+        let frame=rx_wire::bk_rx_write_frame(reg,value).map_err(Error::Protocol)?;
+        self.align.read(chip,0).map_err(Error::Protocol)?;
+        if reg!=0x30&&self.read(chip,0x30)?!=0{return Err(Error::Protocol(rx_wire::Error::Forbidden));}
+        let result=(||{
+            self.pins.deselect_all()?;self.pins.clock(false)?;
+            self.pins.select(chip)?;self.pins.delay_half();
+            for byte in frame{
+                for i in (0..8).rev(){
+                    self.pins.clock(false)?;self.pins.data_out(byte&(1<<i)!=0)?;
+                    self.pins.delay_half();self.pins.clock(true)?;self.pins.delay_half();
+                }
+            }
+            self.pins.clock(false)?;Ok(())
+        })();
+        let a=self.pins.deselect_all();let b=self.pins.clock(false);let c=self.pins.release_data();
+        if a.is_err()||b.is_err()||c.is_err(){self.failed=true;return Err(Error::Cleanup);}
+        if let Err(e)=result{self.failed=true;return Err(Error::Pin(e));}
+        if self.read(chip,reg)?!=value{self.failed=true;return Err(Error::Protocol(rx_wire::Error::Forbidden));}
+        Ok(())
+    }
     pub fn identify(&mut self,chip:Chip)->Result<Align,Error<P::Error>>{
         // Clear any prior alignment even if the new wire transaction fails.
         let _=self.align.record(chip,0);
@@ -96,6 +121,15 @@ mod tests{
         assert!(p.read(Chip::One,0x67).is_err());
         assert!(p.pins.address.is_empty());
         assert_eq!(p.identify(Chip::One),Err(Error::Pin(())));
+        assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
+    }
+    #[test]fn only_idle_staging_and_verified_readback(){
+        let mut f=Fake::default();
+        for word in [0x4829u32,0x4829,0,0,0x1234]{append(&mut f,word<<1);}
+        let mut p=Probe::new(f);p.identify(Chip::Zero).unwrap();
+        assert!(p.stage_idle(Chip::Zero,0x30,0xbff1).is_err());
+        p.stage_idle(Chip::Zero,0x30,0).unwrap();
+        p.stage_idle(Chip::Zero,0x38,0x1234).unwrap();
         assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
     }
     #[test]fn inconsistent_alignment_not_accepted(){

@@ -53,3 +53,26 @@ pub extern "C" fn candidate_si_identity(am:bool)->u32{
     level(A,1<<6,false);
     if ok{0}else{3}
 }
+
+/// Offline isolated tune exercise. No antenna routing or speaker enable.
+/// Returned quality is a chip response, not evidence of usable reception.
+/// Reset held low after success/failure. No access from native reset.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_si_isolated_tune(hz:u32,am:bool)->u32{
+    use zlink_core::{FrequencyHz,rx_plan::{plan,Receiver}};
+    let mode=if am{RxMode::Am}else{RxMode::Wfm};
+    let Some(f)=FrequencyHz::new(hz)else{return 1<<31;};
+    let Ok(p)=plan(f,mode,false)else{return 1<<31;};
+    if p.path().receiver()!=Receiver::Si4732{return 1<<31;}
+    if super::candidate_mmio::candidate_rf_off_mmio()!=0{return 1<<31;}
+    let Ok(lines)=Lines::prepare()else{return 1<<31;};
+    let mut si=Si::new(Wire::new(lines));
+    let result=(||{
+        si.power_up(mode).ok()?;si.tune(p).ok()?;
+        let q=si.quality().ok()?;si.power_down().ok()?;
+        Some(u32::from(q.rssi_dbuv)|(u32::from(q.snr_db)<<8)|(u32::from(q.valid)<<16))
+    })();
+    level(A,1<<6,false);
+    result.unwrap_or(1<<31)
+}

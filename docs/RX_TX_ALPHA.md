@@ -90,3 +90,15 @@ A separate mock route controller models inhibit/mute/isolate/stop before
 route preparation, muted tune and RX connection, with cleanup on failure.
 It initially rejects BK AM/HF and SSB; no physical route or audio actuation.
 Four additional host tests. Both invalid model tags unchanged.
+
+## Offline tuning integration
+
+BK: restricted idle-only frequency staging on the shared serial transport,
+with ID, power-off and exact register readback. No active receive or transmit
+power write is available through this interface. The complete cold-start
+profile remains open; the reference table contains RX/TX shared settings.
+SI: retained isolated AM/WFM power-up, tune, frequency confirmation, quality
+and power-down exercise, with reset asserted on return. No antenna/audio
+routing. Pure board route map records reference SI input selection and single
+VHF/UHF RX selection; no hardware route writes. BK HF deferred. Three new
+host tests. No entry is reachable from native reset; invalid tags remain.
