@@ -4,7 +4,7 @@ use crate::{ProfileId, TransmitInhibited, rx_profiles::{Profiles,RxProfile},
     rx_plan::Receiver, rx_audio::{Config,Decision,Gate,Thresholds},
     rx_session::{Backend,Session}};
 #[derive(Clone,Copy,Debug,Eq,PartialEq)]
-pub enum Error<E>{Profile(crate::rx_profiles::Error),Session(crate::rx_session::Error<E>),Config,Input(crate::navigation::Error)}
+pub enum Error<E>{Profile(crate::rx_profiles::Error),Session(crate::rx_session::Error<E>),Config,Input(crate::navigation::Error),InvalidStep}
 pub struct App<B>{profiles:Profiles,session:Session<B>,bk:Config,si:Config,active:Option<ProfileId>}
 impl<B:Backend> App<B>{
     pub fn new(profiles:Profiles,backend:B,bk:Config,si:Config)->Result<Self,Error<B::Error>>{
@@ -33,6 +33,29 @@ impl<B:Backend> App<B>{
             Ok(_)=>Ok(false),
             Err(e)=>{self.stop()?;Err(Error::Input(e))}
         }
+    }
+    /// Apply one decoded rotary detent. The UI chooses a step in Hz.
+    /// Reject invalid frequencies before touching the active receive session.
+    pub fn tune_step(&mut self,direction:i8,step_hz:u32)->Result<bool,Error<B::Error>>{
+        if direction==0{return Ok(false);}
+        if !matches!(direction,-1|1)||step_hz==0{return Err(Error::InvalidStep);}
+        let Some(id)=self.active else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
+        let mut profile=self.profiles.get(id);
+        let hz=if direction>0{profile.frequency.get().checked_add(step_hz)}
+            else{profile.frequency.get().checked_sub(step_hz)};
+        profile.frequency=hz.and_then(crate::FrequencyHz::new).ok_or(Error::InvalidStep)?;
+        let plan=self.profiles.validate(profile).map_err(Error::Profile)?;
+        let cfg=match plan.path().receiver(){Receiver::Si4732=>self.si,_=>self.bk};
+        self.active=None;
+        self.session.start(plan,cfg,profile.volume).map_err(Error::Session)?;
+        self.profiles.replace(id,profile).map_err(Error::Profile)?;
+        self.active=Some(id);
+        Ok(true)
+    }
+    /// Consume raw encoder phases through the existing Gray-code decoder.
+    pub fn encoder(&mut self,encoder:&mut crate::diagnostic_input::Encoder,a:bool,b:bool,step_hz:u32)
+        ->Result<bool,Error<B::Error>>{
+        self.tune_step(encoder.sample(a,b),step_hz)
     }
     /// Change the active profile volume without losing its frequency or mode.
     /// Persist only in volatile profile state after the backend acknowledges.
@@ -132,6 +155,32 @@ mod tests{
         assert_eq!(a.active(),None);
         for _ in 0..5{assert!(!a.keypad(&mut nav,Some(4)).unwrap());}
         assert_eq!(a.active(),None);
+    }
+    #[test]fn rotary_tunes_only_after_complete_detent(){
+        let mut a=app();a.select(ProfileId::A).unwrap();
+        let mut e=crate::diagnostic_input::Encoder::new(false,false);
+        for (x,y) in [(false,true),(true,true),(true,false)]{
+            assert!(!a.encoder(&mut e,x,y,12_500).unwrap());
+        }
+        assert!(a.encoder(&mut e,false,false,12_500).unwrap());
+        assert_eq!(a.profile(ProfileId::A).frequency.get(),145_512_500);
+        assert_eq!(a.profile(ProfileId::B).frequency.get(),433_500_000);
+        assert!(a.tune_step(-1,12_500).unwrap());
+        assert_eq!(a.profile(ProfileId::A).frequency.get(),145_500_000);
+    }
+    #[test]fn rejected_tuning_preserves_active_profile(){
+        let mut a=app();a.select(ProfileId::C).unwrap();
+        let old=a.profile(ProfileId::C);
+        assert!(a.tune_step(1,1).is_err());
+        assert!(a.tune_step(-1,u32::MAX).is_err());
+        assert!(a.tune_step(1,u32::MAX).is_err());
+        assert!(a.tune_step(2,100_000).is_err());
+        assert!(a.tune_step(1,0).is_err());
+        assert!(a.tune_step(1,20_000_000).is_err());
+        assert_eq!(a.profile(ProfileId::C),old);
+        assert_eq!(a.active(),Some(ProfileId::C));
+        assert!(a.tune_step(1,100_000).unwrap());
+        assert_eq!(a.profile(ProfileId::C).frequency.get(),99_600_000);
     }
     #[test]fn fault_clears_active_profile_and_prevents_retune(){
         let mut a=app();a.select(ProfileId::A).unwrap();a.tick(20).unwrap();
