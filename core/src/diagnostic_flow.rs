@@ -125,7 +125,7 @@ mod tests {
                 assert_eq!(f.calls,[1,2,3,4,1,5,6]);
             } else {
                 assert_eq!(result,Outcome::DiagnosticShown);
-                assert_eq!(f.calls,[1,2,3,4,5]);
+                assert_eq!(f.calls,[1,2,3,4,1,5]);
                 assert_eq!(if fail==3 {r.calibration} else {r.inputs},Status::Fail);
             }
         }
