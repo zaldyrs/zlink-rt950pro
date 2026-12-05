@@ -75,6 +75,11 @@ audio, device or release acceptance.
 
 ## Recovery evidence and privacy
 
+Live serial check: the RT-950 Pro returned a valid Ferrite application
+`HELLO` on the CH340 cable at COM15, 115200 baud. A 40-second probe-only
+window across a user-confirmed power cycle produced no valid bootloader
+reply. The application link is verified. Bootloader access is still open.
+
 The pinned Ferrite uploader's file-only dry run also accepted the signed
 0.9.10 recovery package. It validated package framing and calculated 846
 application transfer blocks. Dry run exits before serial access. The normal
