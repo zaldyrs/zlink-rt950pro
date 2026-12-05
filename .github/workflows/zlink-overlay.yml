@@ -41,6 +41,12 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends binutils-arm-none-eabi pkg-config libx11-dev libxkbcommon-dev libwayland-dev libxcursor-dev libxrandr-dev libxi-dev
           rustup toolchain install
+      - name: Assign distinct experimental build identity
+        if: matrix.check != 'ui'
+        run: |
+          id=$(printf '%s' "$GITHUB_SHA:${{ matrix.check }}" | sha256sum | cut -c1-7)
+          echo "FERRITE_COMMIT=$id" >> "$GITHUB_ENV"
+          echo "Experimental build identity: $id"
       - name: UI regressions
         if: matrix.check == 'ui'
         working-directory: upstream
@@ -60,7 +66,23 @@ jobs:
           python3 tools/stackcheck.py
           arm-none-eabi-size target/thumbv7em-none-eabihf/release/ferrite
           sha256sum target/thumbv7em-none-eabihf/release/ferrite
+      - name: Build and inspect experimental FFW in runner only
+        if: matrix.check != 'ui'
+        working-directory: upstream
+        run: |
+          if [ "${{ matrix.check }}" = tx ]; then
+            sh tools/mkbtf.sh tx
+            file=target/ferrite-tx.ffw
+          else
+            sh tools/mkbtf.sh
+            file=target/ferrite.ffw
+          fi
+          python3 ../zlink/baseline/check_experimental_ffw.py . "$file" "${{ matrix.check }}" "$FERRITE_COMMIT" | tee target/zlink-package-review.json
+          echo '### Experimental package review (not installation approval)' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat target/zlink-package-review.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
       - name: Scope
         if: always()
         run: |
-          echo 'Experimental UI-only derivative. No firmware packaging, signing, publishing, device access or flash.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Experimental UI-only derivative. FFW build attempted for offline review only. No signing, firmware upload, publishing, device access or flash.' >> "$GITHUB_STEP_SUMMARY"

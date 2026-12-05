@@ -96,3 +96,23 @@ is allowed until brand/resource review completes. Existing UI golden images
 may need intentional update, not blanket acceptance. New workflow verifies
 UI and both target builds in separate jobs, without publishing firmware.
 No radio hardware modules copied or modified by the overlay.
+
+## First package verification stage
+
+Original baseline host/RX/TX all passed run 47479887235. Presentation run
+47480162213: RX and TX build/audits passed, UI library 68 tests passed,
+app 1246 passed/3 failed/1 ignored. Failures were the changed About title
+(mismatched navigation and >8-character constraint) and legacy owner-card
+logo assertion. Keep About title; retain unofficial Z-Link notice. Update
+only the obsolete logo assertion; keep navigation and width regressions.
+
+Resource overlay now substitutes two valid transparent RLE masks for FLGO
+in the host packer, retaining the original fixed slot, header and layout.
+The workflow uses exact upstream mkbtf.sh for RX and TX independently,
+with distinct experimental build IDs derived from source revision and kind.
+The additional offline checker validates exact expected files/slots, model,
+layout, per-resource CRC, matching IDs and blank logo part; original FFW
+checker verifies SHA-256 and protected ranges. Candidate packages remain
+inside ephemeral CI runners, with review manifest and hashes in job summary.
+No firmware upload or release, no signature, no device access. Package
+verification is not flash authorization. New results pending.

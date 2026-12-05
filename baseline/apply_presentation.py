@@ -11,6 +11,8 @@ from pathlib import Path
 PIN = "b5fd2a7baa71a3cea2b58ac99e045617849b8c73"
 BOOT = "crates/ferrite-ui/src/boot.rs"
 INFO = "crates/ferrite-app/src/screens/info.rs"
+TEST = "crates/ferrite-app/src/tests_d.rs"
+PARTS = "sim/src/parts.rs"
 
 def git(root,*args):
     return subprocess.check_output(["git","-C",str(root),*args],text=True).strip()
@@ -77,9 +79,23 @@ fn anim(lcd: &mut dyn Panel, t: u32) {
     return s
 
 def about(s):
-    s=once(s,'            title: "About",','            title: "Z-Link OS",')
     s=once(s,'Copyright 2026 Alex Harvey. Free for any noncommercial use: PolyForm Noncommercial 1.0.0. To update, hold PF1 + PF2 while switching on.','Unofficial Z-Link experiment based on Ferrite 0.9.10. Not supported by FerriteFW. Copyright 2026 Alex Harvey. PolyForm Noncommercial 1.0.0.')
     return s
+
+def owner_test(s):
+    return once(s,'    assert!(count_px(&fb, 40, 120, |c| c != BG) > 2000, "the logo");',
+        '    assert_eq!(count_px(&fb, 40, 120, |c| c != BG), 0, "no original logo");\n    assert!(count_px(&fb, 148, 196, |c| c != BG) > 200, "Z-Link wordmark");')
+
+def parts(s):
+    # Two 112x112 transparent masks: each row is 64 + 48 zero pixels.
+    # Keep the FLGO part, header, size limits and original storage layout.
+    return once(s,'                b"FLGO" => ferrite_ui::logo::body(),', '''                b"FLGO" => {
+                    let mut blank = Vec::with_capacity(452);
+                    blank.extend_from_slice(&224u16.to_le_bytes());
+                    blank.extend_from_slice(&224u16.to_le_bytes());
+                    for _ in 0..224 { blank.extend_from_slice(&[63, 47]); }
+                    blank
+                },''')
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
@@ -90,7 +106,8 @@ def main():
         raise SystemExit("Require clean exact upstream checkout")
     for p in ("LICENSE.md","THIRD-PARTY-LICENSES.md","TRADEMARKS.md"):
         if not (root/p).is_file():raise SystemExit("Missing upstream notice: "+p)
-    changes={BOOT:boot((root/BOOT).read_text()),INFO:about((root/INFO).read_text())}
+    changes={BOOT:boot((root/BOOT).read_text()),INFO:about((root/INFO).read_text()),
+             TEST:owner_test((root/TEST).read_text()),PARTS:parts((root/PARTS).read_text())}
     for p,s in changes.items():
         (root/p).write_text(s,encoding="utf-8",newline="\n")
     modified=set(git(root,"diff","--name-only").splitlines())
