@@ -36,7 +36,26 @@ making claims about current state.
   do not use the failed backup files. Keep any radio-specific data private and
   outside the public repository.
 
-## Verified state at this snapshot
+## Recovery evidence update — 5 December 2026
+
+The user supplied successful logs from two fresh independent full 4 MiB SPI
+captures with the signed official reader. Both byte sequences matched each
+other and the radio's whole-chip CRC before and after capture. Both extracted
+4096-byte calibration sectors matched the previously recorded fingerprint;
+the pre-installation layout header matched and no pending update was found.
+The MCU marker was captured. All device-specific files and fingerprints stay
+private and are not included here. Earlier failed backups were not used.
+
+The official signed Ferrite v0.9.10 TX recovery installation transferred all
+846 blocks, restarted and verified all five SPI resource files by readback.
+The user confirmed all nine post-recovery hardware checks, including
+calibration valid, self-test 6/6, SSB installed and normal reception.
+The separate post-recovery read-only header JSON has not been supplied.
+This establishes the observed official-reader-to-Ferrite recovery route, not
+restoration of erased calibration or recovery after arbitrary Z-Link faults.
+No Z-Link firmware has been installed or authorized.
+
+## Historical verified state at the original snapshot (superseded where noted above)
 
 - Ferrite v0.9.10 hardware reference is pinned to commit
   `b5fd2a7baa71a3cea2b58ac99e045617849b8c73`. Its source has a PolyForm
