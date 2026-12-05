@@ -1,0 +1,92 @@
+# Z-Link OS RT-950 Pro — handoff for ChatGPT
+
+Status snapshot: 5 December 2026. Project code was at commit `669efe4` when
+this handoff was written; later commits may exist. Check the repository before
+making claims about current state.
+
+## Copy into a new chat
+
+> Help me continue the independent Z-Link OS v0.6.0 firmware project for the
+> Radtel RT-950 Pro. Read the public project handoff at
+> https://github.com/zaldyrs/zlink-rt950pro/blob/main/CHAT_HANDOFF.md and the
+> linked repository documentation. Continue with research, design, and review
+> that can be done in chat. Provide concrete, reviewable instructions or code
+> for a future Codex session, and distinguish verified results from proposals.
+> Do not claim access to my computer or radio unless a tool actually provides
+> it. Do not instruct me to flash or modify the radio before the documented
+> recovery and safety gates are satisfied and I explicitly authorize it.
+
+## Project and preferences
+
+- Repository: <https://github.com/zaldyrs/zlink-rt950pro>.
+- Browser simulator: <https://zaldyrs.github.io/zlink-rt950pro/>. It uses
+  simulated data; browser firmware flashing is disabled.
+- Goal: independent Z-Link OS with the approved 240 × 320 UI, A/B/C profiles,
+  memory and scan, receiver and SDR-inspired tools, APRS radar, satellite
+  TX/RX planning, and a Web Manager. Track the M0–M10 milestones in
+  [`ROADMAP.md`](ROADMAP.md). Real RF, GPS, decoding, satellite prediction,
+  radio storage, and device management are not established by simulator demos.
+- The approved visual reference is
+  [`docs/visual-references/ZLink_OS_v060_Approved_UI.png`](docs/visual-references/ZLink_OS_v060_Approved_UI.png).
+  The user asked for a font similar to Ferrite; the UI prototypes now use an
+  attributed, open-licensed JetBrains Mono font. The design and acceptance
+  gaps are in [`docs/UI_DESIGN_SPEC.md`](docs/UI_DESIGN_SPEC.md).
+- Do not modify the existing Ferrite checkout or flash the physical radio.
+  The user's choice is official Ferrite v0.9.10 as a **fallback candidate**;
+  do not use the failed backup files. Keep any radio-specific data private and
+  outside the public repository.
+
+## Verified state at this snapshot
+
+- Ferrite v0.9.10 hardware reference is pinned to commit
+  `b5fd2a7baa71a3cea2b58ac99e045617849b8c73`. Its source has a PolyForm
+  Noncommercial licence; do not copy source or assets without resolving their
+  licences. See [`docs/LICENSE_AUDIT.md`](docs/LICENSE_AUDIT.md).
+- A prior read-only USB session identified the connected radio as running
+  Ferrite v0.9.10 TX. USB connection and port can change; recheck instead of
+  assuming it is still connected.
+- The official Ferrite `.ffw` package was stored separately and passed its
+  published SHA-256, payload, and pinned-key signature checks. This is not
+  proof that rollback will work or that calibration can be recovered.
+- A new **partial**, read-only local snapshot of selected settings and channel
+  regions passed integrity checks. It excludes calibration and has never been
+  restore-tested. The failed backup files are excluded from use.
+- There is no verified fresh calibration capture. Ferrite's normal raw read
+  interface refuses that sector; loading the dedicated reader may write the
+  existing application. The user reports having neither an external SPI
+  programmer with a suitable clip nor a second RT-950 Pro available. See
+  [`docs/CALIBRATION_PREPARATION.md`](docs/CALIBRATION_PREPARATION.md).
+- The independent `no_std` Rust core has host-tested A/B/C state, startup and
+  storage-safety models, and a tiled RGB565 communication-screen prototype.
+  It compiles as an ARM library. The separate ARM link experiment deliberately
+  uses a synthetic map and has no bootable radio vector table. **It must never
+  be flashed.** No installable Z-Link firmware image or physical driver exists.
+- Latest recorded validation: 21 Rust host tests, ARM library build, four
+  synthetic ELF-verifier tests, and 26 web tests passed. The latest core GitHub
+  workflow at this snapshot was
+  [run 47463742445](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47463742445).
+
+## Useful next chat work
+
+1. Research a documented, non-writing way to preserve this unit's calibration
+   while retaining the currently installed firmware. Distinguish reading data
+   from loading a reader image, which may flash the device. If no safe method
+   is established, leave the gate open; do not improvise commands.
+2. Design the independent target startup, display and storage interfaces from
+   verifiable hardware sources, including pre-runtime TX-off behavior, failure
+   handling, power-loss safety, and protected memory. Treat upstream pin maps
+   as reference evidence until independently checked.
+3. Plan and review implementation of the approved screens, radio profiles,
+   memory, APRS and satellite features. Clearly label synthetic data and
+   distinguish achievable receiver/spectrum features from unverified SDR or
+   I/Q capabilities.
+4. Prepare a test plan for a real target build, package compatibility,
+   calibration preservation, interruption, and Ferrite rollback. Tests that
+   require running Z-Link on a radio cannot be claimed before installation.
+5. When Codex access returns, inspect the current repository and local state,
+   apply any reviewed changes, run the appropriate host/ARM/browser tests,
+   and report actual commits and CI. The final installation remains blocked
+   until the gates in [`docs/PREFLASH_READINESS.md`](docs/PREFLASH_READINESS.md)
+   pass and the user explicitly authorizes it.
+
+This document is a handoff, not evidence that later work has been performed.
