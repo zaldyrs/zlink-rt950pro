@@ -122,6 +122,10 @@ frequency/power calibration evidence, and separate controlled RF bench tests.
 
 ## Most useful next work
 
+GitHub Actions now includes the boot-stop build and linked reset branch
+verification. Local verification accepted the boot-stop ELF and rejected
+the full diagnostic ELF. This is a software check of the linked image.
+
 The `boot-stop` build option now produces a guarded ARM ELF for offline
 review. Disassembly confirms that reset branches to the debugger-visible
 stop label after RF-off acknowledgement, skipping the normal diagnostic.

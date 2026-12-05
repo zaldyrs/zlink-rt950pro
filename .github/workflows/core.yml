@@ -35,6 +35,14 @@ jobs:
         run: cargo build --manifest-path experiments/arm-link-smoke/Cargo.toml --release --locked --offline --target thumbv7em-none-eabihf --features tx-policy-sim
       - name: Check TX-policy simulation flavor
         run: python3 -B experiments/arm-link-smoke/verify_tx_policy_flavor.py experiments/arm-link-smoke/target/thumbv7em-none-eabihf/release/zlink-reference-layout --expect present
+      - name: Verify guarded boot-stop diagnostic
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y binutils-arm-none-eabi
+          cargo build --manifest-path experiments/arm-link-smoke/Cargo.toml --release --locked --offline --target thumbv7em-none-eabihf --features boot-stop --target-dir target/boot-stop
+          elf=target/boot-stop/thumbv7em-none-eabihf/release/zlink-reference-layout
+          python3 -B experiments/arm-link-smoke/verify_boot_stop.py "$elf"
+          python3 -B experiments/arm-link-smoke/verify_tx_policy_flavor.py "$elf" --expect absent
       - name: Generate machine-readable software qualification
         run: python3 -B tools/qualification_report.py --rust "$RUNNER_TEMP/rust-tests.log" --python "$RUNNER_TEMP/partial-tests.log" --python "$RUNNER_TEMP/calibration-tests.log" --python "$RUNNER_TEMP/elf-tests.log" --python "$RUNNER_TEMP/report-tests.log" --sha "$GITHUB_SHA" --output qualification.json
       - uses: actions/upload-artifact@v4
