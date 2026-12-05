@@ -22,7 +22,7 @@ mod candidate_bk_probe {
         fn clock(&mut self,_:bool)->Result<(),()>{Ok(())}
         fn data_out(&mut self,_:bool)->Result<(),()>{Ok(())}
         fn release_data(&mut self)->Result<(),()>{Ok(())}
-        fn data_in(&mut self)->Result<bool,()>{FIX.with(|f|{let mut f=f.borrow_mut();f.bk_reads+=1;if f.fail_bk_at==Some(f.bk_reads){return Err(());}f.bits.pop_front().ok_or(())})}
+        fn data_in(&mut self)->Result<bool,()>{FIX.with(|f|{let mut f=f.borrow_mut();f.events.push("bk_read");f.bk_reads+=1;if f.fail_bk_at==Some(f.bk_reads){return Err(());}f.bits.pop_front().ok_or(())})}
         fn delay_half(&mut self){}
     }
 }
@@ -39,7 +39,7 @@ mod candidate_si_identity {
         fn scl_low(&mut self,_:bool)->Result<(),()>{Ok(())}
         fn sda_low(&mut self,_:bool)->Result<(),()>{Ok(())}
         fn scl_high(&mut self)->Result<bool,()>{Ok(true)}
-        fn sda_high(&mut self)->Result<bool,()>{FIX.with(|f|f.borrow_mut().si_bits.pop_front().ok_or(()))}
+        fn sda_high(&mut self)->Result<bool,()>{FIX.with(|f|{let mut f=f.borrow_mut();f.events.push("si_read");f.si_bits.pop_front().ok_or(())})}
         fn reset_pulse(&mut self)->Result<(),()>{if operation("si_pulse"){Ok(())}else{Err(())}}
         fn delay_half(&mut self){}
         fn delay_ms(&mut self,_:u32){}
@@ -116,6 +116,8 @@ fn actual_binding_keeps_one_bk_tune_for_multiple_samples_and_cleans_up(){
         assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),1);
         assert!(f.events.iter().filter(|&&e|e=="isolate").count()>=2);
         assert!(f.events.iter().filter(|&&e|e=="amp_off").count()>=4);
+        let isolate=f.events.iter().rposition(|&e|e=="isolate").unwrap();
+        assert_eq!(&f.events[isolate-1..isolate+3],&["amp_off","isolate","rf_off","bk_read"]);
     });
 }
 #[test]
@@ -158,6 +160,8 @@ fn actual_binding_keeps_si_powered_for_multiple_quality_reads_then_stops(){
     FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());assert!(f.si_bits.is_empty());
         assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),1);
         assert!(f.events.iter().filter(|&&e|e=="si_reset").count()>=2);
+        let isolate=f.events.iter().rposition(|&e|e=="isolate").unwrap();
+        assert_eq!(&f.events[isolate-1..isolate+3],&["amp_off","isolate","rf_off","si_read"]);
     });
 }
 
@@ -381,9 +385,9 @@ fn native_ui_rejects_counter_gap_after_receiver_read_before_display_update(){
 #[test]
 fn native_ui_rejects_slow_receiver_read_even_if_counter_gap_is_allowed(){
     FIX.with(|f|*f.borrow_mut()=Fixture{input:VecDeque::from([0,0]),
-        cycle:(0..=8).map(|n|100+n*240_000+if n==8{480_000}else{0}).collect(),cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+        cycle:(0..=9).map(|n|100+n*240_000+if n>=8{480_000}else{0}).collect(),cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
     id_off();id_off();bk_tune_samples(0x03f0,0x00de,1);append(0);id_off();id_off();
     assert_eq!(candidate_rx_session::candidate_rx_ui_timed(0x210,12_500,1,240_000_000,0xc0,true,1_000_000),1<<31);
     FIX.with(|f|{let f=f.borrow();assert!(f.events.contains(&"light_off"));
-        assert!(f.events.contains(&"isolate"));assert_eq!(f.events.iter().filter(|&&e|e=="panel_dirty").count(),1);});
+        assert!(f.events.contains(&"isolate"));assert_eq!(f.events.iter().filter(|&&e|e=="panel_refresh").count(),1);assert_eq!(f.cycle.len(),1);});
 }

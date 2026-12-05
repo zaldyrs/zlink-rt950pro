@@ -29,8 +29,8 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `ae6644995576b308990699f3aa21e22890499068`.
-- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47518744181
+- Most recently tested code commit: `bbb5c457a4244c790e57f1aa5675dbb3b19033a0`.
+- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47522238445
   — passed 210 Rust and 36 Python tests, zero failures or skips. Both offline
   ARM variants built and their invalid model tags were verified.
 - This handoff can be committed after the tested code commit; check the branch
@@ -107,6 +107,6 @@ own evidence and bench gates are satisfied. Review `docs/RX_AUDIO_QUALIFICATION.
 `reports/qualification.json` and `TEST_HISTORY.md`. Record exact tests and
 blockers; never invent a readiness percentage or physical success.
 
-## Pending iteration (not yet verified)
+## Verified correction and pending follow-up
 
-Commit `76cc8e711395cf9c4b710e4d75cbc08b850af75d` failed CI run 47519265353: two native UI timing integration fixtures failed after additional counter checkpoints were introduced. The follow-up extends the scripted counter sequence and positions injected gaps at receiver-read completion; it also checks the actual display refresh count, not only dirty frames. Follow-up CI is pending. The last verified code and CI above remain the baseline. No physical evidence has changed.
+CI 47519265353 failed two timing fixtures after adding DWT checkpoints. The corrected fixtures at bbb5c45 passed CI 47522238445: 210 Rust and 36 Python tests, zero failures or skips. The native shutdown ordering and timing checkpoints are retained. This follow-up adds simulated shutdown-order assertions, and strengthens the slow-read test so it cannot pass merely because the next counter observation is missing. Follow-up CI is pending; no physical evidence changed.
