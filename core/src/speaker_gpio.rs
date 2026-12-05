@@ -23,7 +23,7 @@ pub fn disable<R:Registers>(r:&mut R)->Result<(),Error<R::Error>>{
 /// Abstract bench operation only. Authorization represents a verified
 /// electrical mapping and independent RF inhibition, not a runtime bypass.
 pub fn select<R:Registers>(r:&mut R,amp:Amp,authorized:bool)->Result<(),Error<R::Error>>{
-    disable(r)?;
+    if let Err(e)=disable(r){let _=disable(r);return Err(e);}
     if !authorized{return Err(Error::Denied);}
     match set(r,amp,true){Ok(())=>Ok(()),Err(e)=>{let _=disable(r);Err(e)}}
 }
@@ -53,6 +53,18 @@ mod tests{
             for fail_at in 1..=15{
                 let mut f=Fake{fail_at:Some(fail_at),..Fake::default()};
                 assert!(select(&mut f,amp,true).is_err());
+                assert_eq!(*f.regs.get(&(B+0x0c)).unwrap_or(&0)&(1<<8),0);
+                assert_eq!(*f.regs.get(&(E+0x0c)).unwrap_or(&0)&(1<<4),0);
+            }
+        }
+    }
+    #[test]fn switching_from_active_amp_recovers_single_transaction_failure(){
+        for previous in [Amp::Pb8,Amp::Pe4]{
+            for offset in 1..=15{
+                let mut f=Fake::default();select(&mut f,previous,true).unwrap();
+                f.fail_at=Some(f.ops+offset);
+                let next=match previous{Amp::Pb8=>Amp::Pe4,Amp::Pe4=>Amp::Pb8};
+                assert!(select(&mut f,next,true).is_err());
                 assert_eq!(*f.regs.get(&(B+0x0c)).unwrap_or(&0)&(1<<8),0);
                 assert_eq!(*f.regs.get(&(E+0x0c)).unwrap_or(&0)&(1<<4),0);
             }

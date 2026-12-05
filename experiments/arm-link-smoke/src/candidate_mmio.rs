@@ -72,7 +72,7 @@ impl Registers for RestrictedRegisters {
     type Error = Error;
     fn read(&mut self, address: u32) -> Result<u32, Error> {
         let a = address as usize;
-        if !allowed_read(a) { return Err(Error::Address); }
+        if !allowed_read(a) && a != B + 0x0c && a != E + 0x0c { return Err(Error::Address); }
         Ok(read_register(a))
     }
     fn write(&mut self, address: u32, value: u32) -> Result<(), Error> {
@@ -121,8 +121,16 @@ pub extern "C" fn candidate_board_prepare() -> u32 {
     if zlink_core::reference_board_control::prepare(&mut RestrictedRegisters).is_ok() {0} else {1}
 }
 
+/// Offline-only amplifier disable and output-latch verification.
+#[unsafe(no_mangle)]
+#[unsafe(link_section = ".offline_candidate")]
+pub extern "C" fn candidate_speaker_off() -> u32 {
+    if candidate_rf_off_mmio()!=0 {return 1;}
+    if zlink_core::speaker_gpio::disable(&mut RestrictedRegisters).is_ok(){0}else{2}
+}
+
 /// Candidate shutdown. Reassert inhibit before releasing power hold.
 pub(crate) fn shutdown()->bool {
-    if candidate_rf_off_mmio()!=0 {return false;}
+    if candidate_speaker_off()!=0 {return false;}
     zlink_core::reference_board_control::release_power(&mut RestrictedRegisters).is_ok()
 }
