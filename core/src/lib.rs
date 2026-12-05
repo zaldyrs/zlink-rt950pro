@@ -8,6 +8,7 @@
 pub mod calibration;
 pub mod communication_ui;
 pub mod diagnostic_input;
+pub mod diagnostic_flow;
 mod generated_font;
 pub mod image_envelope;
 pub mod panel_init;

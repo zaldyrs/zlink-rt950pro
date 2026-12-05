@@ -104,3 +104,19 @@ power-switch sampling. Unselected rows are high-impedance inputs, no PTT
 is interpreted, and raw matrix positions are not mapped to key labels.
 JTAG pin ownership, pull-ups, timing, actual board wiring and power semantics
 remain unresolved. No candidate code is called from reset or fault.
+
+## Integrated diagnostic snapshot
+
+A new pure diagnostic flow sequences RF-off acknowledgement, board control,
+optional private calibration verification, raw input sampling and display.
+Prerequisite failure stops and attempts inhibit again; calibration/input errors
+are shown without RF permission. A target-specific adapter and tiled diagnostic
+renderer are retained in the offline ELF but not called from reset. The UI uses
+its existing restricted font subset; numeric 1 means operation acknowledgement,
+not physical safety. This is a one-shot snapshot, not a runtime loop.
+
+Important packaging gate: the pinned Ferrite flash.py classifies images lacking
+its known firmware/reader/restorer marks as stock and can pad them through the
+stock marker page. Do not use it in its default stock-restore mode for Z-Link.
+No BTF has been produced. Independently review envelope, exact transferred
+blocks, erase extents and recovery route before implementing an uploader.

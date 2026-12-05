@@ -8,6 +8,7 @@ mod candidate_mmio;
 mod candidate_lcd;
 mod candidate_spi;
 mod candidate_inputs;
+mod candidate_diagnostic;
 mod candidate_quiesce;
 
 core::arch::global_asm!(

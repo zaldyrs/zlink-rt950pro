@@ -139,3 +139,16 @@ pub extern "C" fn candidate_lcd_mmio(clock_hz_upper_bound: u32, madctl: u8, inve
     if panel.backlight(true).is_err() { return 6; }
     0
 }
+
+/// Offline diagnostic snapshot display, no panel readback or electrical proof.
+pub fn show_report(clock: u32, madctl: u8, invert: bool, report: &zlink_core::diagnostic_flow::Report) -> bool {
+    if !(1_000_000..=240_000_000).contains(&clock) {return false;}
+    let Ok(mut panel)=Panel::prepare(clock) else {return false;};
+    if initialize(&mut panel,madctl,invert).is_err() {return false;}
+    let mut row=[0u16;WIDTH];
+    for y in 0..HEIGHT {
+        if zlink_core::communication_ui::render_diagnostic_tile(report,&mut row,y,1).is_err()
+            || send_tile(&mut panel,y,1,&row).is_err() {return false;}
+    }
+    panel.backlight(true).is_ok()
+}

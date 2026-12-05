@@ -8,6 +8,7 @@ const CLOCK: usize = 0x4002_1018;
 const RESET: usize = 0x4002_1010;
 const A: usize = 0x4001_0800;
 const B: usize = 0x4001_0c00;
+const C: usize = 0x4001_1000;
 const E: usize = 0x4001_1800;
 
 #[derive(Clone, Copy)]
@@ -17,19 +18,34 @@ struct RestrictedRegisters;
 
 fn config_mask(a: usize) -> u32 {
     match a {
-        A => 0xf << 20,
+        A => (0xf << 20) | (0xf << 24),
+        _ if a == A + 4 => (0xf << 0) | (0xf << 12),
         B => 0xff,
-        E => 0xf << 28,
-        _ if a == E + 4 => 0xf << 16 | 0xf << 20 | 0xf << 24,
+        _ if a == B + 4 => (0xf << 0) | (0xf << 4) | (0xf << 16),
+        C => (0xf << 16) | (0xf << 24),
+        _ if a == C + 4 => (0xf << 8) | (0xf << 16),
+        E => (0xf << 4) | (0xf << 16) | (0xf << 28),
+        _ if a == E + 4 => 0xf << 0 | 0xf << 8 | 0xf << 16 | 0xf << 20 | 0xf << 24 | 0xf << 28,
         _ => 0,
     }
 }
 
 fn low_mask(a: usize) -> u32 {
     match a {
-        _ if a == A + 0x14 => 1 << 5,
-        _ if a == B + 0x14 => 3,
-        _ if a == E + 0x14 => (1 << 7) | (1 << 12) | (1 << 13) | (1 << 14),
+        _ if a == A + 0x14 => (1 << 5) | (1 << 6) | (1 << 11),
+        _ if a == B + 0x14 => 3 | (1 << 8) | (1 << 9),
+        _ if a == C + 0x14 => (1 << 4) | (1 << 6) | (1 << 12),
+        _ if a == E + 0x14 => (1 << 1) | (1 << 4) | (1 << 7) | (1 << 10) | (1 << 12) | (1 << 13) | (1 << 14),
+        _ => 0,
+    }
+}
+
+fn high_mask(a: usize) -> u32 {
+    match a {
+        _ if a == A + 0x10 => (1<<8)|(1<<11),
+        _ if a == B + 0x10 => 1<<12,
+        _ if a == C + 0x10 => 1<<10,
+        _ if a == E + 0x10 => (1<<8)|(1<<15),
         _ => 0,
     }
 }
@@ -61,7 +77,7 @@ impl Registers for RestrictedRegisters {
     }
     fn write(&mut self, address: u32, value: u32) -> Result<(), Error> {
         let a = address as usize;
-        let clear = low_mask(a);
+        let clear = low_mask(a) | high_mask(a);
         if clear != 0 {
             if value == 0 || value & !clear != 0 { return Err(Error::UnsafeValue); }
             write_register(a, value);
@@ -96,4 +112,11 @@ pub extern "C" fn candidate_rf_off_mmio() -> u32 {
         Ok(()) => 0,
         Err(_) => 1,
     }
+}
+
+/// Offline only: reference board-control sequence, after RF-off.
+#[unsafe(no_mangle)]
+#[unsafe(link_section = ".offline_candidate")]
+pub extern "C" fn candidate_board_prepare() -> u32 {
+    if zlink_core::reference_board_control::prepare(&mut RestrictedRegisters).is_ok() {0} else {1}
 }
