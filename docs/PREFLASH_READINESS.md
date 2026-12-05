@@ -60,6 +60,11 @@ verified procedure and remain within the user's authorization.
 
 ## Fresh local recovery recheck (2026-12-05)
 
+A subsequent offline recheck used the public key from pinned Ferrite v0.9.10
+source and passed the release checksum manifest signature, FFW digest and
+internal signed package checks, and detached reader signature. Those checks
+did not run a recovery procedure or read the current radio.
+
 The two distinct 4 MiB SPI files match each other and their saved report; the
 separate 4 KiB calibration captures match each other and the SPI calibration
 slice. The local 16-byte marker has the expected length. The stored historical

@@ -75,6 +75,12 @@ audio, device or release acceptance.
 
 ## Recovery evidence and privacy
 
+The official Ferrite v0.9.10 recovery assets passed a separate offline
+authenticity recheck using the public key from the pinned upstream checkout.
+The signed release checksum manifest, FFW digest and internal package
+checks, and detached reader signature passed. This verifies the local
+official files. Interrupted or non-booting Z-Link recovery remains open.
+
 The latest offline recheck found the two fresh full-SPI files consistent with
 each other and their saved record; two distinct calibration captures also
 matched the SPI calibration slice. The marker was checked for length only.
