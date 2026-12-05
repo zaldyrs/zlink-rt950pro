@@ -65,7 +65,7 @@ from test_preflight_decoded import DecodedPreflightTests
 from test_preflight_btf import BtfPreflightTests
 from test_extract_guarded import GuardedExtractionTests
 
-from test_private_recovery import PrivateRecoveryTests
+from test_private_recovery import PrivateRecoveryTests, FreshBundleTests
 
 if __name__ == "__main__":
     unittest.main()

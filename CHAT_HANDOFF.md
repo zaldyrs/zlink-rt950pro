@@ -223,3 +223,10 @@ following a potentially blocking read before applying its sample. Timed watch
 uses completion time. Untimed tick/watch compatibility paths assume immediate
 reads and are not evidence for physical safety. Watchdog and true clock remain
 unverified; no hardware was accessed.
+
+Latest fresh-bundle local recheck: distinct SPI and calibration captures agree,
+the saved post-recovery report matches the calibration record, marker length
+is 16 bytes, and the recovery package matches its recorded checksum. This is
+not a new signature verification, marker-content check, live radio read or
+proof of restoration from a broken Z-Link image. Private values stay local.
+See FIRST_DIAGNOSTIC_GATE.md and the current normal-chat handoff.

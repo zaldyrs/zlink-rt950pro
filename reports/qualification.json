@@ -1,10 +1,10 @@
 {
   "date": "2026-12-05",
-  "scope": "local test of modified working tree before commit",
-  "base_commit": "7b94e9f4bdf7e50fb79a2c0d82c9807d574f2fb0",
+  "scope": "Rust verified in CI at base commit; Python tested locally with recovery verifier modifications",
+  "base_commit": "6ae997debb9ebb78d999406c6afd8fda792356dc",
   "automated": {
     "rust_passed": 210,
-    "python_passed": 31,
+    "python_passed": 36,
     "failed": 0,
     "skipped": 0
   },
@@ -67,13 +67,13 @@
     }
   },
   "suite_durations_seconds": {
-    "rust_unit": 0.11,
-    "rust_cycle_observer_integration": 0.0,
-    "rust_native_binding_integration": 0.0,
-    "rust_tx_policy_integration": 0.0,
-    "python_partial": 0.061,
-    "python_calibration": 0.206,
-    "python_elf": 0.036,
+    "rust_unit_previous_ci": 0.14,
+    "rust_cycle_observer_integration_previous_ci": 0.0,
+    "rust_native_binding_integration_previous_ci": 0.0,
+    "rust_tx_policy_integration_previous_ci": 0.0,
+    "python_partial": 0.062,
+    "python_calibration": 0.178,
+    "python_elf": 0.232,
     "python_qualification_report": 0.0
   },
   "native_arm_build": "pass",
@@ -97,5 +97,16 @@
     "rx_reference": "pass_non_installable",
     "tx_policy_simulation": "pass_non_installable_no_tx_driver"
   },
-  "clock_observer": "host simulated and ARM compiled; bounded UI integration not run on hardware"
+  "clock_observer": "host simulated and ARM compiled; bounded UI integration not run on hardware",
+  "recovery_local_recheck": {
+    "distinct_spi_copies_match": true,
+    "distinct_calibration_copies_match_spi": true,
+    "historical_post_report_matches": true,
+    "marker_length_valid": true,
+    "recorded_recovery_hash_matches": true,
+    "marker_contents_verified": false,
+    "signature_reverified": false,
+    "live_radio_checked": false,
+    "future_restore_tested": false
+  }
 }

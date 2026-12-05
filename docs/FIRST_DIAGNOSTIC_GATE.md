@@ -67,3 +67,12 @@ User reports antenna attached and requests RX/TX preparation. Antenna does not
 replace the unconfirmed controlled bench setup. First physical deployment is
 still blocked on electrical and recovery evidence and a specific validated
 image. See RX_TX_ALPHA.md for staged RX/TX acceptance gates.
+
+## Local fresh-bundle recheck (2026-12-05)
+
+Fresh SPI and calibration files, marker length, saved report consistency and
+recovery-package checksum were rechecked offline. The new verifier rejects
+aliased calibration paths and inconsistent saved post-recovery evidence. It
+prints no private hashes, CRCs or raw bytes. Its successful result is not a
+new radio read, marker-content verification, package signature verification or
+proof of restore from an interrupted application. Do not use failed backups.

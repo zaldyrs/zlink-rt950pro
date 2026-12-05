@@ -63,3 +63,12 @@ local run passed 210 Rust and 31 Python tests. Counter/trace disable, post-read
 clock failure, slow sampling and timed-watch behavior used simulated hardware.
 Both ARM reference flavors retained invalid model tags and passed their layout
 checks. No hardware timing or radio behavior was measured.
+
+## Fresh recovery bundle verification — 2026-12-05
+
+A read-only local check compared the user's two fresh SPI files and separate
+calibration files with saved evidence and the historical post-recovery report.
+The marker length and recovery package's previously recorded checksum matched.
+Five new synthetic regression tests cover mismatch, alias and privacy errors.
+No fresh signature check, marker-content validation, live radio read or restore
+was performed. Failed historical backup files were not used.

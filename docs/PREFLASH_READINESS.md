@@ -38,7 +38,7 @@ qualification. The present TX-policy simulation is not TX firmware.
 | Gate | Current evidence | Still required |
 | --- | --- | --- |
 | Device and target | Ferrite v0.9.10 TX answered on the radio; the independent core compiles for the candidate Cortex-M4F target. | Verify the actual board and MCU variant, electrical safe states, memory map and bootloader compatibility. |
-| Unit data | User-reported two fresh full SPI captures match one another, radio CRC and original calibration fingerprint; marker captured. | Keep private copies; verify post-recovery header report and establish restoration strategy for loss or corruption. |
+| Unit data | User-reported two fresh full SPI captures match one another, radio CRC and original calibration fingerprint; marker captured. | Keep private copies; establish a restoration strategy for loss or corruption. The locally stored post-recovery report has now been checked against the fresh calibration record, but it is historical rather than a live-radio check. |
 | Recovery firmware | User logs show signed official Ferrite v0.9.10 recovery from the official reader; all nine hardware checks subsequently reported passed. | Recovery from an interrupted or non-booting Z-Link application remains untested. |
 | Z-Link application | Guarded native diagnostic ELF links and CI at 7818c1f passed. No installable image. | Review physical reset/fault behavior, watchdog, electrical state and target validation; see [first diagnostic gate](FIRST_DIAGNOSTIC_GATE.md). |
 | Package and testing | Host and ARM CI cover the diagnostic core, guarded ELF, extraction and offline decoded/BTF validators. | Verify the actual target build, bootloader envelope, package integrity, size, protected storage and interruption behavior, using an appropriate test setup. |
@@ -57,3 +57,14 @@ See [calibration preparation](CALIBRATION_PREPARATION.md) for the fresh capture 
 Do not flash a reader, restorer, test program, Ferrite package or Z-Link image
 as part of these preparations. Any future hardware action must have its own
 verified procedure and remain within the user's authorization.
+
+## Fresh local recovery recheck (2026-12-05)
+
+The two distinct 4 MiB SPI files match each other and their saved report; the
+separate 4 KiB calibration captures match each other and the SPI calibration
+slice. The local 16-byte marker has the expected length. The stored historical
+post-recovery report matches the saved calibration record and reports a valid
+header and radio CRC. The official recovery package matches its previously
+recorded checksum. This is file consistency against saved evidence; the marker
+contents, package signature and current radio were not reverified here. It does
+not establish recovery from a future interrupted or non-booting Z-Link image.
