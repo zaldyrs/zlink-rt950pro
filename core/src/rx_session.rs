@@ -64,6 +64,8 @@ impl<B:Backend> Session<B>{
         if self.fault{return Err(Error::Fault);}
         let Some(g)=self.gate.as_mut()else{return Err(Error::Inactive);};
         g.set_volume(v).map_err(|_|Error::InvalidConfig)?;
+        // Require fresh squelch acquisition after changing the gain.
+        g.reset();
         // Always mute before changing hardware gain. Next valid sample may
         // reopen; a volume of zero can never leave the amp enabled.
         if let Err(e)=self.quiet().and_then(|_|self.backend.volume(v)){return Err(self.fail(e));}
@@ -116,6 +118,34 @@ mod tests{
         s.start(p(),cfg(),40).unwrap();
         assert_eq!(s.tick(0),Err(Error::WrongMetric));
         assert!(s.backend.calls.ends_with(&[1,2,3]));
+    }
+    #[test]fn every_backend_failure_latches_and_attempts_isolation(){
+        for fail in 1..=8 {
+            let mut s=Session::new(Mock{fail,..Mock::default()});
+            let result=s.start(p(),cfg(),40)
+                .and_then(|_|s.tick(0).map(|_|()))
+                .and_then(|_|s.tick(20).map(|_|()));
+            assert_eq!(result,Err(Error::Backend(fail)));
+            assert!(s.backend.calls.ends_with(&[1,2,3]));
+            assert_eq!(s.start(p(),cfg(),40),Err(Error::Fault));
+        }
+    }
+    #[test]fn invalid_configuration_does_not_touch_backend(){
+        let mut s=Session::new(Mock::default());
+        assert_eq!(s.start(p(),cfg(),101),Err(Error::InvalidConfig));
+        assert!(s.backend.calls.is_empty());
+        let mut bad=cfg();
+        bad.thresholds=Thresholds::Si{open_dbuv:30,close_dbuv:25,min_snr:10};
+        assert_eq!(s.start(p(),bad,40),Err(Error::InvalidConfig));
+        assert!(s.backend.calls.is_empty());
+    }
+    #[test]fn volume_change_requires_fresh_squelch_acquisition(){
+        let mut s=Session::new(Mock::default());s.start(p(),cfg(),40).unwrap();
+        s.tick(0).unwrap();assert!(s.tick(20).unwrap().audible());
+        s.set_volume(50).unwrap();
+        assert!(!s.tick(21).unwrap().audible());
+        assert!(!s.tick(40).unwrap().audible());
+        assert!(s.tick(41).unwrap().audible());
     }
     #[test]fn amp_failure_latches_and_attempts_shutdown(){
         let mut s=Session::new(Mock{fail:7,..Mock::default()});
