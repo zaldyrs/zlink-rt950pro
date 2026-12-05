@@ -1,8 +1,8 @@
 name: Test independent core
 on:
   push:
-    branches: [main]
-    paths: ["Cargo.toml", "Cargo.lock", "core/**", "experiments/arm-link-smoke/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", ".github/workflows/core.yml"]
+    branches: [main, dev/independent-zlink-os]
+    paths: ["Cargo.toml", "Cargo.lock", "core/**", "experiments/arm-link-smoke/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", "tools/check_independent_boundary.py", ".github/workflows/core.yml"]
   pull_request:
     paths: ["Cargo.toml", "Cargo.lock", "core/**", "experiments/arm-link-smoke/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", ".github/workflows/core.yml"]
   workflow_dispatch:
@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: python3 -B tools/check_independent_boundary.py
       - run: cargo test --workspace --locked --offline
       - run: cargo check --workspace --locked --offline
       - run: rustup target add thumbv7em-none-eabihf
