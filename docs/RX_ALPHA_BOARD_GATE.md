@@ -30,3 +30,15 @@ Use factual reference information only; do not copy restricted implementation.
 
 The current branch adds only pure, offline abstractions and synthetic tests.
 CI success is not evidence of electrical safe startup or target execution.
+
+## Reference-address layout experiment
+
+The second offline ARM link experiment exercises reference vector addresses
+and stack/reset/trap layout, but intentionally omits valid model tags, runtime
+and board setup. It must not be packaged or installed. GPIO, DAC and RF
+safety still require independent implementation and physical evidence.
+
+Pinned upstream board roles describe active-high RF path selects and PA drive
+on PA5, with DAC held inactive; power hold PA11 and SPI select PB12 have
+distinct required states. These are upstream claims, not a measurement of this
+unit. Establish reset and fault requirements for all paths before driving them.

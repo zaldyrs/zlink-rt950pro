@@ -12,3 +12,11 @@ zlink-core = { path = "../../core" }
 
 [profile.release]
 panic = "abort"
+
+[[bin]]
+name = "zlink-arm-link-smoke"
+path = "src/main.rs"
+
+[[bin]]
+name = "zlink-reference-layout"
+path = "src/reference_layout.rs"

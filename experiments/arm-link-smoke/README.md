@@ -27,3 +27,14 @@ safety or of suitability for any hardware.
 This map and ELF must not be repurposed as a real device image. A separate
 target implementation requires verified startup, memory, electrical safety,
 calibration protection, bootloader packaging and recovery.
+
+## Reference-address layout experiment (offline only)
+
+The second binary, zlink-reference-layout, exercises a reference-address
+linker script, stack word, 112 vector entries and Thumb reset/trap symbols.
+It deliberately has invalid (zero) model tags at both required locations.
+It masks configurable interrupts and loops; it has no runtime or GPIO access
+and cannot establish an electrical safe state. Never flash or package it.
+The existing build/test workflow builds both ELF targets and checks the
+reference layout, including mutation tests of its anti-installation guard.
+No physical startup or RF behavior is established.
