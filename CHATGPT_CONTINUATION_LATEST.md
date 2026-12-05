@@ -117,3 +117,7 @@ Synthetic tests cover 43 rejection scenarios. The verifier does not check
 external IRQ vectors, actual handler execution or physical fault safety. CI
 47525158600 passed the combined code. Sequential watch is not simultaneous
 reception. No hardware evidence changed.
+
+## Pending native watch integration
+
+The follow-up adds a bounded silent native timed watch entry, manual selection/retune dwell reset, and two scripted integration tests. New CI pending. No physical radio execution, audio, installation or watchdog qualification. Sequential watch is not simultaneous reception.

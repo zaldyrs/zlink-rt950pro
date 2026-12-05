@@ -142,7 +142,7 @@ pub extern "C" fn candidate_rx_profile_cycle()->u32{
 /// Offline bounded input/display exercise. Caller supplies the unverified A/B/C
 /// matrix positions and panel settings; no key mapping or timing is assumed.
 /// Synthetic tick values are not milliseconds. Never called by reset.
-fn candidate_rx_ui_common<F,T>(keys:u32,step_hz:u32,polls:u8,clock:u32,madctl:u8,invert:bool,make_time:F)->u32
+fn candidate_rx_ui_common<F,T>(keys:u32,step_hz:u32,polls:u8,clock:u32,madctl:u8,invert:bool,watch_cfg:Option<zlink_core::multi_watch::Config>,make_time:F)->u32
 where F:FnOnce()->Result<T,()>,T:FnMut(u8)->Result<u64,()>{
     use zlink_core::{ProfileId,rx_app::App,rx_profiles::{Profiles,RxProfile},
         navigation::Navigation,diagnostic_input::Encoder,communication_ui::CommView,
@@ -173,7 +173,8 @@ where F:FnOnce()->Result<T,()>,T:FnMut(u8)->Result<u64,()>{
             let mut encoder=Encoder::new(first & (1<<17)!=0,first & (1<<16)!=0);
             let _=time(0).ok()?;
             app.select(ProfileId::A).ok()?;
-            let _=time(0).ok()?;
+            let tuned=time(0).ok()?;
+            let mut watch=match watch_cfg{Some(cfg)=>Some(zlink_core::multi_watch::Watch::new(cfg,ProfileId::A,tuned).ok()?),None=>None};
             let mut previous=None;
             if !panel.refresh_rx_view(CommView::capture(&app),&mut previous){return None;}
             let _=time(0).ok()?;
@@ -184,11 +185,15 @@ where F:FnOnce()->Result<T,()>,T:FnMut(u8)->Result<u64,()>{
                 if raw & (1<<31)!=0{return None;}
                 if raw & (1<<18)!=0{return Some(u32::from(n));}
                 let _=time(n).ok()?;
-                app.keypad(&mut nav,Some(raw as u16)).ok()?;
+                let selected=app.keypad(&mut nav,Some(raw as u16)).ok()?;
                 let _=time(n).ok()?;
-                app.encoder(&mut encoder,raw & (1<<17)!=0,raw & (1<<16)!=0,step_hz).ok()?;
+                let retuned=app.encoder(&mut encoder,raw & (1<<17)!=0,raw & (1<<16)!=0,step_hz).ok()?;
                 let before=time(n).ok()?;
-                if app.tick_timed(before,||time(n).ok()).ok()?.audible(){return None;}
+                let decision=if let Some(w)=watch.as_mut(){
+                    if selected||retuned{w.switched(app.active()?,before).ok()?;}
+                    app.watch_tick_timed(w,before,||time(n).ok()).ok()?
+                }else{app.tick_timed(before,||time(n).ok()).ok()?};
+                if decision.audible(){return None;}
                 if !panel.refresh_rx_view(CommView::capture(&app),&mut previous){return None;}
                 let _=time(n).ok()?;
             }
@@ -205,7 +210,7 @@ where F:FnOnce()->Result<T,()>,T:FnMut(u8)->Result<u64,()>{
 #[unsafe(no_mangle)]
 #[unsafe(link_section=".offline_candidate")]
 pub extern "C" fn candidate_rx_ui_loop(keys:u32,step_hz:u32,polls:u8,clock:u32,madctl:u8,invert:bool)->u32{
-    candidate_rx_ui_common(keys,step_hz,polls,clock,madctl,invert,||Ok(|n|Ok(u64::from(n))))
+    candidate_rx_ui_common(keys,step_hz,polls,clock,madctl,invert,None,||Ok(|n|Ok(u64::from(n))))
 }
 
 /// Offline DWT-clocked variant. The supplied exact clock and observation
@@ -214,7 +219,19 @@ pub extern "C" fn candidate_rx_ui_loop(keys:u32,step_hz:u32,polls:u8,clock:u32,m
 #[unsafe(no_mangle)]
 #[unsafe(link_section=".offline_candidate")]
 pub extern "C" fn candidate_rx_ui_timed(keys:u32,step_hz:u32,polls:u8,clock:u32,madctl:u8,invert:bool,max_gap:u32)->u32{
-    candidate_rx_ui_common(keys,step_hz,polls,clock,madctl,invert,||{
+    candidate_rx_ui_common(keys,step_hz,polls,clock,madctl,invert,None,||{
+        let mut source=super::candidate_cycle_observe::CycleSource::new(clock,max_gap)?;
+        Ok(move |_|source.sample())
+    })
+}
+
+/// Bounded silent timed watch exercise; no reset entry or physical qualification.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_rx_ui_watch(keys:u32,step_hz:u32,polls:u8,clock:u32,madctl:u8,invert:bool,max_gap:u32,dwell_ms:u32,hold_ms:u32)->u32{
+    if dwell_ms==0||hold_ms==0{return 1<<31;}
+    let cfg=zlink_core::multi_watch::Config{dwell_ms:u64::from(dwell_ms),hold_ms:u64::from(hold_ms)};
+    candidate_rx_ui_common(keys,step_hz,polls,clock,madctl,invert,Some(cfg),||{
         let mut source=super::candidate_cycle_observe::CycleSource::new(clock,max_gap)?;
         Ok(move |_|source.sample())
     })

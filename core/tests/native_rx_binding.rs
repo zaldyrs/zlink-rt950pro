@@ -391,3 +391,24 @@ fn native_ui_rejects_slow_receiver_read_even_if_counter_gap_is_allowed(){
     FIX.with(|f|{let f=f.borrow();assert!(f.events.contains(&"light_off"));
         assert!(f.events.contains(&"isolate"));assert_eq!(f.events.iter().filter(|&&e|e=="panel_refresh").count(),1);assert_eq!(f.cycle.len(),1);});
 }
+
+#[test]
+fn native_timed_watch_rotates_on_weak_sample_and_stops(){
+    FIX.with(|f|*f.borrow_mut()=Fixture{input:VecDeque::from([0,0]),
+        cycle:(0..11).map(|n|100+n*240_000).collect(),cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+    id_off();id_off();bk_tune_samples(0x03f0,0x00de,0);append(0);
+    append(0);id_off();bk_tune_samples(0x77f0,0x0295,0);append(0);id_off();
+    assert_eq!(candidate_rx_session::candidate_rx_ui_watch(0x210,12_500,1,240_000_000,0xc0,true,500_000,6,10),1);
+    FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());assert!(f.cycle.is_empty());
+        assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),2);
+        assert_eq!(f.events.iter().filter(|&&e|e=="panel_dirty").count(),2);
+        assert!(f.events.contains(&"light_off"));assert!(f.events.contains(&"isolate"));});
+}
+#[test]
+fn native_timed_watch_rejects_zero_dwell_or_hold_before_io(){
+    FIX.with(|f|*f.borrow_mut()=Fixture::default());
+    for (dwell,hold) in [(0,10),(10,0)]{
+        assert_eq!(candidate_rx_session::candidate_rx_ui_watch(0x210,12_500,1,240_000_000,0xc0,true,500_000,dwell,hold),1<<31);
+    }
+    FIX.with(|f|assert!(f.borrow().events.is_empty()));
+}
