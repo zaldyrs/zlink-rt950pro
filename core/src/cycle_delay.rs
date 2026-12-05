@@ -5,7 +5,7 @@ pub enum Error{Clock,Duration,Timeout}
 pub fn wait_ms(mut counter:impl FnMut()->u32,hz:u32,ms:u32,polls:u32)->Result<(),Error>{
     if !(1_000_000..=240_000_000).contains(&hz){return Err(Error::Clock);}
     let ticks=(u64::from(hz)*u64::from(ms)).div_ceil(1000);
-    if ticks>u64::from(i32::MAX){return Err(Error::Duration);}
+    if ticks>u64::from(u32::MAX >> 1){return Err(Error::Duration);}
     if ticks==0{return Ok(());}
     let start=counter();
     for _ in 0..polls{
