@@ -10,6 +10,7 @@ pub mod clock_handoff;
 pub mod watchdog_observation;
 pub mod communication_ui;
 pub mod diagnostic_input;
+pub mod navigation;
 pub mod diagnostic_flow;
 pub mod diagnostic_poll;
 mod generated_font;
