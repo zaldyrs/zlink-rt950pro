@@ -5,7 +5,7 @@ use crate::panel_transfer::PanelBus;
 
 pub trait PanelControl: PanelBus {
     fn reset(&mut self, asserted: bool) -> Result<(), Self::Error>;
-    fn delay_ms(&mut self, milliseconds: u32);
+    fn delay_ms(&mut self, milliseconds: u32) -> Result<(), Self::Error>;
     fn backlight(&mut self, enabled: bool) -> Result<(), Self::Error>;
 }
 
@@ -14,14 +14,14 @@ pub trait PanelControl: PanelBus {
 pub fn initialize<B: PanelControl>(bus: &mut B, madctl: u8, invert: bool) -> Result<(), B::Error> {
     bus.backlight(false)?;
     bus.reset(true)?;
-    bus.delay_ms(20);
+    bus.delay_ms(20)?;
     bus.reset(false)?;
-    bus.delay_ms(150);
+    bus.delay_ms(150)?;
     bus.command(0x01)?; // SWRESET
-    bus.delay_ms(150);
+    bus.delay_ms(150)?;
     bus.command(0x28)?; // DISPOFF
     bus.command(0x11)?; // SLPOUT
-    bus.delay_ms(120);
+    bus.delay_ms(120)?;
     bus.command(0x3a)?; // COLMOD
     bus.data(&[0x55])?; // RGB565
     bus.command(0x36)?; // MADCTL: board-specific
@@ -29,7 +29,7 @@ pub fn initialize<B: PanelControl>(bus: &mut B, madctl: u8, invert: bool) -> Res
     bus.command(if invert { 0x21 } else { 0x20 })?;
     bus.command(0x13)?; // NORON
     bus.command(0x29)?; // DISPON
-    bus.delay_ms(20);
+    bus.delay_ms(20)?;
     Ok(())
 }
 
@@ -58,7 +58,7 @@ mod tests {
     impl PanelControl for Mock {
         fn reset(&mut self, v: bool) -> Result<(), ()> { self.event(Event::Reset(v)) }
         fn backlight(&mut self, v: bool) -> Result<(), ()> { self.event(Event::Light(v)) }
-        fn delay_ms(&mut self, ms: u32) { self.events.push(Event::Delay(ms)); }
+        fn delay_ms(&mut self, ms: u32) -> Result<(), ()> { self.event(Event::Delay(ms)) }
     }
     #[test]
     fn init_keeps_backlight_off_and_observes_delays() {
@@ -69,6 +69,17 @@ mod tests {
         assert!(m.events.windows(2).any(|w| w == [Event::Cmd(0x3a), Event::Data(0x55)]));
         assert!(m.events.contains(&Event::Cmd(0x21)));
         assert!(!m.events.contains(&Event::Light(true)));
+    }
+    #[test]
+    fn every_initialization_failure_aborts(){
+        let mut good=Mock::default();
+        initialize(&mut good,0,false).unwrap();
+        for i in 0..good.events.len(){
+            let mut m=Mock{fail_at:Some(i),..Mock::default()};
+            assert_eq!(initialize(&mut m,0,false),Err(()));
+            assert_eq!(m.events.len(),i);
+            assert!(!m.events.contains(&Event::Light(true)));
+        }
     }
     #[test]
     fn bus_failure_prevents_further_commands() {

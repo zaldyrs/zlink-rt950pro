@@ -40,7 +40,7 @@ pub(crate) struct Panel {
     clock_hz_upper_bound: u32,
 }
 #[derive(Clone, Copy)]
-pub(crate) enum Error { RegisterReadback, InvalidClock }
+pub(crate) enum Error { RegisterReadback, InvalidClock, Timer }
 
 impl Panel {
     fn prepare(clock_hz_upper_bound: u32) -> Result<Self, Error> {
@@ -112,14 +112,19 @@ impl PanelControl for Panel {
         level(C, LIGHT, enabled);
         Ok(())
     }
-    fn delay_ms(&mut self, milliseconds: u32) {
-        // Explicit caller-supplied conservative clock upper bound.
-        // Over-delays at lower clocks; validate against actual timer later.
-        for _ in 0..milliseconds {
-            for _ in 0..self.clock_hz_upper_bound.div_ceil(1000) {
-                unsafe { core::arch::asm!("nop", options(nomem, nostack, preserves_flags)); }
-            }
-        }
+    fn delay_ms(&mut self, milliseconds: u32) -> Result<(),Error> {
+        // DWT CYCCNT is a Cortex-M4 candidate timebase. Preserve other
+        // debug settings and do not reset the shared cycle counter.
+        const DEMCR:usize=0xe000_edfc;
+        const DWT_CTRL:usize=0xe000_1000;
+        const CYCCNT:usize=0xe000_1004;
+        write(DEMCR,read(DEMCR)|(1<<24));
+        if read(DWT_CTRL)&(1<<25)!=0{return Err(Error::Timer);}
+        write(DWT_CTRL,read(DWT_CTRL)|1);
+        if read(DWT_CTRL)&1==0{return Err(Error::Timer);}
+        let polls=240_000u32.saturating_mul(milliseconds).saturating_add(1024);
+        zlink_core::cycle_delay::wait_ms(||read(CYCCNT),self.clock_hz_upper_bound,milliseconds,polls)
+            .map_err(|_|Error::Timer)
     }
 }
 
