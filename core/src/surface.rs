@@ -8,6 +8,10 @@
 pub struct Rgb565(u16);
 
 impl Rgb565 {
+    pub const fn from_bits(bits: u16) -> Self {
+        Self(bits)
+    }
+
     pub const fn from_rgb888(red: u8, green: u8, blue: u8) -> Self {
         Self(((red as u16 >> 3) << 11) | ((green as u16 >> 2) << 5) | (blue as u16 >> 3))
     }

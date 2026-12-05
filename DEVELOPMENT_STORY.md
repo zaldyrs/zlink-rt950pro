@@ -287,3 +287,13 @@ opened, generated rows increased from 1 to 10, HOLD stopped them, and SPAN
 changed the synthetic span from 500 kHz to 1 MHz while resetting its history.
 The screenshot was viewed but not saved; no visual or physical display
 acceptance is claimed. The browser's previous screen selection was restored.
+
+On 2026-12-05 the user requested a font similar to Ferrite. The pinned Ferrite
+reference identifies JetBrains Mono for labels and a modified condensed variant
+for frequency digits. Z-Link now uses its own rasterized subset of the original
+JetBrains Mono Bold, obtained from the official upstream project and distributed
+with its SIL OFL license. The synthetic 240 × 320 preview was inspected; it is
+not the physical radio screen or an accepted full UI.
+The same licensed family is included in the browser's radio preview, whose
+A/B/C and radar views were checked locally; the Web Manager's other typography
+was left as-is.

@@ -18,3 +18,15 @@ test("local web modules and styles use the deployment cache-version marker", asy
     }
   }
 });
+
+test("radio preview ships the attributed upstream font used by the firmware prototype", async () => {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const css = await readFile(resolve(root, "web-manager/style.css"), "utf8");
+  const source = await readFile(resolve(root, "third_party/jetbrains-mono/JetBrainsMono-Bold.ttf"));
+  const web = await readFile(resolve(root, "web-manager/assets/JetBrainsMono-Bold.ttf"));
+  const license = await readFile(resolve(root, "web-manager/assets/OFL-JetBrainsMono.txt"), "utf8");
+  assert.match(css, /font-family:\s*"Z-Link Mono"/);
+  assert.match(css, /assets\/JetBrainsMono-Bold\.ttf/);
+  assert.deepEqual(web, source);
+  assert.match(license, /SIL OPEN FONT LICENSE/i);
+});

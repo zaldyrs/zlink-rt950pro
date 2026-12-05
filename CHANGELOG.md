@@ -5,6 +5,9 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Replace the communication prototype's blocky font with an antialiased
+  JetBrains Mono Bold subset and use the same family in the browser radio
+  preview, separately attributed under SIL OFL 1.1.
 - Add an independent tiled RGB565 A/B/C communication-screen prototype and a
   synthetic host preview; no device display driver or firmware image exists.
 - Prepare a read-only comparator for two future calibration captures; no real

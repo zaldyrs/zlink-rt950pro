@@ -3,6 +3,7 @@
 //! Values are supplied by the caller; there is no panel driver, RF input,
 //! device connection, transmission or claim of visual acceptance.
 
+use crate::generated_font as font;
 use crate::surface::{Rgb565, Surface, SurfaceError};
 use crate::{Mode, ProfileId, RadioState};
 
@@ -43,9 +44,9 @@ pub fn render_tile(
     };
     p.rect(0, 0, WIDTH, HEIGHT, BG);
     p.rect(0, 0, WIDTH, 25, PANEL);
-    p.text(8, 7, b"COMM", 2, WHITE);
-    p.text(151, 7, b"VFO", 2, SELECTED);
-    p.text(194, 7, b"--", 2, MUTED);
+    p.text(8, 3, b"COMM", FontSize::Small, WHITE, PANEL);
+    p.text(151, 3, b"VFO", FontSize::Small, SELECTED, PANEL);
+    p.text(194, 3, b"--", FontSize::Small, MUTED, PANEL);
 
     for (i, id) in [ProfileId::A, ProfileId::B, ProfileId::C]
         .iter()
@@ -58,14 +59,22 @@ pub fn render_tile(
         p.rect(6, y, 30, 48, if active { SELECTED } else { PANEL });
         p.text(
             15,
-            y + 17,
+            y + 8,
             &[b'A' + i as u8],
-            3,
+            FontSize::Large,
             if active { BG } else { WHITE },
+            if active { SELECTED } else { PANEL },
         );
         let profile = state.profile(id);
         let (frequency, len) = frequency_label(profile.frequency.get());
-        p.text(42, y + 17, &frequency[..len], 3, WHITE);
+        p.text(
+            42,
+            y + 8,
+            &frequency[..len],
+            FontSize::Large,
+            WHITE,
+            if active { SELECTED_BG } else { PANEL },
+        );
         let mode = match profile.mode {
             Mode::Fm => &b"FM"[..],
             Mode::Am => &b"AM"[..],
@@ -73,18 +82,25 @@ pub fn render_tile(
             Mode::Lsb => &b"LSB"[..],
             Mode::Cw => &b"CW"[..],
         };
-        p.text(203, y + 19, mode, 2, SELECTED);
+        p.text(
+            203,
+            y + 14,
+            mode,
+            FontSize::Small,
+            SELECTED,
+            if active { SELECTED_BG } else { PANEL },
+        );
     }
 
-    p.text(9, 204, b"S: --", 2, MUTED);
-    p.text(9, 225, b"NO LIVE RF", 2, MUTED);
+    p.text(9, 199, b"S: --", FontSize::Small, MUTED, BG);
+    p.text(9, 220, b"NO LIVE RF", FontSize::Small, MUTED, BG);
     for (i, label) in [&b"VFO"[..], &b"MR"[..], &b"SCAN"[..], &b"MEM"[..]]
         .iter()
         .enumerate()
     {
         let x = 6 + i * 58;
         p.rect(x, 287, 54, 26, PANEL);
-        p.text(x + 6, 295, label, 2, WHITE);
+        p.text(x + 6, 291, label, FontSize::Small, WHITE, PANEL);
     }
     Ok(())
 }
@@ -129,6 +145,22 @@ struct Painter<'a> {
     height: usize,
 }
 
+#[derive(Clone, Copy)]
+enum FontSize {
+    Small,
+    Large,
+}
+
+fn blend(foreground: Rgb565, background: Rgb565, alpha: u8) -> Rgb565 {
+    let (f, b, a) = (foreground.bits(), background.bits(), u16::from(alpha));
+    let component = |shift: u32, mask: u16| {
+        let x = (f >> shift) & mask;
+        let y = (b >> shift) & mask;
+        ((x * a + y * (15 - a) + 7) / 15) << shift
+    };
+    Rgb565::from_bits(component(11, 31) | component(5, 63) | component(0, 31))
+}
+
 impl Painter<'_> {
     fn rect(&mut self, x: usize, y: usize, width: usize, height: usize, color: Rgb565) {
         let top = y.max(self.top);
@@ -139,57 +171,51 @@ impl Painter<'_> {
         }
     }
 
-    fn text(&mut self, x: usize, y: usize, text: &[u8], scale: usize, color: Rgb565) {
+    fn text(
+        &mut self,
+        x: usize,
+        y: usize,
+        text: &[u8],
+        size: FontSize,
+        color: Rgb565,
+        background: Rgb565,
+    ) {
+        let (width, height, data): (usize, usize, &[u8]) = match size {
+            FontSize::Small => (font::UI_WIDTH, font::UI_HEIGHT, &font::UI_DATA),
+            FontSize::Large => (
+                font::FREQUENCY_WIDTH,
+                font::FREQUENCY_HEIGHT,
+                &font::FREQUENCY_DATA,
+            ),
+        };
+        let glyph_bytes = (width * height).div_ceil(2);
         for (i, byte) in text.iter().copied().enumerate() {
-            for (row, bits) in glyph(byte).iter().copied().enumerate() {
-                for col in 0..3 {
-                    if bits & (1 << (2 - col)) != 0 {
+            let glyph = font::CHARS
+                .iter()
+                .position(|&c| c == byte)
+                .or_else(|| font::CHARS.iter().position(|&c| c == b'?'));
+            let Some(glyph) = glyph else { continue };
+            for row in 0..height {
+                for col in 0..width {
+                    let index = row * width + col;
+                    let packed = data[glyph * glyph_bytes + index / 2];
+                    let alpha = if index % 2 == 0 {
+                        packed >> 4
+                    } else {
+                        packed & 15
+                    };
+                    if alpha != 0 {
                         self.rect(
-                            x + i * 4 * scale + col * scale,
-                            y + row * scale,
-                            scale,
-                            scale,
-                            color,
+                            x + i * width + col,
+                            y + row,
+                            1,
+                            1,
+                            blend(color, background, alpha),
                         );
                     }
                 }
             }
         }
-    }
-}
-
-// Small, original 3×5 bitmap glyphs for the prototype's fixed labels.
-fn glyph(c: u8) -> [u8; 5] {
-    match c {
-        b'0' => [7, 5, 5, 5, 7],
-        b'1' => [2, 6, 2, 2, 7],
-        b'2' => [7, 1, 7, 4, 7],
-        b'3' => [7, 1, 7, 1, 7],
-        b'4' => [5, 5, 7, 1, 1],
-        b'5' => [7, 4, 7, 1, 7],
-        b'6' => [7, 4, 7, 5, 7],
-        b'7' => [7, 1, 1, 1, 1],
-        b'8' => [7, 5, 7, 5, 7],
-        b'9' => [7, 5, 7, 1, 7],
-        b'A' => [2, 5, 7, 5, 5],
-        b'B' => [6, 5, 6, 5, 6],
-        b'C' => [7, 4, 4, 4, 7],
-        b'E' => [7, 4, 6, 4, 7],
-        b'F' => [7, 4, 6, 4, 4],
-        b'I' => [7, 2, 2, 2, 7],
-        b'L' => [4, 4, 4, 4, 7],
-        b'M' => [5, 7, 7, 5, 5],
-        b'N' => [5, 7, 7, 7, 5],
-        b'O' => [7, 5, 5, 5, 7],
-        b'R' => [6, 5, 6, 5, 5],
-        b'S' => [7, 4, 7, 1, 7],
-        b'U' => [5, 5, 5, 5, 7],
-        b'V' => [5, 5, 5, 5, 2],
-        b'W' => [5, 5, 7, 7, 5],
-        b'.' => [0, 0, 0, 0, 2],
-        b':' => [0, 2, 0, 2, 0],
-        b'-' => [0, 0, 7, 0, 0],
-        _ => [0; 5],
     }
 }
 
@@ -268,5 +294,47 @@ mod tests {
             Err(RenderError::Buffer(SurfaceError::BufferTooSmall))
         );
         assert_eq!(small, [0; WIDTH]);
+    }
+
+    #[test]
+    fn font_contains_every_screen_glyph_and_blends_antialiasing() {
+        for byte in b" COMMVFO--ABCFMAMUSBLSBCWS: NO LIVE RFMRSCANMEM0123456789.?" {
+            assert!(
+                font::CHARS.contains(byte),
+                "missing glyph {}",
+                *byte as char
+            );
+        }
+        assert_eq!(blend(WHITE, BG, 0), BG);
+        assert_eq!(blend(WHITE, BG, 15), WHITE);
+        assert_ne!(blend(WHITE, BG, 7), BG);
+        assert_ne!(blend(WHITE, BG, 7), WHITE);
+        assert!(font::FREQUENCY_DATA
+            .iter()
+            .any(|&byte| (1..15).contains(&(byte >> 4)) || (1..15).contains(&(byte & 15))));
+        for (width, height, data) in [
+            (font::UI_WIDTH, font::UI_HEIGHT, &font::UI_DATA[..]),
+            (
+                font::FREQUENCY_WIDTH,
+                font::FREQUENCY_HEIGHT,
+                &font::FREQUENCY_DATA[..],
+            ),
+        ] {
+            let bytes = (width * height).div_ceil(2);
+            assert_eq!(data.len(), bytes * font::CHARS.len());
+            for (index, ch) in font::CHARS.iter().enumerate() {
+                if *ch != b' ' {
+                    assert!(
+                        data[index * bytes..(index + 1) * bytes]
+                            .iter()
+                            .any(|&v| v != 0),
+                        "empty glyph {}",
+                        *ch as char
+                    );
+                }
+            }
+        }
+        // The longest representable frequency must not overlap the mode label.
+        assert!(42 + font::FREQUENCY_WIDTH * 11 <= 203);
     }
 }

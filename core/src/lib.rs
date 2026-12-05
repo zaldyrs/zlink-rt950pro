@@ -6,6 +6,7 @@
 //! image. Transmit is intentionally unavailable in this milestone.
 
 pub mod communication_ui;
+mod generated_font;
 pub mod startup;
 pub mod startup_runner;
 pub mod storage_guard;

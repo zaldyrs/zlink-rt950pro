@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Z-Link Mono";
+  src: url("./assets/JetBrainsMono-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --ink: #edf7f5;
@@ -80,7 +88,7 @@ h2 { font-size: 1.12rem; line-height: 1.2; margin-bottom: 0; }
 .profile-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .7rem; }
 .profile-form .button { grid-column: span 2; }
 .handheld-shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); align-items: center; gap: 1rem; margin-top: 1.1rem; }
-.radio-screen { box-sizing: content-box; width: 240px; height: 320px; overflow: hidden; border: 6px solid #233a4c; border-radius: .7rem; color: #fff; background: #050d16; box-shadow: 0 9px 25px rgba(0,0,0,.25); font-family: "Segoe UI", sans-serif; }
+.radio-screen { box-sizing: content-box; width: 240px; height: 320px; overflow: hidden; border: 6px solid #233a4c; border-radius: .7rem; color: #fff; background: #050d16; box-shadow: 0 9px 25px rgba(0,0,0,.25); font-family: "Z-Link Mono", monospace; }
 .screen-status, .screen-softkeys { display: flex; justify-content: space-between; align-items: center; height: 22px; padding: 0 7px; color: #a6b6c8; background: #091a2a; font-size: 8px; font-weight: 800; }
 .screen-softkeys { gap: 3px; padding: 2px 4px; }
 .screen-softkeys button { flex: 1; min-width: 0; height: 18px; padding: 0 2px; border: 1px solid #24435c; border-radius: 3px; background: #102333; color: #fff; font-size: 8px; font-weight: 700; cursor: pointer; }

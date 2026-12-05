@@ -31,13 +31,19 @@ been independently measured on this unit. Tile size, available RAM and display
 transfer strategy remain design and measurement work.
 
 The core also contains an early A/B/C communication-screen renderer with
-original bitmap glyphs, RGB565 colors and caller-supplied profile values. It
+licensed JetBrains Mono Bold glyphs, RGB565 colors and caller-supplied profile values. It
 draws into horizontal tiles without allocating a full screen, shows unavailable
 signal data, and includes a host-only preview generator. A synthetic
-[240 × 320 preview](visual-references/communication-ui-prototype-20261205.bmp)
+[240 × 320 preview](visual-references/communication-ui-mono-20261205.bmp)
 was generated and visually inspected; it is an early approximation and is not
-accepted against the reference. Its placeholder font, icons and layout require
-further refinement.
+accepted against the reference. The font is a four-bit antialiased subset of
+the original open-licensed JetBrains Mono Bold, similar to Ferrite's typography
+but not its modified frequency font. Icons and layout require further refinement.
+Font source, license and generation details are recorded in
+[`FONT_ATTRIBUTION.md`](../third_party/jetbrains-mono/FONT_ATTRIBUTION.md).
+The browser radio preview uses the same font family; the surrounding Web
+Manager retains its system font. A local browser check covered the A/B/C and
+radar previews, not full screen-by-screen visual acceptance.
 
 There is no panel driver or complete implementation of the approved screens.
 The renderer does not define wire byte order, access hardware or prove the
