@@ -4,7 +4,7 @@ use crate::{ProfileId, TransmitInhibited, rx_profiles::{Profiles,RxProfile},
     rx_plan::Receiver, rx_audio::{Config,Decision,Gate,Thresholds},
     rx_session::{Backend,Session}};
 #[derive(Clone,Copy,Debug,Eq,PartialEq)]
-pub enum Error<E>{Profile(crate::rx_profiles::Error),Session(crate::rx_session::Error<E>),Config,Input(crate::navigation::Error),InvalidStep}
+pub enum Error<E>{Profile(crate::rx_profiles::Error),Session(crate::rx_session::Error<E>),Config,Input(crate::navigation::Error),InvalidStep,Watch(crate::multi_watch::Error)}
 pub struct App<B>{profiles:Profiles,session:Session<B>,bk:Config,si:Config,active:Option<ProfileId>}
 impl<B:Backend> App<B>{
     pub fn new(profiles:Profiles,backend:B,bk:Config,si:Config)->Result<Self,Error<B::Error>>{
@@ -77,6 +77,21 @@ impl<B:Backend> App<B>{
         let mut profile=self.profiles.get(id);profile.volume=volume;
         self.profiles.replace(id,profile).map_err(Error::Profile)?;
         Ok(())
+    }
+    /// Poll continuous reception; switch only when the watch policy requests it.
+    pub fn watch_tick(&mut self,watch:&mut crate::multi_watch::Watch,now:u64)->Result<Decision,Error<B::Error>>{
+        let d=self.tick(now)?;
+        let Some(id)=self.active else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
+        let next=match watch.update(id,now,d){
+            Ok(next)=>next,
+            Err(e)=>{self.stop()?;return Err(Error::Watch(e));}
+        };
+        if let Some(next)=next{
+            self.select(next)?;
+            if let Err(e)=watch.switched(next,now){self.stop()?;return Err(Error::Watch(e));}
+            return Ok(Decision{squelch_open:false,volume:0});
+        }
+        Ok(d)
     }
     pub fn tick(&mut self,now:u64)->Result<Decision,Error<B::Error>>{
         match self.session.tick(now){

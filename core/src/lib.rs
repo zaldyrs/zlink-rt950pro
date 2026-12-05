@@ -29,6 +29,8 @@ pub mod si_wire;
 pub mod rx_audio;
 pub mod rx_session;
 pub mod native_rx;
+pub mod multi_watch;
+pub mod speaker_bench;
 pub mod rx_app;
 pub mod rx_profiles;
 pub mod channel_memory;
