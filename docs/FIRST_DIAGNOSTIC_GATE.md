@@ -2,6 +2,27 @@
 
 Status: BLOCKED. No installable image or radio action authorized by this file.
 
+## Smaller first candidate
+
+Scope the first candidate to startup, RF inhibit, a minimal status indication
+and a bounded stop. Keep receiver tuning, audio, persistence, and full UI out
+of this candidate. If a measurable status signal replaces the display and
+keypad, defer their qualification to the RX-only milestone. The initial bench
+test can then focus on boot, reset and fault behavior, and recovery.
+
+Run two preparation tracks in parallel:
+
+- Firmware and package: review the reset paths and their inherited state,
+  make the diagnostic dependency list explicit, and verify the exact transfer
+  and erase plan against the protected ranges before proposing a package.
+- Bench and recovery: arrange a monitored bench, confirm bootloader entry
+  without issuing update writes, and prepare the verified signed Ferrite
+  fallback and fresh private backups. The
+  [Ferrite guide](https://ferritefw.dev/manual/) documents the upstream
+  interrupted-install behavior. Confirm the route for this candidate and radio.
+
+Bring both tracks together for exact-image preflight and separate approval.
+
 ## Confirmed offline and recovery evidence
 
 - Two independently captured fresh SPI backups and calibration fingerprint

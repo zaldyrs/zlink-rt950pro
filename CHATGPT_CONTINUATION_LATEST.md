@@ -122,6 +122,11 @@ frequency/power calibration evidence, and separate controlled RF bench tests.
 
 ## Most useful next work
 
+Prioritize a separate boot and RF-inhibit diagnostic as the first hardware
+milestone. Run diagnostic firmware/package review and bench/recovery
+preparation in parallel. Keep the functional RX-only release as the next
+milestone. See [the diagnostic gate](docs/FIRST_DIAGNOSTIC_GATE.md).
+
 The offline supervisor now runs one cooperative cycle with a simulated
 backend. It checks each task's completion time, acknowledges a permitted
 feed and requests isolation when a fault occurs. Local checks passed 238

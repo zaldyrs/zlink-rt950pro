@@ -6,6 +6,11 @@ Z-Link image currently exists.
 
 ## Six remaining gate groups for a first controlled RX-only flash
 
+To get earlier hardware evidence, target a separate first diagnostic milestone
+described in [the diagnostic gate](FIRST_DIAGNOSTIC_GATE.md). This milestone
+concentrates on boot, electrical safety, and recovery. A functional RX-only
+release still requires the continuous receiver runtime below.
+
 These are planning groups, not six guaranteed button presses. A failure or
 new finding can add work. Physical RX/audio acceptance happens after the
 first authorized test flash; it is not claimed as a prerequisite result.
