@@ -1,9 +1,9 @@
 {
   "date": "2026-12-05",
   "scope": "local test of modified working tree before commit",
-  "base_commit": "89277f8b3e71db91a0c2a713810445c43fb36099",
+  "base_commit": "9a519739ce46ae3988d6291e06a1ab566ac24254",
   "automated": {
-    "rust_passed": 191,
+    "rust_passed": 198,
     "python_passed": 31,
     "failed": 0,
     "skipped": 0
@@ -47,12 +47,13 @@
     }
   },
   "suite_durations_seconds": {
-    "rust_unit": 0.11,
+    "rust_unit": 0.1,
+    "rust_cycle_observer_integration": 0.0,
     "rust_native_binding_integration": 0.0,
     "rust_tx_policy_integration": 0.0,
-    "python_partial": 0.067,
-    "python_calibration": 0.225,
-    "python_elf": 0.049,
+    "python_partial": 0.088,
+    "python_calibration": 0.223,
+    "python_elf": 0.036,
     "python_qualification_report": 0.0
   },
   "native_arm_build": "pass",
@@ -75,5 +76,6 @@
   "offline_arm_variants": {
     "rx_reference": "pass_non_installable",
     "tx_policy_simulation": "pass_non_installable_no_tx_driver"
-  }
+  },
+  "clock_observer": "host simulated and ARM compiled; not run on hardware"
 }

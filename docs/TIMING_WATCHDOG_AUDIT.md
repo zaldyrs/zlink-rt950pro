@@ -1,0 +1,49 @@
+# Timing and watchdog evidence — offline only
+
+Status: **not qualified for hardware**. The native reset path does not run
+the RX UI experiment, and neither the DWT observer nor the elapsed-time model
+is connected to that path. Both reference ELF variants retain invalid tags.
+
+## What the new code checks
+
+- `cycle_elapsed` converts counter deltas using a caller-supplied exact clock
+  frequency, carries fractional milliseconds and fails closed on a stopped
+  counter, an excessive observed gap or arithmetic overflow.
+- `candidate_cycle_observe` reads only the DWT/trace control and cycle-counter
+  registers. It refuses a disabled, absent or non-advancing counter and limits
+  the number of observations. It does not enable or reset the DWT, configure
+  a clock, write option bytes, or start or feed a watchdog.
+- Host tests inject simulated register values; ARM builds verify linkage only.
+  No actual target register, elapsed time or watchdog state was measured.
+
+## Why this does not close the timing gate
+
+A 32-bit counter wraps. A modular delta cannot detect one or more complete
+wraps between observations, even if the displayed delta is small or zero.
+A separate, independently verified mechanism must bound the sampling interval.
+For context only, a full wrap is about 17.9 seconds at an assumed 240 MHz;
+the actual radio clock and its prescalers are not established by this example.
+A caller-provided clock rate is not proof of the real rate. A software timeout
+cannot turn off an amplifier or PA while the processor is stalled.
+
+The watchdog observer can read option and configuration fields but cannot
+establish whether a software-started watchdog is currently running or its
+remaining time. Do not infer that an auto-start option marked disabled means
+that the watchdog is stopped. No code in this iteration starts, feeds, disables
+or modifies a watchdog.
+
+## Evidence needed before connecting timing to a hardware candidate
+
+1. Confirm board/MCU variant, oscillator source, actual prescalers and exact
+   CPU clock on the target, with evidence and acceptable tolerance.
+2. Establish DWT availability and ownership in the actual bootloader handoff,
+   including debug state and clock changes, without modifying option bytes.
+3. Bound receiver, display, input and error-handling durations, including the
+   slowest SI command and full display transfer; independently bound time
+   between samples so complete counter wraps cannot be missed.
+4. Determine watchdog start/ownership and safe behavior from the actual
+   hardware and bootloader; design a reviewed independent fail-safe for stalls.
+5. Repeat relevant tests on the exact candidate and setup, then review the
+   reset and fault paths. Treat all unmeasured items as open.
+
+None of these steps authorizes a flash or physical radio operation.

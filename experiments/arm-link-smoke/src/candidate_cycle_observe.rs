@@ -1,0 +1,29 @@
+//! Offline read-only DWT observation. Not called from reset, and not proof of
+//! a verified clock, elapsed wall time, watchdog status or electrical safety.
+use zlink_core::cycle_elapsed::CycleElapsed;
+const DEMCR:usize=0xe000_edfc;
+const DWT_CTRL:usize=0xe000_1000;
+const DWT_CYCCNT:usize=0xe000_1004;
+#[cfg(not(test))]
+fn read(a:usize)->u32{unsafe{core::ptr::read_volatile(a as *const u32)}}
+#[cfg(test)]
+fn read(a:usize)->u32{super::fake_cycle::read(a)}
+
+/// Read an already running DWT counter. Never enable, reset or write DWT,
+/// watchdog, clock, option bytes or other peripheral state. `hz` is a caller
+/// hypothesis until independently measured; `polls` is a read-count bound.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_cycle_observe(hz:u32,max_gap:u32,polls:u8)->u32{
+    if !(1..=64).contains(&polls){return 1<<31;}
+    if read(DEMCR)&(1<<24)==0{return 1<<31;}
+    let ctrl=read(DWT_CTRL);
+    if ctrl&1==0 || ctrl&(1<<25)!=0{return 1<<31;}
+    let Ok(mut elapsed)=CycleElapsed::new(hz,max_gap,read(DWT_CYCCNT))else{return 1<<31;};
+    let mut ms=0;
+    for _ in 0..polls{
+        let Ok(next)=elapsed.sample(read(DWT_CYCCNT))else{return 1<<31;};
+        ms=next;
+    }
+    if ms>=u64::from(1u32<<31){1<<31}else{ms as u32}
+}

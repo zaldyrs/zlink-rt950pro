@@ -13,6 +13,7 @@ mod candidate_quiesce;
 mod candidate_native;
 mod candidate_clock;
 mod candidate_watchdog;
+mod candidate_cycle_observe;
 mod candidate_bk_probe;
 mod candidate_si_identity;
 mod candidate_rx_route;

@@ -205,3 +205,9 @@ supplied key positions, simulated ticks, partial-row refresh, silent receiver
 binding and shutdown on error. Its host integration tests use mocked inputs,
 display and receiver buses. This is not a timed hardware loop or flashable
 firmware; pin mapping, clocks, watchdog and electrical behavior remain open.
+
+Timing continuation: `cycle_elapsed` and a retained read-only DWT observer are
+host-tested with simulated registers and ARM-compiled. They do not configure a
+clock, feed a watchdog, or establish real timing or watchdog state. A modular
+counter cannot detect missed complete wraps. See TIMING_WATCHDOG_AUDIT.md.
+The observer is not connected to the native reset or RX UI path.

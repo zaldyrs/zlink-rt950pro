@@ -1,13 +1,13 @@
 # Offline qualification snapshot — 2026-12-05
 
 The checked-in JSON describes a local working-tree test based on commit
-`89277f8b3e71db91a0c2a713810445c43fb36099`; it is not a claim that this
+`9a519739ce46ae3988d6291e06a1ab566ac24254`; it is not a claim that this
 snapshot is the latest CI result. GitHub Actions now generates a separate
 `qualification-report` artifact from the actual Rust and Python test logs and
 records the tested checkout SHA. The report is produced only after all earlier
 workflow steps pass. Missing or failed Python summaries are rejected.
 
-Local results: 191 Rust and 31 Python tests passed, none failed or skipped.
+Local results: 198 Rust and 31 Python tests passed, none failed or skipped.
 Amplifier fault cases: 30 initial-selection and 30 active-switch scenarios
 passed in mocked registers. Two BK polling-error shutdown scenarios passed in a
 mock. Neither proves electrical behavior. Native ARM reference ELF built and
@@ -23,3 +23,5 @@ Sixteen Rust integration tests execute the same silent native binding with simul
 The RX reference and TX-policy-simulation variants both pass non-installable ELF layout and flavor checks. The latter contains no transmitter driver and is not a TX firmware release.
 
 The bounded native UI exercise uses simulated inputs and display callbacks, including six input/display failure scenarios; it has no validated clock or device execution.
+
+Cycle-counter and watchdog readiness remains open; see `docs/TIMING_WATCHDOG_AUDIT.md`. The new native observer is read-only and tested with fake registers only.

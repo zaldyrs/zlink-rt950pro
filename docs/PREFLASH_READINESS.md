@@ -12,7 +12,9 @@ first authorized test flash; it is not claimed as a prerequisite result.
 
 1. **Native image:** Complete and review reset/startup, continuous receive
    control, clock/timing and watchdog handling. The A/B/C and input/display native sequences are
-   finite, silent offline exercises, not a real-time operating loop.
+   finite, silent offline exercises, not a real-time operating loop. A read-only
+   counter observer is prepared; its clock and watchdog evidence remain open
+   as detailed in [timing and watchdog audit](TIMING_WATCHDOG_AUDIT.md).
 2. **Electrical safety and test setup:** Verify target identity, TX inhibit,
    GPIO safe levels, power and monitoring. Dummy load, RF/current monitoring
    and suitable power equipment have not been confirmed.

@@ -17,6 +17,7 @@ mod generated_font;
 pub mod image_envelope;
 pub mod panel_init;
 pub mod cycle_delay;
+pub mod cycle_elapsed;
 pub mod panel_transfer;
 pub mod reference_board_control;
 pub mod reference_gpio;
