@@ -1,2 +1,6 @@
 /target/
 experiments/arm-link-smoke/target/
+
+# Local Python build tooling caches
+__pycache__/
+*.pyc

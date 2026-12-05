@@ -43,3 +43,38 @@ rejects erase extent reaching the stock marker page.
 Do not treat the build bundle as an approved flash candidate. Review package
 reports, confirm recovery and hardware prerequisites separately. The current
 radio remains on the official Ferrite baseline.
+
+## Windows offline preflight (no flash)
+
+First use the private build script to generate the RX and TX package and
+review JSON. The radio can remain disconnected from USB during all build
+and preflight operations. Copy the verified private output to a local
+Windows folder, not a cloud/shared folder. Retain the exact pinned Ferrite
+source/tools checkout and the verified local recovery materials.
+
+From PowerShell in the pinned Ferrite source folder, set the local path to
+the RX candidate and compare its SHA256 to rx-review.json. Run only the
+offline dry-run, with the port placeholder '-' and the existing verified
+SPI and marker backups. The upstream flasher skips port resolution for
+--dry-run and returns before opening serial. Do not substitute a failed
+backup or omit --dry-run. The developer unsigned flag is used here only
+for offline inspection of the unofficial local package.
+
+```powershell
+$dir = "$env:USERPROFILE\\zlink-v1-review"
+$report = Get-Content (Join-Path $dir "rx-review.json") -Raw | ConvertFrom-Json
+$files = @(Get-ChildItem $dir -Filter "ZLink-v1.0-experimental-rx-*.ffw")
+if ($files.Count -ne 1) { throw "Expected exactly one RX candidate" }
+$ffw = $files[0].FullName
+if ((Get-FileHash $ffw -Algorithm SHA256).Hash -ne $report.package_sha256) { throw "Package hash mismatch" }
+$backup = Read-Host "Enter verified local recovery backup directory"
+py -B .\\tools\\flash.py --dry-run - "$ffw" --dev-unsigned --backup (Join-Path $backup "spi_A.bin") --marker (Join-Path $backup "marker.bin")
+if ($LASTEXITCODE -ne 0) { throw "Offline preflight failed" }
+```
+
+Enter the directory containing the previously verified local recovery files. No backup contents or
+fingerprints belong in this public repo. Keep the official signed recovery
+package and both independent SPI reads available. Check the actual RX review
+report and dry-run output before deciding on a controlled installation.
+A successful dry-run is not an electrical test, a guarantee of recovery, or
+flash authorization. The TX variant remains a separate validation milestone.

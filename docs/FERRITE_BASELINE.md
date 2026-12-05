@@ -124,3 +124,10 @@ The repository is public. No candidate package upload. See
 private build tool and content-derived RX/TX ID shared by CI and local builds.
 The offline checker now verifies BTF equality with the compiled binary,
 exact padding, model tags and conservative erase extent below marker. No flash.
+
+## Local preflight usability
+
+Ignore Python cache directories and suppress bytecode writing before local
+build imports. Added Windows offline dry-run procedure to private build doc.
+No serial access or flash performed. Review actual candidate hash and backup
+locally; no private recovery files are committed.

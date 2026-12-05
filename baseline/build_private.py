@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+sys.dont_write_bytecode = True
 from apply_presentation import PIN
 from build_identity import fingerprint
 from check_experimental_ffw import check
