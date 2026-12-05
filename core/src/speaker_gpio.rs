@@ -31,11 +31,12 @@ pub fn select<R:Registers>(r:&mut R,amp:Amp,authorized:bool)->Result<(),Error<R:
 mod tests{
     extern crate std;
     use super::*;use std::{collections::BTreeMap,vec::Vec};
-    #[derive(Default)]struct Fake{regs:BTreeMap<u32,u32>,writes:Vec<(u32,u32)>}
+    #[derive(Default)]struct Fake{regs:BTreeMap<u32,u32>,writes:Vec<(u32,u32)>,fail_at:Option<usize>,ops:usize}
     impl Registers for Fake{
         type Error=();
-        fn read(&mut self,a:u32)->Result<u32,()>{Ok(*self.regs.get(&a).unwrap_or(&0))}
+        fn read(&mut self,a:u32)->Result<u32,()>{self.ops+=1;if self.fail_at==Some(self.ops){return Err(());}Ok(*self.regs.get(&a).unwrap_or(&0))}
         fn write(&mut self,a:u32,v:u32)->Result<(),()>{
+            self.ops+=1;if self.fail_at==Some(self.ops){return Err(());}
             self.writes.push((a,v));
             for p in [B,E]{
                 if a==p+0x10||a==p+0x14{
@@ -45,6 +46,16 @@ mod tests{
                 }
             }
             self.regs.insert(a,v);Ok(())
+        }
+    }
+    #[test]fn inject_each_of_fifteen_selection_transactions(){
+        for amp in [Amp::Pb8,Amp::Pe4]{
+            for fail_at in 1..=15{
+                let mut f=Fake{fail_at:Some(fail_at),..Fake::default()};
+                assert!(select(&mut f,amp,true).is_err());
+                assert_eq!(*f.regs.get(&(B+0x0c)).unwrap_or(&0)&(1<<8),0);
+                assert_eq!(*f.regs.get(&(E+0x0c)).unwrap_or(&0)&(1<<4),0);
+            }
         }
     }
     #[test]fn only_one_amp_selected_and_denial_mutes(){
