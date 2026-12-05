@@ -42,3 +42,14 @@ Before an installable image is contemplated, independently verify the chip and
 board, toolchain and ABI choices, startup and TX-safe electrical behavior,
 memory and bootloader boundaries, packaging, protected-region preservation,
 recovery and target integration tests. Browser flashing remains disabled.
+
+## RX-alpha target envelope and storage protocol
+
+The new pure Rust image_envelope module checks the candidate decoded image
+against the reference application range below the stock marker, transfer
+padding, both model tags, initial stack and Thumb reset address. It cannot
+validate ELF sections, executable instructions, interrupt vectors, FPU
+startup, erase geometry or a BTF package, and produces no installable image.
+The spi_read module models JEDEC probe and ordinary 24-bit read transactions
+with a mock backend only. It provides no physical GPIO/SPI implementation.
+All tests use synthetic fixtures. See docs/RX_ALPHA_BOARD_GATE.md.

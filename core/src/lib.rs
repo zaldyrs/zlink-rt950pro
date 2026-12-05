@@ -5,8 +5,26 @@
 //! This crate does not initialize a board, control RF, or produce a firmware
 //! image. Transmit is intentionally unavailable in this milestone.
 
+pub mod calibration;
+pub mod clock_handoff;
+pub mod watchdog_observation;
 pub mod communication_ui;
+pub mod diagnostic_input;
+pub mod diagnostic_flow;
+pub mod diagnostic_poll;
 mod generated_font;
+pub mod image_envelope;
+pub mod panel_init;
+pub mod panel_transfer;
+pub mod reference_board_control;
+pub mod reference_gpio;
+pub mod spi_read;
+pub mod bk_rx;
+pub mod si_rx;
+pub mod rx_controller;
+pub mod rx_plan;
+pub mod rx_protocol;
+pub mod rx_scan;
 pub mod startup;
 pub mod startup_runner;
 pub mod storage_guard;

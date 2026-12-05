@@ -36,5 +36,36 @@ class SyntheticElfTests(unittest.TestCase):
             verify(data)
 
 
+
+class ReferenceLayoutTests(unittest.TestCase):
+    def setUp(self):
+        from verify_reference_layout import ELF, inspect
+        self.inspect = inspect
+        self.data = ELF.read_bytes()
+
+    def test_reference_layout(self):
+        self.assertIn(b".offline_vectors", self.inspect(self.data))
+
+    def test_correct_model_tag_is_deliberately_rejected(self):
+        s = self.inspect(self.data)[b".invalid_tag_a"]
+        bad = bytearray(self.data)
+        bad[s[4]:s[4]+12] = b"RT-950      "
+        with self.assertRaises(ValueError):
+            self.inspect(bad)
+
+    def test_bad_reset_vector_rejected(self):
+        s = self.inspect(self.data)[b".offline_vectors"]
+        bad = bytearray(self.data)
+        struct.pack_into("<I", bad, s[4]+4, 0x08000001)
+        with self.assertRaises(ValueError):
+            self.inspect(bad)
+
+
+from test_preflight_decoded import DecodedPreflightTests
+from test_preflight_btf import BtfPreflightTests
+from test_extract_guarded import GuardedExtractionTests
+
+from test_private_recovery import PrivateRecoveryTests
+
 if __name__ == "__main__":
     unittest.main()

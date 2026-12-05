@@ -1,0 +1,36 @@
+import hashlib
+import struct
+import unittest
+from preflight_btf import inspect_btf
+from preflight_decoded import BASE
+
+class BtfPreflightTests(unittest.TestCase):
+    def fixture(self):
+        b=bytearray(0x901)
+        struct.pack_into("<II",b,0,0x20018000,BASE+0x801)
+        for offset in (0x3e0,0x7e0): b[offset:offset+12]=b"RT-950      "
+        decoded=bytes(b)
+        # Synthetic test fixture only, no executable or file output.
+        package=decoded[:1024]+bytes(1024)+decoded[1024:]+b"\xff"*((-len(decoded))%1024)
+        return decoded,package
+    def verify(self,d,p,sha=None):
+        return inspect_btf(p,d,sha or hashlib.sha256(p).hexdigest(),hashlib.sha256(d).hexdigest())
+    def test_key_block_is_not_an_mcu_block(self):
+        d,p=self.fixture()
+        r=self.verify(d,p)
+        self.assertEqual(r["btf_file_blocks"],4)
+        self.assertEqual(r["transfer_blocks"],3)
+        self.assertFalse(r["flash_authorized"])
+    def test_reject_wrong_key_or_package_hash(self):
+        d,p=self.fixture()
+        bad=bytearray(p);bad[1024]=1
+        with self.assertRaises(ValueError): self.verify(d,bytes(bad))
+        with self.assertRaises(ValueError): self.verify(d,p,"f"*64)
+    def test_reject_truncated_or_extra_block(self):
+        d,p=self.fixture()
+        for bad in (p[:-1],p[:-1024],p+bytes(1024)):
+            with self.assertRaises(ValueError): self.verify(d,bad)
+    def test_reject_modified_application(self):
+        d,p=self.fixture()
+        bad=bytearray(p);bad[-1024]=7
+        with self.assertRaises(ValueError): self.verify(d,bytes(bad))

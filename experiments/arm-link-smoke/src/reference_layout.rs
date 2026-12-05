@@ -1,0 +1,51 @@
+#![no_std]
+#![no_main]
+//! OFFLINE ONLY: reference-address linker and vector-table exercise.
+//! Both model tags are intentionally invalid. The vector path is linked for
+//! offline inspection, not hardware execution. Never package or flash.
+use core::panic::PanicInfo;
+mod candidate_mmio;
+mod candidate_lcd;
+mod candidate_spi;
+mod candidate_inputs;
+mod candidate_diagnostic;
+mod candidate_quiesce;
+mod candidate_native;
+mod candidate_clock;
+mod candidate_watchdog;
+
+core::arch::global_asm!(
+    ".syntax unified",
+    ".thumb",
+    ".section .offline_vectors, \"a\", %progbits",
+    ".balign 512",
+    ".word 0x20018000",
+    ".word candidate_native_reset",
+    // NMI, HardFault, MemManage, BusFault, UsageFault.
+    ".rept 5",
+    ".word candidate_fault_stop",
+    ".endr",
+    ".rept 4",
+    ".word 0",
+    ".endr",
+    ".word candidate_fault_stop", // SVCall
+    ".word candidate_fault_stop", // DebugMonitor
+    ".word 0",
+    ".word candidate_fault_stop", // PendSV
+    ".word candidate_fault_stop", // SysTick
+    // Reference count only, not a verified interrupt assignment.
+    ".rept 96",
+    ".word candidate_fault_stop",
+    ".endr",
+    ".section .offline_tag_a, \"a\", %progbits",
+    ".space 12, 0",
+    ".section .offline_tag_b, \"a\", %progbits",
+    ".space 12, 0",
+
+);
+
+#[panic_handler]
+fn panic(_: &PanicInfo<'_>) -> ! {
+    // This branch is inspection-only; do not execute this ELF on a radio.
+    unsafe { core::arch::asm!("b candidate_fault_stop", options(noreturn)); }
+}

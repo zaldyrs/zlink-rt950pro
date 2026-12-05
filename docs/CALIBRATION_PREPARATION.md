@@ -1,5 +1,34 @@
 # Calibration preservation preparation
 
+## Recovery evidence update — 5 December 2026
+
+The user supplied successful logs from two fresh independent full 4 MiB SPI
+captures with the signed official reader. Both byte sequences matched each
+other and the radio's whole-chip CRC before and after capture. Both extracted
+4096-byte calibration sectors matched the previously recorded fingerprint;
+the pre-installation layout header matched and no pending update was found.
+The MCU marker was captured. All device-specific files and fingerprints stay
+private and are not included here. Earlier failed backups were not used.
+
+The official signed Ferrite v0.9.10 TX recovery installation transferred all
+846 blocks, restarted and verified all five SPI resource files by readback.
+The user confirmed all nine post-recovery hardware checks, including
+calibration valid, self-test 6/6, SSB installed and normal reception.
+The separate post-recovery read-only header JSON has not been supplied.
+This establishes the observed official-reader-to-Ferrite recovery route, not
+restoration of erased calibration or recovery after arbitrary Z-Link faults.
+No Z-Link firmware has been installed or authorized.
+
+## Independent RX-alpha module
+
+The new `core::calibration` module checks exact sector size, blank data,
+caller-supplied CRC and read failures. It exposes only a calibration read via
+an abstract read-only source; it does not implement SPI or interpret factory
+RF fields. Tests use synthetic data only. No validated CRC can unlock TX.
+Physical storage enforcement and target startup remain unresolved.
+
+## Historical preparation (before the successful reader operation)
+
 **Status: no verified fresh calibration capture.** The user selected official
 Ferrite v0.9.10 as the fallback and excluded failed backup files. The user also
 reported having neither an external SPI programmer with a suitable clip nor a

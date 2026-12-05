@@ -15,3 +15,8 @@ Before hardware operation establish actual signal routing, initialization and
 safe startup, chip ownership, RX/TX conflicts, calibration, RF limits and
 recovery. Spectrum samples in the current browser are generated data; I/Q
 availability remains unverified. See [SDR feasibility](SDR_FEASIBILITY.md).
+
+## RX Alpha software foundation
+
+See [RX_ALPHA.md](RX_ALPHA.md) for the independent receive-only route planner,
+protocol encodings and bounded single-path scan. No hardware receiver is active.

@@ -105,6 +105,56 @@ pub fn render_tile(
     Ok(())
 }
 
+
+/// A diagnostic snapshot. "1" means the backend acknowledged the operation,
+/// not that the corresponding electrical behavior has been measured.
+pub fn render_diagnostic_tile(
+    report: &crate::diagnostic_flow::Report,
+    pixels: &mut [u16], top: usize, height: usize,
+) -> Result<(), RenderError> {
+    use crate::diagnostic_flow::Status;
+    if height == 0 || top.checked_add(height).is_none_or(|end| end > HEIGHT) {
+        return Err(RenderError::InvalidTile);
+    }
+    let surface=Surface::new(pixels, WIDTH, height, WIDTH).map_err(RenderError::Buffer)?;
+    let mut p=Painter{surface,top,height};
+    p.rect(0,0,WIDTH,HEIGHT,BG);
+    p.rect(0,0,WIDTH,30,PANEL);
+    p.text(8,6,b"SERVICE 0.6.1",FontSize::Small,SELECTED,PANEL);
+    for (i,(label,status)) in [
+        (&b"RF LINES"[..],report.rf),(&b"IO"[..],report.board),
+        (&b"CAL"[..],report.calibration),(&b"SCAN"[..],report.inputs)
+    ].into_iter().enumerate() {
+        let y=42+i*32;
+        let (text,color)=match status {
+            Status::Wait => (&b"..."[..],MUTED),
+            Status::Ack => (&b"1"[..],SELECTED),
+            Status::Fail => (&b"FAIL"[..],Rgb565::from_rgb888(255,100,90)),
+        };
+        p.rect(6,y,228,26,PANEL);
+        p.text(12,y+4,label,FontSize::Small,WHITE,PANEL);
+        p.text(186,y+4,text,FontSize::Small,color,PANEL);
+    }
+    if let Some(raw)=report.snapshot {
+        let mut matrix=[b'0';16];
+        for (i, bit) in matrix.iter_mut().enumerate() {
+            if raw & (1<<i) !=0 { *bit=b'1'; }
+        }
+        p.text(12,178,b"SCAN 0-15",FontSize::Small,MUTED,BG);
+        p.text(12,199,&matrix,FontSize::Small,WHITE,BG);
+        let enc=[b'0'+((raw>>16)&3) as u8];
+        let sw=[b'0'+((raw>>18)&1) as u8];
+        p.text(12,222,b"ENC:",FontSize::Small,MUTED,BG);
+        p.text(54,222,&enc,FontSize::Small,WHITE,BG);
+        p.text(100,222,b"SW:",FontSize::Small,MUTED,BG);
+        p.text(135,222,&sw,FontSize::Small,WHITE,BG);
+    }
+    p.text(12,250,b"1: SW SUCCESS",FontSize::Small,MUTED,BG);
+    p.text(12,270,b"RF: NO LIVE",FontSize::Small,WHITE,BG);
+    p.text(12,290,b"NO SAVE",FontSize::Small,WHITE,BG);
+    Ok(())
+}
+
 // Five fractional digits for 10 Hz-aligned values; a sixth when needed to
 // represent the exact stored frequency rather than silently rounding it.
 fn frequency_label(hz: u32) -> ([u8; 11], usize) {
@@ -225,6 +275,25 @@ mod tests {
     use super::*;
     use crate::{FrequencyHz, Profile};
     use std::vec;
+
+
+    #[test]
+    fn diagnostic_tiles_match_full_frame_and_report_changes() {
+        use crate::diagnostic_flow::{Report, Status};
+        let mut report=Report::default();
+        let mut full=vec![0; WIDTH*HEIGHT];
+        let mut tiles=vec![0; WIDTH*HEIGHT];
+        render_diagnostic_tile(&report,&mut full,0,HEIGHT).unwrap();
+        for y in 0..HEIGHT {
+            render_diagnostic_tile(&report,&mut tiles[y*WIDTH..(y+1)*WIDTH],y,1).unwrap();
+        }
+        assert_eq!(full,tiles);
+        report.calibration=Status::Fail;
+        report.snapshot=Some(0x50001);
+        render_diagnostic_tile(&report,&mut tiles,0,HEIGHT).unwrap();
+        assert_ne!(full,tiles);
+        assert!(render_diagnostic_tile(&report,&mut tiles,HEIGHT,1).is_err());
+    }
 
     fn state() -> RadioState {
         let profile = |hz, mode| Profile::new(FrequencyHz::new(hz).unwrap(), mode);
