@@ -33,3 +33,12 @@ Next: mock receive controller (mute, isolate, tune, settle, sample, stop),
 RX-only chip initialization and restricted bus adapters, SI CTS/STC timeout,
 receiver-specific quality and audio policy, UI and tests. No physical
 activation before diagnostic safety gate; no TX code or SSB patch copied.
+
+## Mock receive lifecycle
+
+A separate controller models mute, isolation, configuration, settling,
+readiness polling, signal sampling and cancellation. Timeout, invalid metric,
+clock reversal and backend failure latch a fault and attempt both mute and
+isolation. No audio unmute or TX exists. The timeout depends on bounded
+backend calls and caller-supplied monotonic time; no physical latency proven.
+Four tests exercise the lifecycle and injected failures using mocks.

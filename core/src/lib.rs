@@ -19,6 +19,7 @@ pub mod panel_transfer;
 pub mod reference_board_control;
 pub mod reference_gpio;
 pub mod spi_read;
+pub mod rx_controller;
 pub mod rx_plan;
 pub mod rx_protocol;
 pub mod rx_scan;
