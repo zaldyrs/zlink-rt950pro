@@ -5,6 +5,8 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Prepare a read-only comparator for two future calibration captures; no real
+  calibration capture or restore has been established.
 - Add erase/page geometry checks to the abstract storage guard, a read-only
   partial snapshot verifier and an evidence-based pre-flash readiness record.
 - Record a fresh, private, read-only partial settings/channel snapshot with CRC

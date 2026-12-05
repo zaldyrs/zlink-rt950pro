@@ -21,6 +21,9 @@ unsigned integrity checks: the tool does not verify radio identity, live data,
 calibration, snapshot atomicity, authenticity or restore capability. The
 snapshot contains private radio data and stays outside this repository.
 
+See [calibration preparation](CALIBRATION_PREPARATION.md) for the currently
+blocked capture route and the comparison tool for two future fresh reads.
+
 Do not flash a reader, restorer, test program, Ferrite package or Z-Link image
 as part of these preparations. Any future hardware action must have its own
 verified procedure and remain within the user's authorization.
