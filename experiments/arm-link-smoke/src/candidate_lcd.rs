@@ -36,11 +36,11 @@ fn configure(addr: usize, mask: u32, value: u32) -> bool {
     read(addr) & mask == value & mask
 }
 
-struct Panel {
+pub(crate) struct Panel {
     clock_hz_upper_bound: u32,
 }
 #[derive(Clone, Copy)]
-enum Error { RegisterReadback }
+pub(crate) enum Error { RegisterReadback }
 
 impl Panel {
     fn prepare(clock_hz_upper_bound: u32) -> Result<Self, Error> {
@@ -151,4 +151,22 @@ pub fn show_report(clock: u32, madctl: u8, invert: bool, report: &zlink_core::di
             || send_tile(&mut panel,y,1,&row).is_err() {return false;}
     }
     panel.backlight(true).is_ok()
+}
+
+/// Retain panel ownership after initialization; update tiles without reset.
+pub(crate) fn open(clock:u32,madctl:u8,invert:bool)->Result<Panel,Error> {
+    let mut panel=Panel::prepare(clock)?;
+    initialize(&mut panel,madctl,invert)?;
+    Ok(panel)
+}
+impl Panel {
+    pub(crate) fn draw_report(&mut self, report:&zlink_core::diagnostic_flow::Report, top:usize, end:usize)->bool {
+        if top>=end || end>HEIGHT {return false;}
+        let mut row=[0u16;WIDTH];
+        for y in top..end {
+            if zlink_core::communication_ui::render_diagnostic_tile(report,&mut row,y,1).is_err()
+                || send_tile(self,y,1,&row).is_err() {return false;}
+        }
+        true
+    }
 }

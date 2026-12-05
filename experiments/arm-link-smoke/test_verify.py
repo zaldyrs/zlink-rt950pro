@@ -63,6 +63,7 @@ class ReferenceLayoutTests(unittest.TestCase):
 
 from test_preflight_decoded import DecodedPreflightTests
 from test_preflight_btf import BtfPreflightTests
+from test_extract_guarded import GuardedExtractionTests
 
 if __name__ == "__main__":
     unittest.main()

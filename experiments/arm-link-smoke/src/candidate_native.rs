@@ -48,11 +48,11 @@ core::arch::global_asm!(
     "bl candidate_board_prepare",
     "cmp r0, #0",
     "bne candidate_fault_stop",
-    // The wrapper supplies reference panel settings only; private CRC absent.
+    // The wrapper supplies reference panel settings and optional local CRC.
     "bl candidate_native_diagnostic",
     "cmp r0, #0",
     "bne candidate_fault_stop",
-    // One-shot screen only; no watchdog or power switch loop yet.
+    // Normally the wrapper loops or powers off; unexpected return stops.
     "3: b 3b",
     "candidate_bad_handoff:",
     "4: b 4b",

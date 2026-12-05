@@ -163,3 +163,21 @@ package and decoded SHA-256, exact decoded/padded content and transfer extent
 below the marker. It does not generate or transfer a package. The pinned
 Ferrite flash.py source has an --as-is option that skips stock restoration
 padding; this is a possible future transfer route, not approved for use yet.
+
+## Native diagnostic polling and guarded extraction
+
+The native wrapper now retains the initialized panel and refreshes only the
+input rows on changed samples. Three consecutive raw power-off samples
+request a candidate shutdown (blank display, reassert inhibit, release power
+hold); input errors stop. Sample cadence, JTAG ownership, electrical power
+semantics, watchdog and inherited DMA/clock state remain unverified. The
+loop is not a proven debouncer or lossless rotary event capture.
+
+Optional local build variable ZLINK_LOCAL_CAL_CRC accepts exactly eight hex
+characters; unset on public CI. It embeds a private fingerprint in a local
+experiment only; never publish such build output. No actual value is committed.
+
+extract_guarded.py extracts verified PT_LOAD segments in memory, reports size
+and digest only and proves the production-oriented decoded preflight rejects
+the invalid tags. It does not write or generate an installable binary/BTF.
+Both invalid tags remain; no serial access or physical execution authorized.

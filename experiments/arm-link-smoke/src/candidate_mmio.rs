@@ -120,3 +120,9 @@ pub extern "C" fn candidate_rf_off_mmio() -> u32 {
 pub extern "C" fn candidate_board_prepare() -> u32 {
     if zlink_core::reference_board_control::prepare(&mut RestrictedRegisters).is_ok() {0} else {1}
 }
+
+/// Candidate shutdown. Reassert inhibit before releasing power hold.
+pub(crate) fn shutdown()->bool {
+    if candidate_rf_off_mmio()!=0 {return false;}
+    zlink_core::reference_board_control::release_power(&mut RestrictedRegisters).is_ok()
+}

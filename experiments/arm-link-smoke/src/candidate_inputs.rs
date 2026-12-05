@@ -30,7 +30,7 @@ fn settle() {
 /// Prepare reference inputs. Unselected rows are floating inputs to avoid
 /// driving opposite logic levels through simultaneous key closures.
 /// This does not change JTAG remapping or assert physical pin ownership.
-fn prepare() -> bool {
+pub(crate) fn prepare() -> bool {
     if !config(CRM, 0x78, 0x78) { return false; }
     if !config(C, 0xffff, 0x4444) { return false; }
     // Input pull-ups, selected via output latch, on PD4..7, PB4..5, PE0.
@@ -71,6 +71,11 @@ fn scan() -> Option<u16> {
 #[unsafe(link_section = ".offline_candidate")]
 pub extern "C" fn candidate_inputs_mmio() -> u32 {
     if !prepare() { return 1 << 31; }
+    sample_prepared()
+}
+
+/// Sample already configured inputs without reconfiguring encoder/power pins.
+pub(crate) fn sample_prepared()->u32 {
     let Some(matrix) = scan() else { return 1 << 31; };
     let encoder = (read(B + 8) >> 4) & 3;
     let power_off = read(E + 8) & 1;

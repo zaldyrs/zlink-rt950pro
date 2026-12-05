@@ -28,12 +28,48 @@ pub extern "C" fn candidate_diagnostic_snapshot(clock:u32,madctl:u8,invert:bool,
     match outcome {Outcome::PrerequisiteFailed=>1,Outcome::DisplayFailed=>2,Outcome::DiagnosticShown=>0}
 }
 
-/// Reference settings from pinned RT-950 Pro panel and clock documentation.
-/// The 240 MHz value is a delay upper bound, not measured current clock.
-/// No device-specific fingerprint: calibration status remains waiting.
-/// The deliberately non-installable ELF is for offline inspection only.
+/// Native diagnostic loop candidate. This ELF is deliberately non-installable.
+/// CRC is optional and may be provided only via a local private build.
+/// No watchdog servicing, timing calibration, JTAG remap or RF proof yet.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".offline_candidate")]
 pub extern "C" fn candidate_native_diagnostic() -> u32 {
-    candidate_diagnostic_snapshot(240_000_000, 0xc0, true, false, 0)
+    use zlink_core::diagnostic_flow::Status;
+    use zlink_core::diagnostic_poll::{Action,PollState};
+    use zlink_core::panel_init::PanelControl;
+    // Native reset has requested RF-off and board control. Repeat RF-off
+    // acknowledgement before any optional calibration or input operation.
+    if candidate_mmio::candidate_rf_off_mmio()!=0 {return 1;}
+    let mut report=Report {rf:Status::Ack,board:Status::Ack,..Report::default()};
+    if let Some(expected)=local_crc() {
+        report.calibration=if candidate_spi::candidate_calibration_mmio(expected)==0 {Status::Ack} else {Status::Fail};
+    }
+    if !candidate_inputs::prepare() {return 2;}
+    let raw=candidate_inputs::sample_prepared();
+    if raw & (1<<31)!=0 {return 2;}
+    report.snapshot=Some(raw);report.inputs=Status::Ack;
+    let Ok(mut panel)=candidate_lcd::open(240_000_000,0xc0,true) else {return 3;};
+    if !panel.draw_report(&report,0,320) || panel.backlight(true).is_err() {return 3;}
+    let mut poll=PollState::default();
+    loop {
+        let raw=candidate_inputs::sample_prepared();
+        match poll.update(&mut report,(raw & (1<<31)==0).then_some(raw)) {
+            Action::Idle=>{},
+            // Input status row and raw data only.
+            Action::Refresh=>{if !panel.draw_report(&report,138,240) {return 3;}},
+            Action::Fault=>{let _=panel.backlight(false);return 2;},
+            Action::Shutdown=>{
+                let _=panel.backlight(false);
+                if !candidate_mmio::shutdown() {return 4;}
+                // No further GPIO activity after releasing power.
+                loop {core::hint::spin_loop();}
+            }
+        }
+        panel.delay_ms(10);
+    }
+}
+
+fn local_crc()->Option<u32> {
+    // Build script validates exact eight hexadecimal characters.
+    option_env!("ZLINK_LOCAL_CAL_CRC").and_then(|s|u32::from_str_radix(s,16).ok())
 }
