@@ -72,3 +72,11 @@ The marker length and recovery package's previously recorded checksum matched.
 Five new synthetic regression tests cover mismatch, alias and privacy errors.
 No fresh signature check, marker-content validation, live radio read or restore
 was performed. Failed historical backup files were not used.
+
+## Offline core-vector package checks — 2026-12-05
+
+Synthetic decoded and BTF fixtures passed new core exception-vector checks.
+Tests reject 36 invalid required-vector combinations, five nonzero reserved
+entries, an incomplete final halfword and one invalid BTF vector despite
+matching hashes. After replaying onto remote RX safety changes, the full local suite passed
+212 Rust and 40 Python tests. No radio, live fault or flash was tested.

@@ -68,3 +68,7 @@ header and radio CRC. The official recovery package matches its previously
 recorded checksum. This is file consistency against saved evidence; the marker
 contents, package signature and current radio were not reverified here. It does
 not establish recovery from a future interrupted or non-booting Z-Link image.
+
+The offline package preflight now also rejects invalid core exception-vector
+addresses and nonzero reserved core entries. This is partial static evidence:
+external IRQs, instruction execution and physical fault safety remain open.

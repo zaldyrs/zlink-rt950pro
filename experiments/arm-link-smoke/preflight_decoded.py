@@ -11,6 +11,9 @@ BASE, MARKER, RAM_TOP = 0x08003000, 0x080F0000, 0x20018000
 LIMIT = MARKER - BASE
 BLOCK, PAGE = 1024, 2048
 TAG = b"RT-950      "
+# Cortex-M core exceptions; this does not validate device-specific IRQ entries.
+CORE_REQUIRED = (2, 3, 4, 5, 6, 11, 12, 14, 15)
+CORE_RESERVED = (7, 8, 9, 10, 13)
 
 def inspect(decoded, transferred, expected_sha256):
     def require(ok, reason):
@@ -23,7 +26,16 @@ def inspect(decoded, transferred, expected_sha256):
         require(decoded[off:off+12] == TAG, "missing model tag")
     sp, reset = struct.unpack_from("<II", decoded)
     require(0x20000000 < sp <= RAM_TOP and sp % 8 == 0, "invalid stack")
-    require(reset & 1 and BASE + 0x800 <= (reset & ~1) < BASE + len(decoded)-1, "invalid reset vector")
+    def valid_handler(value):
+        # Thumb handler address must contain at least one whole halfword in
+        # this decoded application. Range is not proof of executable code.
+        return value & 1 and BASE + 0x800 <= (value & ~1) < BASE + len(decoded)-1
+    require(valid_handler(reset), "invalid reset vector")
+    vectors = struct.unpack_from("<16I", decoded)
+    for index in CORE_REQUIRED:
+        require(valid_handler(vectors[index]), "invalid core exception vector")
+    for index in CORE_RESERVED:
+        require(vectors[index] == 0, "reserved core vector is nonzero")
     padded = (len(decoded) + BLOCK - 1) // BLOCK * BLOCK
     require(len(transferred) == padded, "unexpected transferred size or stock padding")
     require(transferred[:len(decoded)] == decoded and transferred[len(decoded):] == b"\xff" * (padded-len(decoded)), "transferred content mismatch")
@@ -33,4 +45,5 @@ def inspect(decoded, transferred, expected_sha256):
             "transfer_end_exclusive": BASE+padded, "reference_erase_end_exclusive": erase_end,
             "decoded_sha256": expected_sha256,
             "transfer_sha256": hashlib.sha256(transferred).hexdigest(),
-            "flash_authorized": False}
+            "core_exception_vectors_checked": True, "external_irq_vectors_checked": False,
+            "handler_execution_verified": False, "flash_authorized": False}

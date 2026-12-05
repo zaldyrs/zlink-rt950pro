@@ -1,10 +1,10 @@
 {
   "date": "2026-12-05",
-  "scope": "Rust verified in CI at base commit; Python tested locally with recovery verifier modifications",
-  "base_commit": "6ae997debb9ebb78d999406c6afd8fda792356dc",
+  "scope": "local full test of combined branch after replaying preflight changes onto remote RX safety commits",
+  "base_commit": "39633073ee6ab83f9247584865b874c5741b189c",
   "automated": {
-    "rust_passed": 210,
-    "python_passed": 36,
+    "rust_passed": 212,
+    "python_passed": 40,
     "failed": 0,
     "skipped": 0
   },
@@ -64,17 +64,21 @@
     "native_ui_after_read": {
       "passed": 2,
       "total": 2
+    },
+    "core_vector_rejection_cases": {
+      "passed": 43,
+      "total": 43
     }
   },
   "suite_durations_seconds": {
-    "rust_unit_previous_ci": 0.14,
-    "rust_cycle_observer_integration_previous_ci": 0.0,
-    "rust_native_binding_integration_previous_ci": 0.0,
-    "rust_tx_policy_integration_previous_ci": 0.0,
-    "python_partial": 0.062,
-    "python_calibration": 0.178,
-    "python_elf": 0.232,
-    "python_qualification_report": 0.0
+    "rust_unit": 0.1,
+    "rust_cycle_observer_integration": 0.0,
+    "rust_native_binding_integration": 0.01,
+    "rust_tx_policy_integration": 0.0,
+    "python_partial": 0.071,
+    "python_calibration": 0.259,
+    "python_elf": 0.298,
+    "python_qualification_report": 0.001
   },
   "native_arm_build": "pass",
   "reference_elf_invalid_model_tags": "pass",

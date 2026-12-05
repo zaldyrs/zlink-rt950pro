@@ -76,3 +76,14 @@ aliased calibration paths and inconsistent saved post-recovery evidence. It
 prints no private hashes, CRCs or raw bytes. Its successful result is not a
 new radio read, marker-content verification, package signature verification or
 proof of restore from an interrupted application. Do not use failed backups.
+
+## Core exception-vector preflight (2026-12-05)
+
+The offline decoded/BTF preflight now requires each non-reserved Cortex-M core
+exception handler to be a Thumb address whose first full halfword lies inside
+the decoded application code range. Reserved core entries must be zero. This
+rejects obvious jumps into the bootloader, protected marker and malformed
+addresses, even if the package and decoded hashes match. The check does not
+verify instruction semantics, external IRQ vectors, actual memory mapping,
+stack use, physical fault behavior or authorization. Synthetic tests only;
+the current ARM experiments retain invalid tags and are not flashable.

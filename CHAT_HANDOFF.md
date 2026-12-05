@@ -234,3 +234,8 @@ is 16 bytes, and the recovery package matches its recorded checksum. This is
 not a new signature verification, marker-content check, live radio read or
 proof of restoration from a broken Z-Link image. Private values stay local.
 See FIRST_DIAGNOSTIC_GATE.md and the current normal-chat handoff.
+
+Package preflight now validates core exception handler address range/Thumb bit
+and reserved-zero entries in synthetic decoded/BTF fixtures. It does not check
+external IRQ vectors, instruction correctness or hardware fault behavior.
+See the latest normal-chat handoff for the verified code/CI revision.
