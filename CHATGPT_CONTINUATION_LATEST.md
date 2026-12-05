@@ -39,6 +39,16 @@ pushed, deployed or tested anything without the corresponding evidence.
 
 ## Project direction and limitations
 
+On 2026-12-06 the pinned Ferrite v0.9.10 source was compared with Z-Link at
+`68cb102`. Read [the comparison](docs/FERRITE_V0910_COMPARISON.md) before the
+next iteration. It identifies a reset-ordering review: unsupported handoff
+spins before the candidate requests RF-off, and accepted handoffs isolate DMA
+and quiesce interrupts before that request. This is an unresolved safety gap;
+do not reorder blindly or treat the current diagnostic as an installable image.
+Rust workspace host tests and 26 browser tests passed locally during the audit;
+no device test or firmware change was made. The CI link above remains the
+last tested code CI, not a new CI run for this documentation-only comparison.
+
 Z-Link OS is an **independent firmware implementation**. Ferrite is a hardware
 and protocol reference, not the Z-Link runtime. Do not merge the Ferrite overlay
 branch into this branch. The pinned Ferrite v0.9.10 reference is
