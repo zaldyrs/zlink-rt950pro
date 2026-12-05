@@ -50,3 +50,13 @@ and pinned reference checks are recorded in [recovery materials](RECOVERY_MATERI
 The upstream backup workflow can load a reader image via the bootloader. A
 reader's data access being read-only does not establish that installing the
 reader leaves the existing application untouched; it was not run here.
+
+### Follow-up read-only link check — 2026-12-05
+
+With the user reporting the radio ready, the CH340 cable appeared on COM14.
+A Ferrite protocol-1 `HELLO` returned `v0.9.10`, TX build. A single-byte
+`DATA_READ` request in the settings area succeeded; the byte's value was not
+recorded. The serial connection was then closed. This checks the identification
+and a limited read path only: it is not a data export, calibration backup,
+restore test or proof of device recovery. No earlier backup file was used,
+and no firmware image was installed or flash-write request sent.
