@@ -18,6 +18,22 @@ export function nextStationId(stations, selectedId) {
   return stations[(index + 1) % stations.length].id;
 }
 
+// Selection is ephemeral; deletions and imports can invalidate the selected ID.
+export function memoryScreen(memories, selectedId) {
+  if (!Array.isArray(memories) || memories.length === 0) return { selectedId: "", start: 0, rows: [] };
+  const index = Math.max(0, memories.findIndex((memory) => memory.id === selectedId));
+  const start = Math.floor(index / 6) * 6;
+  return { selectedId: memories[index].id, start, rows: memories.slice(start, start + 6) };
+}
+
+export function stepMemorySelection(memories, selectedId, direction) {
+  if (![-1, 1].includes(direction)) throw new RangeError("Invalid memory direction.");
+  const screen = memoryScreen(memories, selectedId);
+  if (!screen.selectedId) return "";
+  const index = memories.findIndex((memory) => memory.id === screen.selectedId);
+  return memories[(index + direction + memories.length) % memories.length].id;
+}
+
 // Out-of-range stations are excluded, not falsely drawn on the outer ring.
 // Heading mode is an explicitly simulated 38-degree heading.
 export function radarMarkers(stations, rangeKm, orientation) {

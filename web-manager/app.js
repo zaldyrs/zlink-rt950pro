@@ -1,7 +1,7 @@
 import { mountSpectrum } from "./spectrum-ui.js?v=zlink-build";
 import { mountAudioLab } from "./audio-ui.js?v=zlink-build";
 import { stationGeometry, dopplerEstimate } from "./navigation.js?v=zlink-build";
-import { nextRadarRange, nextStationId, radarMarkers, SCREEN_MODES } from "./screen-model.js?v=zlink-build";
+import { nextRadarRange, nextStationId, radarMarkers, memoryScreen, stepMemorySelection, SCREEN_MODES } from "./screen-model.js?v=zlink-build";
 import { waterfallColor, SPANS_HZ } from "./spectrum.js?v=zlink-build";
 
 export const APP_VERSION = "0.6.0-alpha.0";
@@ -231,6 +231,7 @@ function boot() {
   let spectrumSnapshot = null;
   let spectrum = null;
   let editingMemoryId = null;
+  let selectedMemoryId = "";
   const byId = (id) => document.getElementById(id);
   const activeProfile = () => state.profiles.find((profile) => profile.id === state.activeProfile) || state.profiles[0];
   const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -295,11 +296,13 @@ function boot() {
     const value = (input, suffix = "") => input === undefined || input === null || input === "" ? "—" : `${escapeHtml(input)}${suffix}`;
     const markers = radarMarkers(state.aprs.stations, state.radar.rangeKm, state.radar.orientation);
     const plotted = markers.map((marker) => `<circle cx="${marker.x.toFixed(1)}" cy="${marker.y.toFixed(1)}" r="${marker.id === station?.id ? 5 : 3.5}" fill="${marker.id === station?.id ? "#43f55c" : "#19c7ac"}"/>`).join("");
+    const memoryPage = memoryScreen(state.memories, selectedMemoryId);
+    selectedMemoryId = memoryPage.selectedId;
     const screen = {
       startup: { label: "STARTUP · SIMULATOR", html: `<div class="screen-boot"><svg class="screen-boot-globe" viewBox="0 0 120 60" aria-hidden="true"><g fill="none" stroke="#4edbff" stroke-width="2"><path d="M15 49a45 45 0 0 1 90 0M31 49c0-24 10-45 29-45s29 21 29 45M60 4v45M20 32h80M16 44h88"/><path d="M60 1v9M55 6h10"/></g></svg><div class="screen-boot-name">Z-Link OS</div><div class="screen-boot-version">v0.6.0</div><svg class="screen-boot-art" viewBox="0 0 224 116" aria-hidden="true"><defs><radialGradient id="boot-glow"><stop stop-color="#146a9d" stop-opacity=".8"/><stop offset="1" stop-color="#050d16" stop-opacity="0"/></radialGradient></defs><ellipse cx="112" cy="62" rx="110" ry="57" fill="url(#boot-glow)"/><path d="M0 89l28-19 13 7 18-22 22 24 18-12 21 18 25-22 17 17 15-9 15 13 18-10 14 10v22H0z" fill="#0b375b"/><path d="M0 100l24-13 21 7 25-17 25 21 20-14 19 17 24-14 21 9 22-12 23 13v19H0z" fill="#071b30"/><g fill="#0a1621" stroke="#55bce7" stroke-width="1.5"><rect x="99" y="33" width="27" height="65" rx="4"/><path d="M105 33V13M121 33V6M103 61h19v22h-19z"/><rect x="104" y="39" width="17" height="14" rx="1"/></g><g fill="#55bce7"><circle cx="107" cy="68" r="1.3"/><circle cx="113" cy="68" r="1.3"/><circle cx="119" cy="68" r="1.3"/><circle cx="107" cy="74" r="1.3"/><circle cx="113" cy="74" r="1.3"/><circle cx="119" cy="74" r="1.3"/></g></svg><div class="screen-boot-model">RT-950 Pro</div><div class="screen-boot-bar" aria-hidden="true"><span></span></div><button class="screen-boot-continue" type="button" data-screen-link="home">SIMULATOR PREVIEW · HOME</button></div>` },
       home: { label: "HOME / MAIN MENU", html: `<div class="screen-home-note">SIMULATOR · GPS unavailable<br>Choose an application</div><div class="screen-home-grid"><button data-screen-link="communication"><b>▣</b>Comm</button><button data-screen-link="receiver"><b>∿</b>Receiver</button><button data-screen-link="sat-select"><b>✦</b>Satellite</button><button data-screen-link="aprs-radar"><b>◎</b>APRS</button><button data-screen-link="settings"><b>⚙</b>Settings</button><button data-screen-link="connection"><b>▤</b>Web</button></div>` },
       communication: { label: "COMMUNICATION · VFO", html: `${state.profiles.map((p) => `<div class="screen-profile ${p.id === state.activeProfile ? "active" : ""}"><b>${p.id}</b><strong>${escapeHtml(p.frequency)}</strong><span>${escapeHtml(p.mode)}</span></div>`).join("")}<div class="screen-highlight">SIMULATED · TX OFF</div><button class="screen-nav" data-screen-link="memory" type="button">MEM · channel memory</button>` },
-      memory: { label: "CHANNEL MEMORY", html: `${state.memories.length ? state.memories.slice(0, 6).map((m, i) => `<div class="screen-memory ${i === 0 ? "selected" : ""}"><b>${String(i + 1).padStart(3, "0")}</b> <span>${escapeHtml(m.name)}</span><small>${escapeHtml(m.frequency)}</small></div>`).join("") : '<div class="screen-row">No saved channels</div>'}<p class="screen-home-note">${state.memories.length > 6 ? `Showing 6 of ${state.memories.length}. ` : ""}Edit in browser memory.</p><button class="screen-nav" data-screen-link="communication" type="button">BACK · communication</button>` },
+      memory: { label: "CHANNEL MEMORY · SIM", html: `${memoryPage.rows.length ? memoryPage.rows.map((m, i) => `<div class="screen-memory ${m.id === selectedMemoryId ? "selected" : ""}"><b>${String(memoryPage.start + i + 1).padStart(3, "0")}</b> <span>${escapeHtml(m.name)}</span><small>${escapeHtml(m.frequency)}</small></div>`).join("") : '<div class="screen-row">No saved channels</div>'}<p class="screen-home-note">${memoryPage.rows.length ? `Showing ${memoryPage.start + 1}–${memoryPage.start + memoryPage.rows.length} of ${state.memories.length}. ` : ""}Edit in browser memory.</p><button class="screen-nav" data-screen-link="communication" type="button">BACK · communication</button>` },
       scan: { label: "SCAN", html: `<div class="screen-menu selected">Synthetic seek</div><div class="screen-menu">VFO scan · unavailable</div><div class="screen-menu">Memory scan · unavailable</div><div class="screen-menu">Zone scan · unavailable</div><div class="screen-menu">Priority scan · unavailable</div><p class="screen-home-note">Only the browser sample catalog can be searched.</p>` },
       receiver: { label: "UNIVERSAL RECEIVER", html: `<div class="screen-rx-frequency">${escapeHtml(profile.frequency)}</div><div class="screen-rx-mode"><strong>${escapeHtml(profile.mode)}</strong><span>BW ${escapeHtml(profile.bandwidth)}</span></div><div class="screen-row"><span>SIGNAL</span><b>UNAVAILABLE</b></div><p class="screen-home-note">Browser preview · no RF input</p>` },
       spectrum: { label: "SPECTRUM · SYNTHETIC", html: spectrumSnapshot ? `<div class="screen-row"><span>SWEEP</span><b>${escapeHtml(spectrumSnapshot.mode)} · SIM</b></div><div class="screen-frequency">${(spectrumSnapshot.centerHz / 1_000_000).toFixed(5)}</div><div class="screen-row"><span>SPAN</span><b>${spectrumSnapshot.spanHz / 1000} kHz</b></div><svg viewBox="0 0 200 75" role="img" aria-label="Synthetic swept signal" width="200" height="75"><rect width="200" height="75" fill="#153b35"/><polyline fill="none" stroke="#c5ed5d" stroke-width="2" points="${spectrumSnapshot.samples.map((s, i) => `${(i * 2).toFixed(0)},${(72 - s.level * .68).toFixed(0)}`).join(" ")}"/></svg><div class="screen-highlight">NO LIVE RF DATA</div>` : `<div class="screen-highlight">SIMULATOR ONLY</div>` },
@@ -323,7 +326,7 @@ function boot() {
     const off = (label) => `<button type="button" disabled>${label}</button>`;
     const softkeys = {
       communication: [off("VFO"), key("MR", "memory"), key("SCAN", "scan"), key("MEM", "memory")],
-      memory: [off("EDIT"), off("ADD"), off("DEL"), key("BACK", "communication")],
+      memory: [selectedMemoryId ? action("PREV", "memory-prev") : off("PREV"), selectedMemoryId ? action("NEXT", "memory-next") : off("NEXT"), selectedMemoryId ? action("TUNE", "memory-tune") : off("TUNE"), key("BACK", "communication")],
       scan: [off("SET"), action("SEEK", "seek"), key("BACK", "communication")],
       receiver: [key("SCOPE", "spectrum"), key("WATER", "waterfall"), key("MEM", "memory"), key("MORE", "decoder")],
       spectrum: [action("SPAN", "spectrum-span"), action("MARK", "spectrum-mark"), action("TUNE", "spectrum-tune"), key("WATER", "waterfall")],
@@ -469,6 +472,19 @@ function boot() {
     if (link && SCREEN_MODES.includes(link.dataset.screenLink)) { state.screenMode = link.dataset.screenLink; save(); renderScreen(); return; }
     const button = event.target.closest("[data-screen-action]"); if (!button) return;
     switch (button.dataset.screenAction) {
+      case "memory-prev": selectedMemoryId = stepMemorySelection(state.memories, selectedMemoryId, -1); renderScreen(); return;
+      case "memory-next": selectedMemoryId = stepMemorySelection(state.memories, selectedMemoryId, 1); renderScreen(); return;
+      case "memory-tune": {
+        const memory = state.memories.find((item) => item.id === selectedMemoryId);
+        if (!memory || !spectrum) return;
+        const profile = validateProfile({ ...activeProfile(), frequency: memory.frequency, mode: memory.mode });
+        if (!profile) { setStatus("Channel cannot be recalled in this simulator."); return; }
+        const oldProfiles = state.profiles, oldMode = state.screenMode;
+        state.profiles = state.profiles.map((item) => item.id === profile.id ? profile : item);
+        state.screenMode = "communication";
+        try { save(); } catch { state.profiles = oldProfiles; state.screenMode = oldMode; setStatus("Could not save the simulated profile; no channel was recalled."); return; }
+        spectrum.recall(memory); render(); setStatus(`Recalled ${memory.name} on simulator profile ${profile.id}.`); return;
+      }
       case "range-down": state.radar.rangeKm = nextRadarRange(state.radar.rangeKm, -1); break;
       case "range-up": state.radar.rangeKm = nextRadarRange(state.radar.rangeKm, 1); break;
       case "orientation": state.radar.orientation = state.radar.orientation === "north" ? "heading" : "north"; break;

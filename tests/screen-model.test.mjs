@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { nextRadarRange, nextStationId, radarMarkers, SCREEN_MODES } from "../web-manager/screen-model.js";
+import { nextRadarRange, nextStationId, radarMarkers, memoryScreen, stepMemorySelection, SCREEN_MODES } from "../web-manager/screen-model.js";
 
 test("radar range steps clamp at both ends", () => {
   assert.equal(nextRadarRange(0.5, -1), 0.5);
@@ -25,4 +25,17 @@ test("station selection cycles and handles missing or empty selections", () => {
   assert.equal(nextStationId(stations, "b"), "a");
   assert.equal(nextStationId([], "a"), "");
   assert.ok(SCREEN_MODES.includes("aprs-radar") && SCREEN_MODES.includes("sat-track"));
+});
+
+test("memory selection pages through all channels, wraps, and recovers after deletion", () => {
+  const memories = Array.from({length: 8}, (_, i) => ({id: `m${i}`}));
+  assert.deepEqual(memoryScreen([], "m0"), {selectedId: "", start: 0, rows: []});
+  assert.equal(stepMemorySelection([], "", 1), "");
+  assert.equal(memoryScreen(memories, "deleted").selectedId, "m0");
+  assert.equal(memoryScreen(memories, "m6").start, 6);
+  assert.deepEqual(memoryScreen(memories, "m6").rows.map((m) => m.id), ["m6", "m7"]);
+  assert.equal(stepMemorySelection(memories, "m5", 1), "m6");
+  assert.equal(stepMemorySelection(memories, "m7", 1), "m0");
+  assert.equal(stepMemorySelection(memories, "m0", -1), "m7");
+  assert.throws(() => stepMemorySelection(memories, "m0", 0), RangeError);
 });

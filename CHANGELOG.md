@@ -5,6 +5,8 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Add paged channel selection and simulated recall from the radio preview;
+  recall changes the active browser profile and synthetic spectrum only.
 - Add an approved-style startup screen preview with a simulator-only Home
   control; the illustrated progress bar is not radio boot progress.
 - Add a host-tested startup executor with an abstract backend and fail-stop

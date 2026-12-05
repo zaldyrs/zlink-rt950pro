@@ -38,6 +38,7 @@
 | 2026-12-05 | Connected Ferrite read-only link | Pass, limited | CH340 COM14: protocol-1 HELLO reported v0.9.10 TX; a one-byte settings-area `DATA_READ` succeeded without retaining the value. No backup, flash write or restore test. |
 | 2026-12-05 | Independent startup executor | Pass, host only | Offline Rust test: 8 passed, including ordered execution and each injected failure with both inhibit-retry outcomes; offline `cargo check` and formatting check passed. No board backend or hardware test. |
 | 2026-12-05 | Startup preview | Pass, browser preview | 24 web tests passed; in Edge, BOOT opened the illustrated screen and the Home control returned to the main menu. Visual comparison was informal; no screenshot acceptance or radio boot test. |
+| 2026-12-05 | Channel memory preview | Pass, simulator only | 25 web tests passed, including empty, deleted and multi-page selections. In Edge, NEXT selected the second channel and TUNE updated the simulated profile and spectrum to 144.39000 MHz. No radio access. |
 | 2026-12-04 | Hardware/USB/flashing | Not run by design | No hardware interaction is in scope for M0. |
 
 ## Test policy
