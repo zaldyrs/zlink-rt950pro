@@ -5,6 +5,8 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Add a host-tested startup executor with an abstract backend and fail-stop
+  inhibit retry; no physical board backend or installable image is provided.
 - Record the user's selection of the official, separately stored Ferrite
   0.9.10 release as a fallback candidate; failed candidates remain excluded.
 - Add an independent host-only startup model with ordered initialization,

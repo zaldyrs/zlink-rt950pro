@@ -29,6 +29,14 @@ operate a radio. Likewise, the model cannot enforce what runs before it starts,
 prevent a disconnected or defective peripheral from transmitting, or handle
 an actual reset, brownout, panic or watchdog.
 
+The independent `StartupBackend` interface and `run_startup` executor run the
+same action model. With a simulated backend, the executor runs actions in order;
+on a failure it attempts `ReassertTxInhibit` once, stops and reports both the
+original error and any retry error. Tests inject failure at every step and on
+the retry. There is no physical backend: an implementation could misreport a
+result or perform unsafe work, and the model does not handle pre-runtime or
+panic behavior. These host results do not establish transmitter safety.
+
 ## Before board integration
 
 - Establish the original bootloader, calibration and protected-memory

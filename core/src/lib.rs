@@ -6,6 +6,7 @@
 //! image. Transmit is intentionally unavailable in this milestone.
 
 pub mod startup;
+pub mod startup_runner;
 
 /// A UI profile identifier; it does not imply a physical receiver allocation.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
