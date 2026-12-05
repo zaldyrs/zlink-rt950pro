@@ -1,3 +1,5 @@
+> **Superseded implementation strategy:** use the actual pinned Ferrite baseline for RX/TX, per [FERRITE_BASELINE.md](FERRITE_BASELINE.md). The independent experiments below remain historical and non-installable. No hardware action.
+
 # RX/TX staged delivery and first-flash decision
 
 User reports antenna connected and asks to prepare both RX and TX. This

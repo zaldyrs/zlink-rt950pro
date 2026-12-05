@@ -1,3 +1,5 @@
+> **Baseline pivot:** independent diagnostic ELF is no longer the intended first installation. See [FERRITE_BASELINE.md](FERRITE_BASELINE.md). Its invalid tags remain; all device-specific backup and physical safety constraints still apply.
+
 # First diagnostic flash — evidence gate
 
 Status: BLOCKED. No installable image or radio action authorized by this file.

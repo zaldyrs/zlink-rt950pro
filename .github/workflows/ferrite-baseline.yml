@@ -1,0 +1,65 @@
+name: Ferrite pinned baseline verification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/ferrite-baseline.yml'
+      - 'docs/FERRITE_BASELINE.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    name: Baseline ${{ matrix.check }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [host, rx, tx]
+    env:
+      CARGO_TERM_COLOR: never
+      FERRITE_OFFICIAL: ""
+      BASELINE_SHA: b5fd2a7baa71a3cea2b58ac99e045617849b8c73
+    steps:
+      - name: Obtain exact upstream source for research validation
+        uses: actions/checkout@v4
+        with:
+          repository: FerriteFW/ferrite
+          ref: b5fd2a7baa71a3cea2b58ac99e045617849b8c73
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify source and version
+        run: |
+          test "$(git rev-parse HEAD)" = "$BASELINE_SHA"
+          grep -Fx 'version = "0.9.10"' Cargo.toml
+          test -f LICENSE.md
+          test -f TRADEMARKS.md
+          test -z "$(git status --porcelain)"
+      - name: Install upstream build prerequisites
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends binutils-arm-none-eabi pkg-config libx11-dev libxkbcommon-dev libwayland-dev libxcursor-dev libxrandr-dev libxi-dev
+          rustup toolchain install
+          rustc -V
+      - name: Host regression tests
+        if: matrix.check == 'host'
+        run: |
+          cargo test --locked -p ferrite-core -p ferrite-radio -p ferrite-app -p ferrite-store
+          cargo test --locked -p uradio-bus -p bk4829 -p si4732 -p st7789 -p w25q -p keypad -p nmea --all-features
+          python3 -m unittest tools/test_ffw.py
+      - name: Build unchanged baseline RX or TX ELF
+        if: matrix.check != 'host'
+        run: |
+          if [ "${{ matrix.check }}" = tx ]; then
+            cargo fw --locked --features tx
+          else
+            cargo fw --locked
+          fi
+          python3 tools/slowcheck.py
+          python3 tools/stackcheck.py
+          arm-none-eabi-size target/thumbv7em-none-eabihf/release/ferrite
+          sha256sum target/thumbv7em-none-eabihf/release/ferrite
+      - name: Record verification scope
+        if: always()
+        run: |
+          echo 'Unmodified upstream source verification only. No radio connection, package generation, signing, artifact upload or flash.' >> "$GITHUB_STEP_SUMMARY"

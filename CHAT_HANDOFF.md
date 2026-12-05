@@ -1,3 +1,7 @@
+# Current strategy — supersedes independent first-flash path
+
+Use pinned Ferrite v0.9.10 as actual baseline. See [FERRITE_BASELINE.md](docs/FERRITE_BASELINE.md). Independent candidates below are historical research, not planned first installation. No flash or release.
+
 # Z-Link OS RT-950 Pro — handoff for ChatGPT
 
 Status snapshot: 5 December 2026. Project code was at commit `669efe4` when
