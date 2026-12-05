@@ -20,6 +20,20 @@ selection `#19C7AC` → `0x1E35`, text `#FFFFFF` → `0xFFFF`, secondary
 `0x1479`, warning `#FFC857` → `0xFE4A`, error `#FF4545` → `0xFA28`.
 Browser CSS colors are not proof of display output.
 
+## Independent display foundation
+
+The independent `no_std` core provides RGB888-to-RGB565 conversion and a
+caller-owned, stride-aware drawing surface for pixels and clipped rectangles.
+It can use a small tile and allocates no framebuffer. A full 240 × 320 RGB565
+buffer alone needs 153,600 bytes (150 KiB), more than the upstream reference's
+96 KiB linker allocation; neither that allocation nor total physical SRAM has
+been independently measured on this unit. Tile size, available RAM and display
+transfer strategy remain design and measurement work.
+
+This is not a panel driver or an implementation of the approved screens. It
+does not define wire byte order, access hardware, render text or prove the
+physical display's colors, timing or layout.
+
 ## Comparison against the original composite
 
 | Reference | Current implementation | Remaining acceptance work |

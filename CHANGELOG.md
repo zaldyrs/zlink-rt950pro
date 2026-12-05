@@ -5,6 +5,8 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Add a host-tested RGB565 drawing surface with caller-owned tile buffers and
+  clipped rectangles; no display driver or physical screen output is provided.
 - Cross-compile the independent `no_std` core library for the candidate
   Cortex-M4F Rust target locally and in CI; this does not link an application
   or produce firmware.

@@ -9,6 +9,10 @@ backend, stopping and reporting the original and inhibit-retry errors after a
 failure. See [startup safety](../docs/STARTUP_SAFETY.md). No board,
 device transport, flash storage or RF driver exists.
 
+The `surface` module draws RGB565 pixels and clipped rectangles into a
+caller-provided buffer. It can operate on tiles and does not allocate a full
+screen or implement a display driver. See [display foundation](../docs/UI_DESIGN_SPEC.md#independent-display-foundation).
+
 Run `cargo test --workspace --locked --offline` from the repository root.
 Passing host tests does not prove the transmitter is electrically disabled.
 The library also has a [candidate ARM target check](../docs/TARGET_BUILD.md);
