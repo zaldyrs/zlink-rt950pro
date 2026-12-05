@@ -95,8 +95,8 @@ impl<P:Pins> Probe<P>{
     /// prepare_muted_nfm; no generic power control exposed. External PA and
     /// TX paths must remain inhibited. This is not a hardware safety claim.
     pub fn sample_muted_nfm(&mut self,chip:Chip,low:u16,high:u16)->Result<u16,Error<P::Error>>{
-        self.prepare_muted_nfm(chip,low,high)?;
         let result=(||{
+            self.prepare_muted_nfm(chip,low,high)?;
             for v in [0x0200,0xbff1] {
                 let frame=rx_wire::bk_rx_write_frame(0x30,v).map_err(Error::Protocol)?;
                 self.write_frame(chip,frame,0x30,v)?;
@@ -186,6 +186,15 @@ mod tests{
         for word in [0x0200u32,0xbff1,100,0]{append(&mut f,word<<1);}
         let mut p=Probe::new(f);p.identify(Chip::One).unwrap();
         assert_eq!(p.sample_muted_nfm(Chip::One,0x1234,0x56),Ok(100));
+        assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
+    }
+    #[test]fn preparation_failure_still_attempts_power_off(){
+        let mut f=Fake::default();
+        // Identify, first off readback, rejected inherited mode, final off readback.
+        for word in [0x4829u32,0x4829,0,1,0]{append(&mut f,word<<1);}
+        let mut p=Probe::new(f);p.identify(Chip::Zero).unwrap();
+        assert_eq!(p.sample_muted_nfm(Chip::Zero,1,2),Err(Error::Protocol(rx_wire::Error::Forbidden)));
+        assert_eq!(p.pins.at,5*17);
         assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
     }
     #[test]fn inconsistent_alignment_not_accepted(){
