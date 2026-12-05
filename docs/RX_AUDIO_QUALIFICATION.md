@@ -43,3 +43,16 @@ not proof of PLL lock. This binding is not connected to a persistent native
 application loop. The ELF remains non-installable with invalid model tags.
 Physical test counts and measurements remain zero/not run. No audio path,
 watchdog, RF output or recovery behavior has been physically qualified.
+
+## Silent native session binding (2026-12-05)
+
+An offline-only ARM candidate now binds the existing receive session to the
+BK and SI GPIO transports. It accepts one supported plan, runs 1-16 samples
+using synthetic tick values, and attempts shutdown and board isolation. It
+rejects amplifier enable, source unmute, and nonzero volume. The target binding
+has only been ARM-compiled; core session behavior is exercised with mocks.
+Synthetic ticks are not calibrated time, readback is not PLL lock, and a
+software shutdown attempt does not prove the electrical receiver is off. It
+is not a continuous native event loop or an installable image. Actual TX
+inhibit, amplifier polarity, RF reception, audio and watchdog behavior are not
+verified on a device. GPIO preparation failures require further review.

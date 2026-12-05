@@ -121,12 +121,18 @@ pub extern "C" fn candidate_board_prepare() -> u32 {
     if zlink_core::reference_board_control::prepare(&mut RestrictedRegisters).is_ok() {0} else {1}
 }
 
+/// Disable candidate amplifier latches without changing active RF routing.
+/// This is only register-level evidence, not verified amplifier polarity.
+pub(crate) fn speaker_disable_only()->bool {
+    zlink_core::speaker_gpio::disable(&mut RestrictedRegisters).is_ok()
+}
+
 /// Offline-only amplifier disable and output-latch verification.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".offline_candidate")]
 pub extern "C" fn candidate_speaker_off() -> u32 {
     if candidate_rf_off_mmio()!=0 {return 1;}
-    if zlink_core::speaker_gpio::disable(&mut RestrictedRegisters).is_ok(){0}else{2}
+    if speaker_disable_only(){0}else{2}
 }
 
 /// Candidate shutdown. Reassert inhibit before releasing power hold.

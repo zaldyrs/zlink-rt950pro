@@ -13,9 +13,9 @@ fn config(mask:u32,value:u32)->Result<(),()>{
     write(E+4,(read(E+4)&!mask)|value);
     if read(E+4)&mask==value{Ok(())}else{Err(())}
 }
-struct Wire;
+pub(crate) struct Wire;
 impl Wire{
-    fn prepare()->Result<Self,()>{
+    pub(crate) fn prepare()->Result<Self,()>{
         write(CRM,read(CRM)|(1<<6));
         if read(CRM)&(1<<6)==0{return Err(());}
         level(CS,true);level(CLK,false);

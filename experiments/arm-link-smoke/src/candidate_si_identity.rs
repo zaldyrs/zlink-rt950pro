@@ -12,14 +12,14 @@ fn config(addr:usize,mask:u32,v:u32)->Result<(),()>{
     write(addr,(read(addr)&!mask)|v);
     if read(addr)&mask==v{Ok(())}else{Err(())}
 }
-struct Lines;
+pub(crate) struct Lines;
 impl Lines{
     /// Check the GPIO output latch and mode, not electrical reset voltage.
-    fn hold_reset()->bool{
+    pub(crate) fn hold_reset()->bool{
         level(A,1<<6,false);
         config(A,0xf<<24,2<<24).is_ok()&&read(A+0x0c)&(1<<6)==0
     }
-    fn prepare()->Result<Self,()>{
+    pub(crate) fn prepare()->Result<Self,()>{
         write(CRM,read(CRM)|(3<<2));
         if read(CRM)&(3<<2)!=3<<2{return Err(());}
         // Hold SI reset low while setting bus output latches to released.

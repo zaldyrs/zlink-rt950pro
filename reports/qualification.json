@@ -1,9 +1,9 @@
 {
   "date": "2026-12-05",
   "scope": "local test of modified working tree before commit",
-  "base_commit": "086ca134f0aed09cd9f76d43bc58e891995b95de",
+  "base_commit": "aef585d1ea9d2dad0af428bbffd8e8bc9d6c8901",
   "automated": {
-    "rust_passed": 168,
+    "rust_passed": 170,
     "python_passed": 31,
     "failed": 0,
     "skipped": 0
@@ -25,9 +25,9 @@
   "suite_durations_seconds": {
     "rust": 0.1,
     "python_partial": 0.069,
-    "python_calibration": 0.251,
-    "python_elf": 0.039,
-    "python_qualification_report": 0.0
+    "python_calibration": 0.357,
+    "python_elf": 0.049,
+    "python_qualification_report": 0.001
   },
   "native_arm_build": "pass",
   "reference_elf_invalid_model_tags": "pass",
@@ -40,9 +40,9 @@
   "flash": "not_performed",
   "release_decision": "no_go",
   "blockers": [
-    "Native continuous RX loop not integrated or physically tested",
-    "Audio routing, amplifier polarity and safe speaker source unverified",
-    "Hardware safety timing, watchdog, protected memory and recovery compatibility unqualified",
+    "Native continuous RX loop and watchdog not integrated or physically tested",
+    "Native silent session binding compiled only; GPIO polarity, RF timing and amplifier routing unverified",
+    "Hardware startup, protected memory, image envelope and recovery compatibility unqualified",
     "Exact independent hardware image and explicit flash authorization absent"
   ]
 }

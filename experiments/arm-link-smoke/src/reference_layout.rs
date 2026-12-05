@@ -17,6 +17,7 @@ mod candidate_bk_probe;
 mod candidate_si_identity;
 mod candidate_rx_route;
 mod candidate_muted_monitor;
+mod candidate_rx_session;
 
 core::arch::global_asm!(
     ".syntax unified",

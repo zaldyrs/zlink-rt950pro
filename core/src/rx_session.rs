@@ -147,6 +147,22 @@ mod tests{
         assert!(!s.tick(40).unwrap().audible());
         assert!(s.tick(41).unwrap().audible());
     }
+    #[test]fn zero_volume_samples_without_unmuting_or_retuning(){
+        let mut s=Session::new(Mock::default());s.start(p(),cfg(),0).unwrap();
+        for t in 0..=100 {let d=s.tick(t).unwrap();assert!(!d.audible());}
+        assert_eq!(s.backend.calls.iter().filter(|&&c|c==4).count(),1);
+        assert_eq!(s.backend.calls.iter().filter(|&&c|c==8).count(),101);
+        assert!(!s.backend.calls.contains(&6));assert!(!s.backend.calls.contains(&7));
+        s.stop().unwrap();assert!(s.backend.calls.ends_with(&[1,2,3]));
+    }
+    #[test]fn muted_retune_stops_old_receiver_before_starting_new_one(){
+        let mut s=Session::new(Mock::default());s.start(p(),cfg(),0).unwrap();
+        s.tick(0).unwrap();s.tick(1).unwrap();
+        s.start(p(),cfg(),0).unwrap();
+        assert!(s.backend.calls.ends_with(&[1,2,3,4,5]));
+        assert_eq!(s.backend.calls.iter().filter(|&&c|c==4).count(),2);
+        assert!(!s.backend.calls.contains(&6));assert!(!s.backend.calls.contains(&7));
+    }
     #[test]fn amp_failure_latches_and_attempts_shutdown(){
         let mut s=Session::new(Mock{fail:7,..Mock::default()});
         s.start(p(),cfg(),40).unwrap();s.tick(0).unwrap();

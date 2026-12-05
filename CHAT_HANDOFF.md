@@ -168,3 +168,11 @@ CI run 47511568890 passed for commit 086ca134f0aed09cd9f76d43bc58e891995b95de
 and uploaded a machine-readable qualification report. A follow-up latches BK
 session faults even if cleanup appears successful; if cleanup fails, board
 isolation is still essential and cannot be inferred from software tests.
+
+Offline native session continuation: the target now has a bounded silent
+`candidate_rx_session` binding to the BK and SI transports. It is compiled
+into the invalid-tagged reference ELF, not called from reset; its synthetic
+ticks do not represent measured milliseconds. It cannot enable audio. The
+concrete MMIO binding is not executed by the host tests or on the radio.
+Continuous RX, clock/watchdog, physical amplifier mapping, recoverable package
+and explicit exact-image authorization remain open before physical flashing.
