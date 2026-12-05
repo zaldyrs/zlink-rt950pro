@@ -137,6 +137,11 @@ frequency/power calibration evidence, and separate controlled RF bench tests.
 
 ## Most useful next work
 
+Offline package review of the guarded boot-stop ELF measured 65 hypothetical
+1 KiB blocks, spanning 0x08003000 to 0x08013400 exclusive. The production
+preflight rejected its invalid model tags. This is a padded software extent,
+not a measured bootloader erase map. All 56 Python experiment tests passed.
+
 The strengthened boot diagnostic verifier passed push CI at `4333f8f`
 (https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47566346317).
 

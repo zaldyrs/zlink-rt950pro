@@ -7,8 +7,10 @@ only. No model-tag replacement, serial port or firmware output.
 import hashlib
 import json
 import struct
+import sys
+from pathlib import Path
 from verify_reference_layout import APP, MARKER, ELF, inspect
-from preflight_decoded import inspect as decoded_preflight
+from preflight_decoded import BLOCK, inspect as decoded_preflight
 
 def extract_guarded(data):
     inspect(data)
@@ -32,7 +34,9 @@ def extract_guarded(data):
 
 def report(data):
     decoded=extract_guarded(data)
-    padded=decoded+b"\xff"*((-len(decoded))%1024)
+    padded=decoded+b"\xff"*((-len(decoded))%BLOCK)
+    if APP + len(padded) > MARKER:
+        raise ValueError("padded extent overlaps protected marker")
     sha=hashlib.sha256(decoded).hexdigest()
     # The production-oriented preflight MUST reject the guarded experiment.
     try: decoded_preflight(decoded,padded,sha)
@@ -40,6 +44,9 @@ def report(data):
         if str(exc)!="missing model tag": raise
     else: raise ValueError("guarded image unexpectedly accepted")
     return {"offline_only":True,"flash_authorized":False,"bytes":len(decoded),
-            "sha256":sha,"padded_bytes":len(padded),"invalid_tags_preserved":True}
+            "sha256":sha,"padded_bytes":len(padded),"invalid_tags_preserved":True,
+            "application_start":hex(APP),"padded_end_exclusive":hex(APP+len(padded)),
+            "protected_marker_start":hex(MARKER),"hypothetical_blocks":len(padded)//BLOCK}
 if __name__=="__main__":
-    print(json.dumps(report(ELF.read_bytes()),sort_keys=True))
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else ELF
+    print(json.dumps(report(path.read_bytes()),sort_keys=True))
