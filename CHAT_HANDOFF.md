@@ -1,3 +1,7 @@
+> For the current normal-ChatGPT continuation, use
+> [CHATGPT_CONTINUATION_LATEST.md](CHATGPT_CONTINUATION_LATEST.md).
+> Older sections below are historical and may refer to superseded branches.
+
 # Active direction — independent Z-Link OS
 
 See [INDEPENDENT_DIRECTION.md](docs/INDEPENDENT_DIRECTION.md). This supersedes any earlier proposal to reuse Ferrite runtime. No physical flash authorized.
