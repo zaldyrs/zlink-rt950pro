@@ -14,11 +14,16 @@ fn config(addr:usize,mask:u32,v:u32)->Result<(),()>{
 }
 struct Lines;
 impl Lines{
+    /// Check the GPIO output latch and mode, not electrical reset voltage.
+    fn hold_reset()->bool{
+        level(A,1<<6,false);
+        config(A,0xf<<24,2<<24)&&read(A+0x0c)&(1<<6)==0
+    }
     fn prepare()->Result<Self,()>{
         write(CRM,read(CRM)|(3<<2));
         if read(CRM)&(3<<2)!=3<<2{return Err(());}
         // Hold SI reset low while setting bus output latches to released.
-        level(A,1<<6,false);config(A,0xf<<24,2<<24)?;
+        if !Self::hold_reset(){return Err(());}
         level(B,(1<<6)|(1<<7),true);
         // GPIO output open-drain, candidate moderate speed.
         config(B,0xff<<24,0x66<<24)?;
@@ -50,8 +55,8 @@ pub extern "C" fn candidate_si_identity(am:bool)->u32{
     let Ok(lines)=Lines::prepare()else{return 2;};
     let mut si=Si::new(Wire::new(lines));
     let ok=si.power_up(if am{RxMode::Am}else{RxMode::Wfm}).is_ok()&&si.power_down().is_ok();
-    level(A,1<<6,false);
-    if ok{0}else{3}
+    let reset=Lines::hold_reset();
+    if ok&&reset{0}else{3}
 }
 
 /// Offline isolated tune exercise. No antenna routing or speaker enable.
@@ -73,7 +78,7 @@ pub extern "C" fn candidate_si_isolated_tune(hz:u32,am:bool)->u32{
         let q=si.quality().ok()?;si.power_down().ok()?;
         Some(u32::from(q.rssi_dbuv)|(u32::from(q.snr_db)<<8)|(u32::from(q.valid)<<16))
     })();
-    level(A,1<<6,false);
+    if !Lines::hold_reset(){return 1<<31;}
     result.unwrap_or(1<<31)
 }
 
@@ -89,6 +94,7 @@ pub extern "C" fn candidate_si_monitor(hz:u32,am:bool)->u32{
     let Ok(p)=plan(f,mode,false)else{return 1<<31;};
     if p.path().receiver()!=Receiver::Si4732{return 1<<31;}
     if super::candidate_mmio::candidate_rf_off_mmio()!=0||super::candidate_mmio::candidate_board_prepare()!=0{return 1<<31;}
+    if !super::candidate_bk_probe::stop_both_isolated(){return 1<<31;}
     let Ok(lines)=Lines::prepare()else{return 1<<31;};
     let mut si=Si::new(Wire::new(lines));
     let result=(||{
@@ -102,9 +108,10 @@ pub extern "C" fn candidate_si_monitor(hz:u32,am:bool)->u32{
         }
         si.power_down().ok()?;last
     })();
-    level(A,1<<6,false);
+    let reset=Lines::hold_reset();
     let a=super::candidate_rx_route::isolate();
     let b=super::candidate_mmio::candidate_rf_off_mmio()==0;
-    if !a||!b{return 1<<31;}
+    let stopped=super::candidate_bk_probe::stop_both_isolated();
+    if !reset||!a||!b||!stopped{return 1<<31;}
     result.unwrap_or(1<<31)
 }

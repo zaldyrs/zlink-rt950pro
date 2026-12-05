@@ -37,6 +37,11 @@ impl Pins for Wire{
         for _ in 0..1200{unsafe{core::arch::asm!("nop",options(nomem,nostack,preserves_flags));}}
     }
 }
+/// Caller must establish board RF inhibit before invoking this helper.
+pub(crate) fn stop_both_isolated()->bool{
+    let Ok(wire)=Wire::prepare()else{return false;};
+    Probe::new(wire).stop_both().is_ok()
+}
 #[unsafe(no_mangle)]
 #[unsafe(link_section=".offline_candidate")]
 pub extern "C" fn candidate_bk_readonly_probe()->u32{
