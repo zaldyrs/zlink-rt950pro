@@ -1,0 +1,32 @@
+# RX-alpha board integration gates
+
+No physical target crate or flashable image exists yet. Do not flash synthetic
+ELFs, test fixtures, or library artifacts. Keep TX and all SPI writes absent.
+
+Reference sources: [pinned board roles](https://github.com/FerriteFW/ferrite/blob/b5fd2a7baa71a3cea2b58ac99e045617849b8c73/firmware/src/board.rs),
+[pinned linker map](https://github.com/FerriteFW/ferrite/blob/b5fd2a7baa71a3cea2b58ac99e045617849b8c73/firmware/memory.x),
+[pinned packaging notes](https://github.com/FerriteFW/ferrite/blob/b5fd2a7baa71a3cea2b58ac99e045617849b8c73/tools/btf.py).
+Use factual reference information only; do not copy restricted implementation.
+
+## Next hardware tasks
+
+1. Confirm MCU variant, reset state and clock/FPU configuration from manufacturer
+   documentation. Audit bootloader handoff, vector relocation and interrupt
+   state. Provide independent startup and fault handlers.
+2. Establish RF PA inhibit electrical levels from board evidence, including DAC,
+   PA gating, chip outputs, pin direction transitions and power-on defaults.
+   Do not assume a software TX flag or GPIO output is a physical guarantee.
+3. Build a minimal board backend for power hold, LCD and keys, with TX held
+   inactive. No optional GPS, BLE, RF initialization or writes on first boot.
+4. Implement SPI read transport for the observed JEDEC ID and 4 MiB capacity.
+   Verify SPI mode, chip-select timing and error behavior. Validate calibration
+   against an independently supplied local fingerprint. Do not embed private
+   data or accept an unknown fingerprint automatically.
+5. Review target ELF sections, complete vector table and reset disassembly,
+   stack/RAM use and bootloader envelope. Preserve marker and bootloader.
+6. Before installation, establish appropriate bench monitoring and recovery
+   procedure. Official reader-to-Ferrite recovery was demonstrated, but
+   recovery after a faulty Z-Link application remains untested.
+
+The current branch adds only pure, offline abstractions and synthetic tests.
+CI success is not evidence of electrical safe startup or target execution.

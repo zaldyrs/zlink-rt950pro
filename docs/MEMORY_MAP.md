@@ -13,8 +13,9 @@ describes the following. These are not authorized Z-Link write boundaries.
 | External SPI calibration | `0x00F000–0x00FFFF` per upstream audit | Preserve; no erase/write. |
 | External bootloader area | `0x300000` and above per upstream audit | Preserve; no erase/write. |
 
-No target backup, full-chip layout, image envelope, write access, recovery or
-calibration restore has been proven. A simulator JSON export is not a backup.
+Fresh full SPI/calibration backups and official reader-to-Ferrite recovery
+were demonstrated in user logs. Z-Link write access, target image execution,
+full layout semantics and restoration after erased calibration remain unproven. A simulator JSON export is not a backup.
 
 The independent core's `storage_guard` validates caller-supplied half-open
 ranges and rejects invalid configuration, protected overlap, out-of-range,
@@ -24,3 +25,7 @@ not enforce it. Reference ranges above are not authorized write permissions.
 The model also validates caller-supplied erase alignment and full-sector spans,
 and rejects page-crossing or oversized program operations. Actual flash geometry,
 driver enforcement and power-loss behavior remain unverified.
+
+RX alpha deliberately limits the candidate decoded application (including
+1 KiB transfer padding) to 0x08003000..0x080F0000, exclusive of the marker.
+This offline envelope check does not authorize programming.
