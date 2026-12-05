@@ -68,3 +68,12 @@ uses the reference 96 external interrupt count; it does not establish stack,
 privilege, VTOR, FPU, runtime data initialization or DMA state. No executable
 physical startup is established. The next gate is reviewing emitted code and
 completing a board-specific startup and power/fault design.
+
+## Diagnostic control model
+
+The core now includes reference_board_control (power hold, peripheral select,
+reset and inactive control sequencing) and panel_init (minimal ST7789 reset,
+sleep-out, RGB565 setup and configurable orientation/inversion). Both operate
+on abstract interfaces; no physical display bus or measured timing is yet
+established. Backlight stays off until the caller draws a valid frame.
+The candidate settings and reference wiring require board validation.
