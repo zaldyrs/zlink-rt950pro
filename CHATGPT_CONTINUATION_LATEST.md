@@ -144,6 +144,12 @@ frequency/power calibration evidence, and separate controlled RF bench tests.
 
 ## Reduced boot diagnostic
 
+The guarded ELF stack review found no explicit stack accesses before MSP
+initialization or in the DMA and fault routines. The current synchronous
+RF-off call chain uses 48 bytes of stack (32 bytes in the caller and 16 in
+the register writer). CPU exception stacking and actual handoff are outside
+that calculation. The linked verifier now checks the stackless stages.
+
 The latest local boot-stop build excludes the board-preparation and speaker
 entry points. The guarded ELF has 3,796 decoded bytes in four transfer
 blocks, with two reference erase pages ending at 0x08004000 exclusive.

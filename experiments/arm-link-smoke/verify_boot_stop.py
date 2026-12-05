@@ -7,12 +7,39 @@ from pathlib import Path
 from verify_reference_layout import inspect
 
 
-def verify(path):
-    inspect(path.read_bytes())
-    reset = subprocess.check_output(
-        ["arm-none-eabi-objdump", "-d", "--disassemble=candidate_native_reset", str(path)],
+def disassemble(path, symbol):
+    return subprocess.check_output(
+        ["arm-none-eabi-objdump", "-d", f"--disassemble={symbol}", str(path)],
         text=True,
     )
+
+
+def verify_stackless(disassembly, stage):
+    for line in disassembly.splitlines():
+        fields = line.split("\t")
+        if len(fields) < 3 or not re.fullmatch(r"[0-9a-f]+:", fields[0].strip()):
+            continue
+        mnemonic = fields[2].split(".")[0].lower()
+        operands = "".join(fields[3:]).split("@")[0].lower()
+        if mnemonic in {"push", "pop", "vpush", "vpop"} or re.search(r"\b(?:sp|r13)\b", operands):
+            raise ValueError(f"unexpected stack access in {stage}")
+
+
+def verify(path):
+    inspect(path.read_bytes())
+    reset = disassemble(path, "candidate_native_reset")
+    stack_setup = list(re.finditer(r"^.*:\s+[0-9a-f ]+\s+msr\s+MSP,\s*r0\s*$", reset, re.MULTILINE | re.IGNORECASE))
+    if len(stack_setup) != 1:
+        raise ValueError("expected a single MSP initialization")
+    before_stack = reset[:stack_setup[0].start()]
+    verify_stackless(before_stack, "reset before MSP initialization")
+    if "<candidate_dma_isolate>" not in before_stack or "<candidate_quiesce>" in before_stack or "<candidate_rf_off_mmio>" in before_stack:
+        raise ValueError("unexpected call placement before MSP initialization")
+    for symbol in ("candidate_dma_isolate", "candidate_fault_stop"):
+        body = disassemble(path, symbol)
+        if f"<{symbol}>:" not in body:
+            raise ValueError(f"missing disassembly for {symbol}")
+        verify_stackless(body, symbol)
     # Parse branch instructions even when objdump cannot resolve a symbol.
     # Otherwise an added indirect branch could disappear from the comparison.
     branches = re.findall(
@@ -36,10 +63,7 @@ def verify(path):
     ]
     if targets != expected:
         raise ValueError("unexpected linked boot-stop reset control flow")
-    stop = subprocess.check_output(
-        ["arm-none-eabi-objdump", "-d", "--disassemble=candidate_boot_stop", str(path)],
-        text=True,
-    )
+    stop = disassemble(path, "candidate_boot_stop")
     instructions = [line for line in stop.splitlines() if re.match(r"\s*[0-9a-f]+:", line)]
     if len(instructions) != 1 or not re.search(r"\sb(?:\.[nw])?\s+[0-9a-f]+ <candidate_boot_stop>", instructions[0]):
         raise ValueError("boot-stop label does not loop at its own entry")
