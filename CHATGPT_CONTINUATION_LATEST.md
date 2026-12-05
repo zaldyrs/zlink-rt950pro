@@ -29,9 +29,9 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `38bcf5de939c0a40a399c78d865c8ad0a38265ae`.
-- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47526127647
-  — passed 215 Rust and 40 Python tests, zero failures or skips. Both offline
+- Most recently tested code commit: `71956070866129daac087cc479fa72e84d7a93f6`.
+- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47526584558
+  — passed 217 Rust and 40 Python tests, zero failures or skips. Both offline
   ARM variants built and their invalid model tags were verified.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
@@ -119,6 +119,6 @@ external IRQ vectors, actual handler execution or physical fault safety. CI
 reception. No hardware evidence changed.
 
 
-## Verified endurance and pending audio batch
+## Verified SI audio batch and pending BK qualification
 
-CI 47526127647 passed 215 Rust and 40 Python tests on 38bcf5d, including 100 simulated watch rotations and 60 minutes of simulated sustained signal. Follow-up adds a silent native SI AM/WFM gain cycle exercise (10 cycles per mode in scripted tests), rejects invalid gain requests before I/O, restores zero gain after speaker-bench cleanup, and checks the offline native symbol. CI pending for the new batch. No audible output or physical radio test has been performed. BK audio gain, electrical amplifier mapping, verified hardware clock/watchdog and installable image remain open.
+CI 47526584558 passed 217 Rust and 40 Python tests on 7195607, including 20 muted SI gain cycles. The next batch adds offline checked BK monitoring with 64 samples per chip, six readback checks per sample (active REG30/31/38/39/47 and inactive REG30), 12 register mismatch scenarios, invalid-input rejection and native symbol verification. CI pending. No new register-write permissions, variable BK audio gain, amplifier enable, physical reception or acoustic evidence. Electrical verification and installable image remain open.

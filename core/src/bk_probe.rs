@@ -120,6 +120,17 @@ impl<P:Pins> Probe<P>{
         }
         self.active=Some(chip);Ok(())
     }
+    /// Check the active RX configuration and the other chip's off register.
+    /// Readback only, not PLL lock, calibrated gain, or electrical isolation.
+    /// Caller must perform board shutdown on any error.
+    pub fn verify_muted_nfm(&mut self,low:u16,high:u16)->Result<(),Error<P::Error>>{
+        let Some(chip)=self.active else{return Err(Error::Protocol(rx_wire::Error::Forbidden));};
+        let other=match chip{Chip::Zero=>Chip::One,Chip::One=>Chip::Zero};
+        for (c,r,expected) in [(chip,0x30,0xbff1),(chip,0x31,0),(chip,0x38,low),(chip,0x39,high),(chip,0x47,0x6042),(other,0x30,0)]{
+            if self.read(c,r)?!=expected{return Err(Error::Protocol(rx_wire::Error::Forbidden));}
+        }
+        Ok(())
+    }
     /// Read one sample without retuning. Delay is uncalibrated; no lock claim.
     /// On error attempt shutdown; board-level isolation is still mandatory.
     pub fn poll_muted_nfm(&mut self)->Result<u16,Error<P::Error>>{

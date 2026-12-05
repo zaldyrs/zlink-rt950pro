@@ -440,3 +440,42 @@ fn native_si_gain_cycle_rejects_invalid_requests_before_io(){
     }
     FIX.with(|f|assert!(f.borrow().events.is_empty()));
 }
+
+#[test]
+fn checked_bk_both_chips_complete_64_samples_without_retuning(){
+    for (hz,low,high) in [(145_500_000,0x03f0,0x00de),(433_500_000,0x77f0,0x0295)]{
+        FIX.with(|f|*f.borrow_mut()=Fixture::default());
+        id_off();bk_tune_samples(low,high,0);
+        for _ in 0..64{for word in [0xbff1,0,low,high,0x6042,0,200]{append(word);}}
+        append(0);id_off();
+        assert_eq!(candidate_rx_session::candidate_bk_checked_monitor(hz,64),64);
+        FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());
+            assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),1);
+            assert_eq!(f.events.iter().filter(|&&e|e=="amp_off").count(),66);
+            assert!(f.events.contains(&"isolate"));assert!(f.events.contains(&"si_reset"));});
+    }
+}
+#[test]
+fn checked_bk_both_chips_reject_each_mismatched_register(){
+    for (hz,low,high) in [(145_500_000,0x03f0,0x00de),(433_500_000,0x77f0,0x0295)]{
+        let expected=[0xbff1,0,low,high,0x6042,0];
+        for fault in 0..expected.len(){
+            FIX.with(|f|*f.borrow_mut()=Fixture::default());
+            id_off();bk_tune_samples(low,high,0);
+            for (i,&word) in expected.iter().enumerate().take(fault+1){append(if i==fault{word^1}else{word});}
+            append(0);id_off();
+            assert_eq!(candidate_rx_session::candidate_bk_checked_monitor(hz,2),1<<31);
+            FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());
+                assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),1);
+                assert!(f.events.contains(&"isolate"));assert!(f.events.contains(&"si_reset"));});
+        }
+    }
+}
+#[test]
+fn checked_bk_rejects_invalid_requests_before_io(){
+    FIX.with(|f|*f.borrow_mut()=Fixture::default());
+    for (hz,count) in [(145_500_000,0),(433_500_000,65),(0,1),(7_100_000,1)]{
+        assert_eq!(candidate_rx_session::candidate_bk_checked_monitor(hz,count),1<<31);
+    }
+    FIX.with(|f|assert!(f.borrow().events.is_empty()));
+}

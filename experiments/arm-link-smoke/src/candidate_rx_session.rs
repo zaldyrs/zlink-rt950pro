@@ -261,3 +261,28 @@ pub extern "C" fn candidate_si_gain_cycle(hz:u32,am:bool,percent:u8,cycles:u8)->
     let stopped=board.stop_isolate().is_ok();
     if stopped{result.unwrap_or(1<<31)}else{1<<31}
 }
+
+/// Offline checked BK monitor. One tune, bounded samples, fixed RX profile
+/// readback and inactive chip off check before each sample. Both amps off.
+/// Returns count only after cleanup, never a physical reception claim.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_bk_checked_monitor(hz:u32,count:u8)->u32{
+    if !(1..=64).contains(&count){return 1<<31;}
+    let Some(f)=FrequencyHz::new(hz)else{return 1<<31;};
+    let Ok(p)=plan(f,RxMode::Nfm,false)else{return 1<<31;};
+    if !matches!(p.path(),Path::BkVhf|Path::BkUhf){return 1<<31;}
+    let Some(t)=bk_tune(p)else{return 1<<31;};
+    let Ok(mut board)=MutedBoard::prepare()else{return 1<<31;};
+    let result=(||{
+        board.tune_muted(p).ok()?;
+        for _ in 0..count{
+            if !candidate_mmio::speaker_disable_only(){return None;}
+            board.bk.verify_muted_nfm(t.low,t.high).ok()?;
+            board.bk.poll_muted_nfm().ok()?;
+        }
+        Some(u32::from(count))
+    })();
+    let stopped=board.stop_isolate().is_ok();
+    if stopped{result.unwrap_or(1<<31)}else{1<<31}
+}
