@@ -17,3 +17,4 @@ jobs:
       - run: cargo check --workspace --locked --offline
       - run: rustup target add thumbv7em-none-eabihf
       - run: cargo check --workspace --locked --offline --target thumbv7em-none-eabihf
+      - run: cargo build --workspace --release --locked --offline --target thumbv7em-none-eabihf

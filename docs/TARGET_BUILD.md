@@ -9,15 +9,17 @@ on this unit have not been independently identified by a hardware inspection.
 
 On 2026-12-05, the project's independent, dependency-free `no_std` core passed
 the following check in WSL using Rust 1.100.1, after installing the official
-Rust target. GitHub Actions also runs this check for changes to the core.
+Rust target. The optimized core library also compiled for that target. GitHub
+Actions runs the target check and library build for changes to the core.
 
 ```sh
 rustup target add thumbv7em-none-eabihf
 cargo check --workspace --locked --offline --target thumbv7em-none-eabihf
+cargo build --workspace --release --locked --offline --target thumbv7em-none-eabihf
 ```
 
-This checks that the library type-checks for the candidate instruction-set
-target. It does **not** link an application, set a memory map or vector table,
+These commands type-check and compile a library for the candidate
+instruction-set target. They do **not** link an application, set a memory map or vector table,
 provide a reset handler, initialize the board, validate the FPU startup state,
 or produce a radio firmware image. It establishes no flash size, bootloader
 compatibility, electrical safety, radio functionality or recovery capability.

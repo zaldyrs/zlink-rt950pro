@@ -5,8 +5,9 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
-- Check the independent `no_std` core for the candidate Cortex-M4F Rust target
-  locally and in CI; this does not link or produce firmware.
+- Cross-compile the independent `no_std` core library for the candidate
+  Cortex-M4F Rust target locally and in CI; this does not link an application
+  or produce firmware.
 - Add paged channel selection and simulated recall from the radio preview;
   recall changes the active browser profile and synthetic spectrum only.
 - Add an approved-style startup screen preview with a simulator-only Home
