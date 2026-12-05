@@ -89,3 +89,10 @@ VHF path. The case now uses an unsupported BK HF path, and a simulated 99.5 MHz
 NFM gain-cycle regression was added. The combined local suite passed 226 Rust
 and 40 Python tests; both reference ARM flavors built and remained invalid-tagged.
 These are simulated receiver operations; no radio, speaker or RF was exercised.
+
+## Guarded ELF segment-mapping verification — 2026-12-06
+
+Before the fix, four mutation assertions failed because malformed load
+mappings were accepted. The verifier was corrected and seven malformed-load
+scenarios now reject. The subsequent local suite passed 226 Rust and 45 Python
+tests and both invalid-tagged ARM variants. No target execution was performed.

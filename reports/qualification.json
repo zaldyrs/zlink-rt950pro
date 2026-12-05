@@ -1,10 +1,10 @@
 {
   "date": "2026-12-06",
-  "scope": "local full test of corrected test case and simulated NFM gain regression on modified tree",
-  "base_commit": "9a818cafb70df92f016d78b8f14c95f7fa238866",
+  "scope": "local full test of guarded ELF mapping changes on the branch after the CI fix",
+  "base_commit": "9d7289e1162d291010c751b93b3f6052dbfd9427",
   "automated": {
     "rust_passed": 226,
-    "python_passed": 40,
+    "python_passed": 45,
     "failed": 0,
     "skipped": 0
   },
@@ -68,6 +68,10 @@
     "core_vector_rejection_cases": {
       "passed": 43,
       "total": 43
+    },
+    "elf_load_mapping_rejections": {
+      "passed": 7,
+      "total": 7
     }
   },
   "suite_durations_seconds": {
@@ -75,9 +79,9 @@
     "rust_cycle_observer_integration": 0.0,
     "rust_native_binding_integration": 0.01,
     "rust_tx_policy_integration": 0.0,
-    "python_partial": 0.065,
-    "python_calibration": 0.211,
-    "python_elf": 0.267,
+    "python_partial": 0.062,
+    "python_calibration": 0.186,
+    "python_elf": 0.296,
     "python_qualification_report": 0.0
   },
   "native_arm_build": "pass",
@@ -112,6 +116,5 @@
     "signature_reverified": false,
     "live_radio_checked": false,
     "future_restore_tested": false
-  },
-  "ci_failure_under_repair": "47561196064: invalid-test assumption on 99.5 MHz NFM"
+  }
 }

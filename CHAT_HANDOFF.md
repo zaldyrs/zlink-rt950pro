@@ -239,3 +239,7 @@ Package preflight now validates core exception handler address range/Thumb bit
 and reserved-zero entries in synthetic decoded/BTF fixtures. It does not check
 external IRQ vectors, instruction correctness or hardware fault behavior.
 See the latest normal-chat handoff for the verified code/CI revision.
+
+Guarded ELF verification now checks load permissions, alignment, overlap and
+section-to-segment file/address mapping. Seven synthetic malformed cases are
+rejected. This is offline ELF evidence, not bootloader or physical proof.

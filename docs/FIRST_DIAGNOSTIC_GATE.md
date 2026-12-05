@@ -87,3 +87,13 @@ addresses, even if the package and decoded hashes match. The check does not
 verify instruction semantics, external IRQ vectors, actual memory mapping,
 stack use, physical fault behavior or authorization. Synthetic tests only;
 the current ARM experiments retain invalid tags and are not flashable.
+
+## Guarded ELF load mapping check — 2026-12-06
+
+The offline reference ELF verifier now requires allocated sections to map to
+one matching load segment with consistent file and virtual offsets. It rejects
+writable or non-readable load segments, executable metadata, missing code
+execute permission, malformed alignment and overlapping file or address ranges.
+Mutation tests reproduced four prior missed cases, then passed after the fix.
+These checks verify ELF structure only, not the target bootloader's behavior,
+physical execution, stack usage, RF safety or a flashable firmware package.

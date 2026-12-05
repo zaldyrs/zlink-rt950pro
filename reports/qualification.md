@@ -1,11 +1,10 @@
 # Offline qualification snapshot — 2026-12-06
 
-The checked-in JSON describes a full local test on a modified working tree
-based on `9a818cafb70df92f016d78b8f14c95f7fa238866`. The prior CI run
-47561196064 failed due to an invalid test assumption; the corrected case and
-99.5 MHz NFM regression pass locally. A later CI result must be checked.
+The checked-in JSON describes a full local test of guarded ELF load-mapping
+changes on the branch based on documentation commit
+`9d7289e1162d291010c751b93b3f6052dbfd9427`. A later CI result must be checked.
 
-Local results: 226 Rust and 40 Python tests passed, none failed or skipped.
+Local results: 226 Rust and 45 Python tests passed, none failed or skipped.
 Amplifier fault cases: 30 initial-selection and 30 active-switch scenarios
 passed in mocked registers. Two BK polling-error shutdown scenarios passed in a
 mock. Neither proves electrical behavior. Native ARM reference ELF built and
@@ -31,3 +30,5 @@ Timing review added post-read sample-duration validation, repeated counter-enabl
 A local fresh-bundle consistency check passed for the separate SPI and calibration captures, saved post-recovery report, marker length and recorded recovery checksum. It was not a new radio read, signature verification, marker-content check or restore test.
 
 Offline preflight checks core exception-vector range, Thumb alignment and reserved-zero entries with 43 synthetic rejection cases. External IRQs and actual handler execution remain unverified.
+
+Seven synthetic ELF load-mapping rejection cases pass; this does not verify bootloader or physical behavior.
