@@ -11,9 +11,13 @@ impl Watch{
         if cfg.dwell_ms==0||cfg.hold_ms==0{return Err(Error::Timing);}
         Ok(Self{cfg,active,since:now,last:now,heard:None})
     }
-    pub fn update(&mut self,active:ProfileId,now:u64,d:Decision)->Result<Option<ProfileId>,Error>{
+    pub fn validate(&self,active:ProfileId,now:u64)->Result<(),Error>{
         if now<self.last{return Err(Error::Clock);}
         if active!=self.active{return Err(Error::UnexpectedProfile);}
+        Ok(())
+    }
+    pub fn update(&mut self,active:ProfileId,now:u64,d:Decision)->Result<Option<ProfileId>,Error>{
+        self.validate(active,now)?;
         self.last=now;
         // Hold a channel with open squelch even if volume is zero.
         if d.squelch_open{self.heard=Some(now);return Ok(None);}

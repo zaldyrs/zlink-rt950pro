@@ -80,15 +80,22 @@ impl<B:Backend> App<B>{
     }
     /// Compatibility watch path assumes instantaneous receiver reads.
     pub fn watch_tick(&mut self,watch:&mut crate::multi_watch::Watch,now:u64)->Result<Decision,Error<B::Error>>{
+        self.validate_watch(watch,now)?;
         let d=self.tick(now)?;self.apply_watch(watch,now,d,||Some(now))
     }
     /// Hardware-facing watch path checks clock after the read and schedules
     /// switches from sample completion, not the earlier request timestamp.
     pub fn watch_tick_timed(&mut self,watch:&mut crate::multi_watch::Watch,now:u64,
         mut clock:impl FnMut()->Option<u64>)->Result<Decision,Error<B::Error>>{
+        self.validate_watch(watch,now)?;
         let d=self.tick_timed(now,&mut clock)?;
         let Some(completed)=self.session.last_tick()else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
         self.apply_watch(watch,completed,d,clock)
+    }
+    fn validate_watch(&mut self,watch:&crate::multi_watch::Watch,now:u64)->Result<(),Error<B::Error>>{
+        let Some(id)=self.active else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
+        if let Err(e)=watch.validate(id,now){self.stop()?;return Err(Error::Watch(e));}
+        Ok(())
     }
     fn apply_watch(&mut self,watch:&mut crate::multi_watch::Watch,now:u64,d:Decision,after_tune:impl FnOnce()->Option<u64>)->Result<Decision,Error<B::Error>>{
         let Some(id)=self.active else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
@@ -156,7 +163,7 @@ mod tests{
     #[test]fn triple_watch_cycles_all_profiles_on_weak_signal(){
         let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
         let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
-        for t in 0..=600{
+        for t in 0..=30_000{
             assert!(!a.watch_tick(&mut w,t).unwrap().audible());
             let expected=match (t/100)%3{0=>ProfileId::A,1=>ProfileId::B,_=>ProfileId::C};
             assert_eq!(a.active(),Some(expected));
@@ -167,7 +174,7 @@ mod tests{
     #[test]fn sustained_signal_holds_profile_with_audio(){
         let mut a=app();a.select(ProfileId::A).unwrap();
         let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
-        for t in 0..=60_000{
+        for t in (0..=3_600_000).step_by(10){
             let d=a.watch_tick(&mut w,t).unwrap();
             assert_eq!(d.audible(),t>=20);
             assert_eq!(a.active(),Some(ProfileId::A));
@@ -208,6 +215,16 @@ mod tests{
         assert_eq!(a.watch_tick_timed(&mut w,80,||None),Err(Error::Session(crate::rx_session::Error::ClockUnavailable)));
         assert_eq!(a.active(),None);
         assert_eq!(a.select(ProfileId::B),Err(Error::Session(crate::rx_session::Error::Fault)));
+    }
+    #[test]fn stale_watch_is_rejected_before_clock_or_receiver_sample(){
+        let mut a=app();a.select(ProfileId::B).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+        assert_eq!(a.watch_tick_timed(&mut w,20,||panic!("stale watch sampled")),Err(Error::Watch(crate::multi_watch::Error::UnexpectedProfile)));
+        assert_eq!(a.active(),None);
+        a.select(ProfileId::A).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,50).unwrap();
+        assert_eq!(a.watch_tick_timed(&mut w,49,||panic!("reversed watch sampled")),Err(Error::Watch(crate::multi_watch::Error::Clock)));
+        assert_eq!(a.active(),None);
     }
     #[test]fn manual_selection_invalidates_old_watch(){
         let mut a=app();a.select(ProfileId::A).unwrap();

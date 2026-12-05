@@ -29,9 +29,9 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `24dd6718db9597f806743e4a30f4c605cb19281c`.
-- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47525158600
-  — passed 212 Rust and 40 Python tests, zero failures or skips. Both offline
+- Most recently tested code commit: `0075984e09707cfa4bb4c0beac80948c5ca79777`.
+- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47525561126
+  — passed 214 Rust and 40 Python tests, zero failures or skips. Both offline
   ARM variants built and their invalid model tags were verified.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
@@ -118,6 +118,7 @@ external IRQ vectors, actual handler execution or physical fault safety. CI
 47525158600 passed the combined code. Sequential watch is not simultaneous
 reception. No hardware evidence changed.
 
-## Pending native watch integration
 
-The follow-up adds a bounded silent native timed watch entry, manual selection/retune dwell reset, and two scripted integration tests. New CI pending. No physical radio execution, audio, installation or watchdog qualification. Sequential watch is not simultaneous reception.
+## Verified native watch and pending combined RX regression
+
+CI 47525561126 passed 214 Rust and 40 Python tests on 0075984, including both new native watch tests. The next batch extends the abstract RX simulation to 100 complete sequential rotations (30,001 polls) and 60 minutes of simulated sustained signal (360,001 polls), rejects stale/reversed watch state before sampling, and requires the native watch symbol in the reference ELF verifier. Follow-up CI pending. These are simulated ticks, not wall-clock radio testing. No physical evidence changed.
