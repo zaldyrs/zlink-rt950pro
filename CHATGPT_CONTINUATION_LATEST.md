@@ -29,9 +29,10 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `1e8582fd3ea294651c6c840e62f66303ff27707d`.
-- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47564673611
-  — passed 236 Rust and 45 Python tests, zero failures or skips. Both offline
+- Most recently tested code commit: `fecb2d69e706d1ee21161f50f403343114368921`.
+- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47565122105
+  — passed the independent-core workflow. Local verification passed 238 Rust
+  tests and all 56 Python experiment tests. Both offline
   ARM variants built and their invalid model tags were verified.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
@@ -118,8 +119,7 @@ frequency/power calibration evidence, and separate controlled RF bench tests.
 The offline supervisor now runs one cooperative cycle with a simulated
 backend. It checks each task's completion time, acknowledges a permitted
 feed and requests isolation when a fault occurs. Local checks passed 238
-Rust tests and ARM compilation. The CI entry above is the previous verified
-run. The next integration needs a trustworthy clock and a reviewed board
+Rust tests and ARM compilation. The next integration needs a trustworthy clock and a reviewed board
 backend. A task that never returns still needs hardware watchdog protection.
 
 Inspect current GitHub head and CI. Continue the independent native RX runtime,
