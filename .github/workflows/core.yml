@@ -2,26 +2,36 @@ name: Test independent core
 on:
   push:
     branches: [main, dev/independent-zlink-os]
-    paths: ["Cargo.toml", "Cargo.lock", "core/**", "experiments/arm-link-smoke/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", "tools/check_independent_boundary.py", ".github/workflows/core.yml"]
+    paths: ["Cargo.toml", "Cargo.lock", "core/**", "experiments/arm-link-smoke/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", "tools/check_independent_boundary.py", "tools/qualification_report.py", "tools/test_qualification_report.py", ".github/workflows/core.yml"]
   pull_request:
-    paths: ["Cargo.toml", "Cargo.lock", "core/**", "experiments/arm-link-smoke/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", ".github/workflows/core.yml"]
+    paths: ["Cargo.toml", "Cargo.lock", "core/**", "experiments/arm-link-smoke/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", "tools/qualification_report.py", "tools/test_qualification_report.py", ".github/workflows/core.yml"]
   workflow_dispatch:
 permissions:
   contents: read
+defaults:
+  run:
+    shell: bash
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: python3 -B tools/check_independent_boundary.py
-      - run: cargo test --workspace --locked --offline
+      - run: cargo test --workspace --locked --offline 2>&1 | tee "$RUNNER_TEMP/rust-tests.log"
       - run: cargo check --workspace --locked --offline
       - run: rustup target add thumbv7em-none-eabihf
       - run: cargo check --workspace --locked --offline --target thumbv7em-none-eabihf
       - run: cargo build --workspace --release --locked --offline --target thumbv7em-none-eabihf
-      - run: python3 -B -m unittest discover -s tools -p 'test_partial_snapshot.py'
-      - run: python3 -B -m unittest discover -s tools -p 'test_calibration_capture.py'
+      - run: python3 -B -m unittest discover -s tools -p 'test_partial_snapshot.py' 2>&1 | tee "$RUNNER_TEMP/partial-tests.log"
+      - run: python3 -B -m unittest discover -s tools -p 'test_calibration_capture.py' 2>&1 | tee "$RUNNER_TEMP/calibration-tests.log"
       - run: cargo build --manifest-path experiments/arm-link-smoke/Cargo.toml --release --locked --offline --target thumbv7em-none-eabihf
       - run: python3 -B experiments/arm-link-smoke/verify_elf.py experiments/arm-link-smoke/target/thumbv7em-none-eabihf/release/zlink-arm-link-smoke
-      - run: python3 -B -m unittest discover -s experiments/arm-link-smoke -p 'test_verify.py'
+      - run: python3 -B -m unittest discover -s experiments/arm-link-smoke -p 'test_verify.py' 2>&1 | tee "$RUNNER_TEMP/elf-tests.log"
+      - run: python3 -B -m unittest discover -s tools -p 'test_qualification_report.py' 2>&1 | tee "$RUNNER_TEMP/report-tests.log"
       - run: python3 -B -c "import sys; sys.path.insert(0, 'experiments/arm-link-smoke'); import verify_reference_layout as v; v.inspect(v.ELF.read_bytes()); print('Native reference ELF layout verified (non-installable)')"
+      - name: Generate machine-readable software qualification
+        run: python3 -B tools/qualification_report.py --rust "$RUNNER_TEMP/rust-tests.log" --python "$RUNNER_TEMP/partial-tests.log" --python "$RUNNER_TEMP/calibration-tests.log" --python "$RUNNER_TEMP/elf-tests.log" --python "$RUNNER_TEMP/report-tests.log" --sha "$GITHUB_SHA" --output qualification.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qualification-report
+          path: qualification.json

@@ -13,9 +13,9 @@ pub trait Pins {
 }
 #[derive(Clone,Copy,Debug,Eq,PartialEq)]
 pub enum Error<E>{Pin(E),Protocol(rx_wire::Error),Cleanup}
-pub struct Probe<P>{pins:P,align:rx_wire::Alignment,failed:bool}
+pub struct Probe<P>{pins:P,align:rx_wire::Alignment,failed:bool,active:Option<Chip>}
 impl<P:Pins> Probe<P>{
-    pub fn new(pins:P)->Self{Self{pins,align:rx_wire::Alignment::default(),failed:false}}
+    pub fn new(pins:P)->Self{Self{pins,align:rx_wire::Alignment::default(),failed:false,active:None}}
     fn samples(&mut self,chip:Chip,address:u8)->Result<u32,Error<P::Error>>{
         if self.failed{return Err(Error::Cleanup);}
         let r=(||{
@@ -53,6 +53,7 @@ impl<P:Pins> Probe<P>{
     /// No RX/TX enable or generic register writes. Verify every write.
     pub fn stage_idle(&mut self,chip:Chip,reg:u8,value:u16)->Result<(),Error<P::Error>>{
         if self.failed{return Err(Error::Cleanup);}
+        if self.active.is_some(){return Err(Error::Protocol(rx_wire::Error::Forbidden));}
         if !matches!((reg,value),(0x30,0)|(0x10..=0x14|0x2a|0x2b|0x37|0x38|0x39|0x42|0x43|0x47,_)){return Err(Error::Protocol(rx_wire::Error::Forbidden));}
         let frame=rx_wire::bk_rx_write_frame(reg,value).map_err(Error::Protocol)?;
         self.align.read(chip,0).map_err(Error::Protocol)?;
@@ -98,12 +99,11 @@ impl<P:Pins> Probe<P>{
         let b=self.identify(Chip::One).and_then(|_|self.stage_idle(Chip::One,0x30,0));
         a.and(b)
     }
-    /// Run a bounded burst of muted measurements without retuning each time.
-    /// No receiver is left enabled on successful return. The callback must
-    /// not access the RF bus or block; board isolation remains mandatory.
-    pub fn monitor_muted_nfm(&mut self,chip:Chip,low:u16,high:u16,count:u8,
-        mut report:impl FnMut(u16))->Result<(),Error<P::Error>>{
-        if !(1..=16).contains(&count){return Err(Error::Protocol(rx_wire::Error::Forbidden));}
+    /// Begin a muted RX session on the exclusively owned shared bus.
+    /// The caller must first inhibit TX, disable audio and isolate the other
+    /// paths. Readback verifies register writes, not PLL lock or reception.
+    pub fn begin_muted_nfm(&mut self,chip:Chip,low:u16,high:u16)->Result<(),Error<P::Error>>{
+        if self.active.is_some()||self.failed{return Err(Error::Protocol(rx_wire::Error::Forbidden));}
         let result=(||{
             self.prepare_muted_nfm(chip,low,high)?;
             for v in [0x0200,0xbff1] {
@@ -111,14 +111,36 @@ impl<P:Pins> Probe<P>{
                 self.write_frame(chip,frame,0x30,v)?;
                 for _ in 0..10{self.pins.delay_half();}
             }
-            for _ in 0..count{
-                for _ in 0..2000{self.pins.delay_half();}
-                report(self.read(chip,0x67)?);
-            }
             Ok(())
         })();
-        let stop=self.stage_idle(chip,0x30,0);
-        match (result,stop){(Ok(()),Ok(()))=>Ok(()),(Err(e),Ok(()))=>Err(e),(_,Err(_))=>Err(Error::Cleanup)}
+        if let Err(e)=result{
+            return match self.stage_idle(chip,0x30,0){Ok(())=>Err(e),Err(_)=>Err(Error::Cleanup)};
+        }
+        self.active=Some(chip);Ok(())
+    }
+    /// Read one sample without retuning. Delay is uncalibrated; no lock claim.
+    /// On error attempt shutdown; board-level isolation is still mandatory.
+    pub fn poll_muted_nfm(&mut self)->Result<u16,Error<P::Error>>{
+        let Some(chip)=self.active else{return Err(Error::Protocol(rx_wire::Error::Forbidden));};
+        for _ in 0..2000{self.pins.delay_half();}
+        match self.read(chip,0x67){
+            Ok(v)=>Ok(v),
+            Err(e)=>match self.end_muted_nfm(){Ok(())=>Err(e),Err(_)=>Err(Error::Cleanup)},
+        }
+    }
+    /// Always explicitly stop a session; software cannot guarantee shutdown
+    /// if the bus or power fails. Independent board isolation is required.
+    pub fn end_muted_nfm(&mut self)->Result<(),Error<P::Error>>{
+        let Some(chip)=self.active.take() else{return Err(Error::Protocol(rx_wire::Error::Forbidden));};
+        match self.stage_idle(chip,0x30,0){Ok(())=>Ok(()),Err(_)=>{self.failed=true;Err(Error::Cleanup)}}
+    }
+    /// Bounded diagnostic wrapper; never leaves a session running on success.
+    pub fn monitor_muted_nfm(&mut self,chip:Chip,low:u16,high:u16,count:u8,
+        mut report:impl FnMut(u16))->Result<(),Error<P::Error>>{
+        if !(1..=16).contains(&count){return Err(Error::Protocol(rx_wire::Error::Forbidden));}
+        self.begin_muted_nfm(chip,low,high)?;
+        for _ in 0..count{report(self.poll_muted_nfm()?);}
+        self.end_muted_nfm()
     }
     /// Single-sample compatibility wrapper. Report only after shutdown.
     pub fn sample_muted_nfm(&mut self,chip:Chip,low:u16,high:u16)->Result<u16,Error<P::Error>>{
@@ -127,6 +149,7 @@ impl<P:Pins> Probe<P>{
         Ok(value)
     }
     pub fn identify(&mut self,chip:Chip)->Result<Align,Error<P::Error>>{
+        if self.active.is_some(){return Err(Error::Protocol(rx_wire::Error::Forbidden));}
         // Clear any prior alignment even if the new wire transaction fails.
         let _=self.align.record(chip,0);
         let a=self.samples(chip,0x80)?;
@@ -148,7 +171,7 @@ impl<P:Pins> Probe<P>{
 mod tests{
     extern crate std;
     use super::*;use std::vec::Vec;
-    #[derive(Default)]struct Fake{bits:Vec<bool>,at:usize,selected:Option<Chip>,driving:bool,address:Vec<bool>,fail:bool}
+    #[derive(Default)]struct Fake{bits:Vec<bool>,at:usize,selected:Option<Chip>,driving:bool,address:Vec<bool>,fail:bool,fail_once:bool}
     impl Pins for Fake{
         type Error=();
         fn deselect_all(&mut self)->Result<(),()>{self.selected=None;Ok(())}
@@ -156,7 +179,7 @@ mod tests{
         fn clock(&mut self,_:bool)->Result<(),()>{Ok(())}
         fn data_out(&mut self,b:bool)->Result<(),()>{self.driving=true;self.address.push(b);Ok(())}
         fn release_data(&mut self)->Result<(),()>{self.driving=false;Ok(())}
-        fn data_in(&mut self)->Result<bool,()>{assert!(!self.driving);if self.fail{return Err(());}let b=self.bits[self.at];self.at+=1;Ok(b)}
+        fn data_in(&mut self)->Result<bool,()>{assert!(!self.driving);if self.fail{return Err(());}if self.fail_once{self.fail_once=false;return Err(());}let b=self.bits[self.at];self.at+=1;Ok(b)}
         fn delay_half(&mut self){}
     }
     fn append(f:&mut Fake,v:u32){for i in (0..17).rev(){f.bits.push(v&(1<<i)!=0);}}
@@ -216,6 +239,41 @@ mod tests{
         p.monitor_muted_nfm(Chip::One,0x1234,0x56,3,|v|values.push(v)).unwrap();
         assert_eq!(values,[100,101,102]);
         assert_eq!(p.pins.at,(4+26+6)*17);
+        assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
+    }
+    #[test]fn persistent_session_rejects_reentry_and_stops_without_retuning(){
+        let mut f=Fake::default();
+        for word in [0x4829u32,0x4829,0,0]{append(&mut f,word<<1);}
+        for v in [0x9f1f,0x0318,0x033a,0x03db,0x03df,0x0210,0x6b5a,0x7400,0,0x4008,0x6042,0x1234,0x56]{
+            append(&mut f,0);append(&mut f,v<<1);
+        }
+        for word in [0x0200u32,0xbff1,100,101,102,0]{append(&mut f,word<<1);}
+        let mut p=Probe::new(f);p.identify(Chip::One).unwrap();
+        assert!(p.poll_muted_nfm().is_err());
+        p.begin_muted_nfm(Chip::One,0x1234,0x56).unwrap();
+        assert!(p.begin_muted_nfm(Chip::Zero,1,2).is_err());
+        assert!(p.stage_idle(Chip::Zero,0x30,0).is_err());
+        assert!(p.identify(Chip::Zero).is_err());
+        assert_eq!([p.poll_muted_nfm().unwrap(),p.poll_muted_nfm().unwrap(),p.poll_muted_nfm().unwrap()],[100,101,102]);
+        p.end_muted_nfm().unwrap();
+        assert!(p.poll_muted_nfm().is_err());
+        assert!(p.end_muted_nfm().is_err());
+        assert_eq!(p.pins.at,(4+26+6)*17);
+        assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
+    }
+    #[test]fn polling_error_attempts_shutdown_and_ends_session(){
+        let mut f=Fake::default();
+        for word in [0x4829u32,0x4829,0,0]{append(&mut f,word<<1);}
+        for v in [0x9f1f,0x0318,0x033a,0x03db,0x03df,0x0210,0x6b5a,0x7400,0,0x4008,0x6042,0x1234,0x56]{
+            append(&mut f,0);append(&mut f,v<<1);
+        }
+        for word in [0x0200u32,0xbff1,0]{append(&mut f,word<<1);}
+        let mut p=Probe::new(f);p.identify(Chip::One).unwrap();
+        p.begin_muted_nfm(Chip::One,0x1234,0x56).unwrap();
+        p.pins.fail_once=true;
+        assert_eq!(p.poll_muted_nfm(),Err(Error::Pin(())));
+        assert_eq!(p.pins.at,(4+26+3)*17);
+        assert!(p.poll_muted_nfm().is_err());
         assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
     }
     #[test]fn preparation_failure_still_attempts_power_off(){

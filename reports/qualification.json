@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-05",
+  "scope": "local test of modified working tree before commit",
+  "base_commit": "200b51d29a95b87260fb404b43df10313670cf91",
+  "automated": {
+    "rust_passed": 167,
+    "python_passed": 31,
+    "failed": 0,
+    "skipped": 0
+  },
+  "fault_injection": {
+    "amplifier_selection": {
+      "passed": 30,
+      "total": 30
+    },
+    "active_amplifier_switch": {
+      "passed": 30,
+      "total": 30
+    },
+    "bk_poll_error": {
+      "passed": 1,
+      "total": 1
+    }
+  },
+  "suite_durations_seconds": {
+    "rust": 0.11,
+    "python_partial": 0.064,
+    "python_calibration": 0.226,
+    "python_elf": 0.039,
+    "python_qualification_report": 0.0
+  },
+  "native_arm_build": "pass",
+  "reference_elf_invalid_model_tags": "pass",
+  "physical_independent_rx_audio_tests": {
+    "executed": 0,
+    "measurements": null,
+    "status": "not_run"
+  },
+  "calibration_integrity_after_independent_firmware": "not_run",
+  "flash": "not_performed",
+  "release_decision": "no_go",
+  "blockers": [
+    "Native continuous RX loop not integrated or physically tested",
+    "Audio routing, amplifier polarity and safe speaker source unverified",
+    "Hardware safety timing, watchdog, protected memory and recovery compatibility unqualified",
+    "Exact independent hardware image and explicit flash authorization absent"
+  ]
+}

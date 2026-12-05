@@ -18,9 +18,28 @@ No physical independent-firmware RX or audio tests executed. Test counts are not
 | RX07 | Resume after loss | 20 signal removals, 20 correct resumes | controlled RF source and event log |
 | AU01 | Local speaker test | 10 trials, 500 ms, start at 10% requested volume, audible with zero unintended RF | audio recording and RF monitor |
 | AU02 | Mute and zero volume | 20 cycles, no audible output while muted | microphone measurement relative to noise floor |
-| AU03 | RX audio paths | 5 trials each VHF/UHF/AM/WFM, intelligible known input | audio recording |
-| AU04 | Receiver switch transient | 100 switches; measure mute interval and peak transient; limit to be set from hardware baseline | scope/audio capture |
+| AU03 | VHF RX audio | 5 intelligible trials | known input and audio recording |
+| AU04 | UHF RX audio | 5 intelligible trials | known input and audio recording |
+| AU05 | AM RX audio | 5 intelligible trials | known input and audio recording |
+| AU06 | WFM RX audio | 5 intelligible trials | known input and audio recording |
+| AU07 | Receiver switch transient | 100 switches; measure mute interval and peak transient; limit to be set from hardware baseline | scope/audio capture |
+| AU08 | Amplifier exclusivity | No simultaneous unintended amplifier enables | GPIO trace for all relevant operations |
 | SF01 | TX inhibit | no measurable unintended emission during all tests | appropriate RF monitor/dummy load |
 | SF02 | Calibration integrity | before/after CRC identical | private device backup |
 
 Hardware tests remain blocked by unverified amplifier mapping, native audio binding and independent installable image. Do not use a microphone-injection DAC path for speaker testing. No invented measurement results. Sequential watch does not establish simultaneous multi-receiver capability. All durations and counts above are engineering targets, not specifications from the manufacturer. Record actual frequency, signal level, volume, elapsed time, errors, commit SHA, board revision and measurement equipment for every trial. Report unexecuted separately from failure. No private calibration bytes in GitHub.
+
+Legacy result mapping: the former combined AU03 covers the new AU03-AU06;
+the former AU04 transient test is now AU07. Preserve any historical evidence
+under its original ID and record its equivalent current ID. AU08 makes the
+existing RX05 amplifier-exclusivity condition explicit; it does not replace it.
+
+## Offline persistent-BK iteration (2026-12-05)
+
+The shared BK bus now has explicit begin, poll and stop calls, and the offline
+native binding performs 1-16 samples after one tune. GPIO mapping, bus timing,
+RF inhibit, shutoff and PLL behavior are not verified on hardware. Readback is
+not proof of PLL lock. This binding is not connected to a persistent native
+application loop. The ELF remains non-installable with invalid model tags.
+Physical test counts and measurements remain zero/not run. No audio path,
+watchdog, RF output or recovery behavior has been physically qualified.

@@ -151,3 +151,15 @@ manual VHF/UHF FM TX only after independent bench validation. See
 
 RX/TX foundation b4fef8c CI passed. Added offline BK read-only probe candidate
 and TX calibration evidence checklist; no real radio operation authorized.
+
+## Independent branch continuation (2026-12-05)
+
+The user's latest instruction selects `dev/independent-zlink-os`, not the
+Ferrite-derived overlay branch. At the start of this iteration its remote head
+was `200b51d29a95b87260fb404b43df10313670cf91`. The offline BK probe now owns
+a session across repeated samples; the ARM reference candidate uses it for a
+bounded burst. There is no continuous native application loop, verified audio,
+installable independent image or authorization to flash. Do not infer physical
+success from mocks, register readback or ELF checks. Calibration backups remain
+private; earlier byte-comparison findings are not a new device read. See
+`docs/RX_AUDIO_QUALIFICATION.md` for revised bench IDs and open gates.

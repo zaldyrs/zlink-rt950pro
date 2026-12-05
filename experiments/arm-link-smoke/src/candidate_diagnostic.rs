@@ -67,7 +67,7 @@ pub extern "C" fn candidate_native_diagnostic() -> u32 {
                 loop {core::hint::spin_loop();}
             }
         }
-        panel.delay_ms(10);
+        if panel.delay_ms(10).is_err(){let _=panel.backlight(false);return 3;}
     }
 }
 

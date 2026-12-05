@@ -78,7 +78,13 @@ pub extern "C" fn candidate_bk_idle_tune(hz:u32)->u32{
 /// Does not run from reset. No full cold-start or PLL-lock proof.
 #[unsafe(no_mangle)]
 #[unsafe(link_section=".offline_candidate")]
-pub extern "C" fn candidate_bk_muted_sample(hz:u32)->u32{
+pub extern "C" fn candidate_bk_muted_sample(hz:u32)->u32{candidate_bk_muted_monitor(hz,1)}
+
+/// Offline bounded polling with one bus owner and one tune. Never called from reset.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_bk_muted_monitor(hz:u32,count:u8)->u32{
+    if !(1..=16).contains(&count){return 1<<31;}
     use zlink_core::{FrequencyHz,rx_plan::{plan,RxMode,Path,Receiver},rx_protocol::bk_tune};
     let Some(f)=FrequencyHz::new(hz)else{return 1<<31;};
     let Ok(p)=plan(f,RxMode::Nfm,false)else{return 1<<31;};
@@ -91,7 +97,8 @@ pub extern "C" fn candidate_bk_muted_sample(hz:u32)->u32{
     // Verify BOTH chips off before connecting any receive path.
     let ready=probe.stop_both().is_ok();
     let result=if ready && super::candidate_rx_route::connect(p.path()){
-        probe.sample_muted_nfm(chip,t.low,t.high).ok()
+        let mut last=None;
+        if probe.monitor_muted_nfm(chip,t.low,t.high,count,|v|last=Some(v)).is_ok(){last}else{None}
     }else{None};
     // Independent board isolation even if serial cleanup failed.
     let a=super::candidate_rx_route::isolate();
