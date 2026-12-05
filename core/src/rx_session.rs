@@ -1,9 +1,9 @@
 //! Receive session orchestration; mock backend only. No PTT or TX.
 //! Backend owns board routing and must guarantee bounded operations.
 //! No claim that caller timestamps enforce real hardware watchdog safety.
-use crate::{rx_plan::{Plan,Receiver},rx_audio::{Config,Decision,Gate,Thresholds},rx_controller::Sample};
+use crate::{rx_plan::{Plan,Receiver},rx_audio::{Config,Decision,Gate,Thresholds},rx_controller::{Sample,Level}};
 #[derive(Clone,Copy,Debug,Eq,PartialEq)]
-pub enum Error<E>{Backend(E),InvalidConfig,Inactive,Fault}
+pub enum Error<E>{Backend(E),InvalidConfig,Inactive,Fault,ClockReversed,WrongMetric}
 pub trait Backend {
     type Error;
     fn amp(&mut self,on:bool)->Result<(),Self::Error>;
@@ -13,16 +13,16 @@ pub trait Backend {
     fn tune_muted(&mut self,plan:Plan)->Result<(),Self::Error>;
     fn sample(&mut self)->Result<Option<Sample>,Self::Error>;
 }
-pub struct Session<B>{backend:B,gate:Option<Gate>,active:Option<Plan>,audible:bool,volume:u8,fault:bool}
+pub struct Session<B>{backend:B,gate:Option<Gate>,active:Option<Plan>,audible:bool,volume:u8,fault:bool,last_tick:Option<u64>}
 impl<B:Backend> Session<B>{
-    pub fn new(backend:B)->Self{Self{backend,gate:None,active:None,audible:false,volume:0,fault:false}}
+    pub fn new(backend:B)->Self{Self{backend,gate:None,active:None,audible:false,volume:0,fault:false,last_tick:None}}
     fn quiet(&mut self)->Result<(),B::Error>{
         self.audible=false;
         let a=self.backend.amp(false);let b=self.backend.source_mute(true);
         a.and(b)
     }
     fn shutdown(&mut self)->Result<(),B::Error>{
-        self.active=None;self.gate=None;
+        self.active=None;self.gate=None;self.last_tick=None;
         let a=self.quiet();let b=self.backend.stop_isolate();a.and(b)
     }
     fn fail(&mut self,e:B::Error)->Error<B::Error>{
@@ -40,8 +40,16 @@ impl<B:Backend> Session<B>{
     }
     pub fn tick(&mut self,now:u64)->Result<Decision,Error<B::Error>>{
         if self.fault{return Err(Error::Fault);}
-        if self.active.is_none(){return Err(Error::Inactive);}
+        let Some(plan)=self.active else{return Err(Error::Inactive);};
+        if self.last_tick.is_some_and(|last|now<last){self.fault=true;let _=self.shutdown();return Err(Error::ClockReversed);}
+        self.last_tick=Some(now);
         let s=match self.backend.sample(){Ok(s)=>s,Err(e)=>return Err(self.fail(e))};
+        if let Some(sample)=s {
+            if !matches!((plan.path().receiver(),sample.level),
+                (Receiver::Si4732,Level::SiDbuv(_))|(Receiver::Bk0|Receiver::Bk1,Level::BkHalfDbm(_))){
+                self.fault=true;let _=self.shutdown();return Err(Error::WrongMetric);
+            }
+        }
         let Some(g)=self.gate.as_mut()else{return Err(Error::Inactive);};
         let d=g.update(now,s.map(|s|(now,s)));
         if d.audible()!=self.audible{
@@ -69,8 +77,8 @@ impl<B:Backend> Session<B>{
 mod tests{
     extern crate std;
     use super::*;use std::vec::Vec;
-    use crate::{FrequencyHz,rx_plan::{plan,RxMode},rx_controller::Level};
-    #[derive(Default)]struct Mock{calls:Vec<u8>,missing:bool,fail:u8}
+    use crate::{FrequencyHz,rx_plan::{plan,RxMode}};
+    #[derive(Default)]struct Mock{calls:Vec<u8>,missing:bool,fail:u8,wrong:bool}
     impl Mock{fn call(&mut self,n:u8)->Result<(),u8>{self.calls.push(n);if self.fail==n{Err(n)}else{Ok(())}}}
     impl Backend for Mock{
         type Error=u8;
@@ -79,7 +87,7 @@ mod tests{
         fn volume(&mut self,_:u8)->Result<(),u8>{self.call(5)}
         fn stop_isolate(&mut self)->Result<(),u8>{self.call(3)}
         fn tune_muted(&mut self,_:Plan)->Result<(),u8>{self.call(4)}
-        fn sample(&mut self)->Result<Option<Sample>,u8>{self.call(8)?;Ok((!self.missing).then_some(Sample{level:Level::BkHalfDbm(-200),snr_db:None,valid:true}))}
+        fn sample(&mut self)->Result<Option<Sample>,u8>{self.call(8)?;Ok((!self.missing).then_some(Sample{level:if self.wrong{Level::SiDbuv(40)}else{Level::BkHalfDbm(-200)},snr_db:None,valid:true}))}
     }
     fn p()->Plan{plan(FrequencyHz::new(145_500_000).unwrap(),RxMode::Nfm,false).unwrap()}
     fn cfg()->Config{Config{thresholds:Thresholds::Bk{open_half_dbm:-220,close_half_dbm:-230},open_ms:20,hang_ms:30,max_age_ms:100}}
@@ -97,6 +105,17 @@ mod tests{
         s.set_volume(0).unwrap();assert!(s.backend.calls.ends_with(&[1,2,5]));
         assert!(!s.tick(21).unwrap().audible());
         s.start(p(),cfg(),40).unwrap();assert!(s.backend.calls.ends_with(&[1,2,3,4,5]));
+    }
+    #[test]fn wrong_metric_and_backward_clock_latch_and_isolate(){
+        let mut s=Session::new(Mock::default());s.start(p(),cfg(),40).unwrap();
+        s.tick(10).unwrap();s.tick(30).unwrap();
+        assert_eq!(s.tick(29),Err(Error::ClockReversed));
+        assert!(s.backend.calls.ends_with(&[1,2,3]));
+        assert_eq!(s.start(p(),cfg(),40),Err(Error::Fault));
+        let mut s=Session::new(Mock{wrong:true,..Mock::default()});
+        s.start(p(),cfg(),40).unwrap();
+        assert_eq!(s.tick(0),Err(Error::WrongMetric));
+        assert!(s.backend.calls.ends_with(&[1,2,3]));
     }
     #[test]fn amp_failure_latches_and_attempts_shutdown(){
         let mut s=Session::new(Mock{fail:7,..Mock::default()});
