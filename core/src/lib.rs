@@ -25,6 +25,8 @@ pub mod rx_audio;
 pub mod rx_profiles;
 pub mod rx_seek;
 pub mod rx_controller;
+pub mod rx_wire;
+pub mod tx_interlock;
 pub mod rx_plan;
 pub mod rx_protocol;
 pub mod rx_scan;

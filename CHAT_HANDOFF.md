@@ -137,3 +137,10 @@ physical startup. Continue offline; no transmit, flash or private data upload.
 PR #1 was merged into main at 5592a94. Further RX operation work is on
  dev/rx-alpha-operation, with receive-only audio policy, scan execution and
 A/B/C profile models. No physical receiver transport or installation.
+
+## RX/TX staged development
+
+CI for 2292dbc passed (PR #2). User asks to prepare RX and TX, antenna attached.
+Continue offline RX transport and simulated TX interlocks, with RX first and
+manual VHF/UHF FM TX only after independent bench validation. See
+ docs/RX_TX_ALPHA.md. No flashable image or hardware action.

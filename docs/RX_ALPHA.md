@@ -76,3 +76,9 @@ leaves the selected receiver active but muted; cancel explicitly isolates it.
 The frequency planner now rejects jumps across the BK frequency gap. No
 physical audio, register interface, BK AM cold-start or TX implementation.
 Seven new tests cover these models; existing scan test extended.
+
+## Staged RX/TX continuation
+
+See [RX_TX_ALPHA.md](RX_TX_ALPHA.md). Restricted wire validation and simulated
+TX interlock added; nine new host tests. RX stays the first hardware milestone.
+No physical transport or TX backend is present; existing TX refusal unchanged.

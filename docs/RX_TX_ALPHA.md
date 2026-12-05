@@ -1,0 +1,56 @@
+# RX/TX staged delivery and first-flash decision
+
+User reports antenna connected and asks to prepare both RX and TX. This
+is not evidence of dummy load, calibrated power measurement, SWR, or
+permission to radiate on a particular frequency. No hardware action or
+installation artifact is authorized by this document.
+
+## Release stages
+
+1. Guarded diagnostic: existing non-installable ELF. Complete bootloader,
+   watchdog, reset/fault and recovery evidence; controlled bench review.
+2. RX Alpha: first physical candidate only after stage 1 safety gates.
+   Single active RX path, BK VHF/UHF NFM, SI AM/WFM, profile switching,
+   scan, volume/squelch. Validate actual transport, cold initialization,
+   receive audio and RF isolation. Do not link any transmit backend.
+3. RX/TX Alpha: initially manual VHF/UHF FM, per-frequency and power
+   calibration, explicit allowed frequency policy, verified PTT input,
+   time-out timer, PA-off fault and unkey, independently reviewed switching.
+   No HF TX, crossband, VOX, satellite duplex or APRS automatic TX initially.
+
+## TX prerequisites
+
+- Verified calibration integrity is not a calibrated power/deviation table.
+- Independent review of PA drive, receive/transmit select polarity, relay,
+  chip TX state readback and unkey behavior. Start with PA held inactive.
+- Bench test with rated 50-ohm dummy load and suitable RF power/current
+  monitoring; measure power, occupied bandwidth/deviation, spurious output
+  and fault/reset behavior. Antenna testing only after bench pass and within
+  applicable authorization, equipment limits and permitted frequencies.
+- No default wideband TX permission. Read-only RX coverage does not imply TX
+  capability or permission. PTT held at boot cannot initiate TX.
+- Specific candidate package, verified exact erase extents, independent
+  disassembly review, recovery evidence and explicit artifact approval.
+
+## Current software work
+
+The pure tx_interlock module returns simulated decisions only. It checks
+explicit evidence flags, release-before-key, single PTT, timing, unchanged
+request, loss of permission and fault latch. No hardware transmit driver or
+PA actuation exists, and the old RadioState transmit refusal is unchanged.
+Flags are test inputs, not independently verified evidence. Timing checks
+cannot stop actual hardware if firmware stalls.
+
+The rx_wire module validates restricted BK read/write frame encodings,
+per-chip identity read alignment and SI FM/AM command shapes. It is not
+a physical bus. Its register whitelist deliberately rejects generic REG31
+writes; the previous BK NFM subset needs a reviewed full register profile
+before it can use this transport. No activation or TX register writes.
+
+Reference sources:
+- https://github.com/FerriteFW/ferrite/blob/b5fd2a7baa71a3cea2b58ac99e045617849b8c73/drivers/bk4829/src/wire.rs
+- https://github.com/FerriteFW/ferrite/blob/b5fd2a7baa71a3cea2b58ac99e045617849b8c73/crates/ferrite-core/src/path.rs
+- https://github.com/FerriteFW/ferrite/blob/b5fd2a7baa71a3cea2b58ac99e045617849b8c73/firmware/src/board.rs
+
+No real radio has executed Z-Link code. No BTF is produced. Both invalid
+bootloader tags remain. See FIRST_DIAGNOSTIC_GATE.md.
