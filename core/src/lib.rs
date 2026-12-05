@@ -33,6 +33,7 @@ pub mod rx_profiles;
 pub mod channel_memory;
 pub mod rx_seek;
 pub mod rx_controller;
+pub mod muted_monitor;
 pub mod rx_wire;
 pub mod rx_route;
 pub mod rx_board_lines;
