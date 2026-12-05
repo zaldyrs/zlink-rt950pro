@@ -1,0 +1,14 @@
+[package]
+name = "zlink-arm-link-smoke"
+version = "0.0.0"
+edition = "2024"
+publish = false
+build = "build.rs"
+
+[workspace]
+
+[dependencies]
+zlink-core = { path = "../../core" }
+
+[profile.release]
+panic = "abort"

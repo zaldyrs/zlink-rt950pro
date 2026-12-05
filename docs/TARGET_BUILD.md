@@ -25,6 +25,19 @@ or produce a radio firmware image. It establishes no flash size, bootloader
 compatibility, electrical safety, radio functionality or recovery capability.
 No code or binary was sent to the radio.
 
+## Synthetic link experiment
+
+The isolated [ARM link smoke experiment](../experiments/arm-link-smoke/README.md)
+also links the core renderer and font into an ELF using an intentionally
+different, synthetic memory map and no vector table or startup. The local
+ELF inspection reported ARM EABI5 hard-float and a synthetic Thumb entry;
+the linked `.text` section, including read-only data, was 16,240 bytes on the
+local Rust 1.100.1 build. This is not a size estimate for complete firmware.
+
+The artifact is not a radio application and must never be flashed. No emulator
+was available, and no execution, target hardware or recovery behavior was
+tested. The project's ordinary core build remains a library-only build.
+
 Before an installable image is contemplated, independently verify the chip and
 board, toolchain and ABI choices, startup and TX-safe electrical behavior,
 memory and bootloader boundaries, packaging, protected-region preservation,

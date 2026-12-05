@@ -2,9 +2,9 @@ name: Test independent core
 on:
   push:
     branches: [main]
-    paths: ["Cargo.toml", "Cargo.lock", "core/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", ".github/workflows/core.yml"]
+    paths: ["Cargo.toml", "Cargo.lock", "core/**", "experiments/arm-link-smoke/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", ".github/workflows/core.yml"]
   pull_request:
-    paths: ["Cargo.toml", "Cargo.lock", "core/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", ".github/workflows/core.yml"]
+    paths: ["Cargo.toml", "Cargo.lock", "core/**", "experiments/arm-link-smoke/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", ".github/workflows/core.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,3 +20,6 @@ jobs:
       - run: cargo build --workspace --release --locked --offline --target thumbv7em-none-eabihf
       - run: python3 -B -m unittest discover -s tools -p 'test_partial_snapshot.py'
       - run: python3 -B -m unittest discover -s tools -p 'test_calibration_capture.py'
+      - run: cargo build --manifest-path experiments/arm-link-smoke/Cargo.toml --release --locked --offline --target thumbv7em-none-eabihf
+      - run: python3 -B experiments/arm-link-smoke/verify_elf.py experiments/arm-link-smoke/target/thumbv7em-none-eabihf/release/zlink-arm-link-smoke
+      - run: python3 -B -m unittest discover -s experiments/arm-link-smoke -p 'test_verify.py'

@@ -13,7 +13,7 @@ hardware deliverable. Milestone numbers below supersede the earlier labels.
 | M5 — APRS radar and navigation | In progress | Synthetic radar and manual coordinate geometry exist; real packets/GPS, compass heading, station history, persistence on radio and messaging remain. |
 | M6 — satellite tracking and Doppler | In progress | Browser split plan and manual first-order Doppler estimator exist. TLE metadata, SGP4, UTC/GPS validation, actual hardware tuning and independently validated reference cases remain. |
 | M7 — USB protocol and Web Manager | In progress | Public Pages manager and local backup exist; there is no device protocol, transport, radio backup or flashing. |
-| M8 — firmware build and integration testing | In progress | Independent core compiles as a library for the candidate Cortex-M4F target. Verify the actual embedded target, application, image format, size budget and integration tests; there is no firmware image. |
+| M8 — firmware build and integration testing | In progress | Independent core builds for the candidate Cortex-M4F target and links in a non-bootable synthetic experiment. Verify the actual embedded target, application, image format, size budget and integration tests; there is no firmware image. |
 | M9 — hardware validation and recovery testing | Blocked | Radio identified; a new local partial settings/channel snapshot passed integrity checks. Calibration preservation and actual recovery remain unverified; signed Ferrite 0.9.10 is the selected fallback candidate. |
 | M10 — approved physical deployment | Blocked | Requires M8/M9 safety gates and explicit user authorization for installation; no unverified image may be flashed. |
 

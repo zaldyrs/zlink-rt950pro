@@ -5,6 +5,8 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Add an isolated, deliberately non-bootable ARM link smoke experiment and
+  structural checks. It is not a firmware image and must not be flashed.
 - Replace the communication prototype's blocky font with an antialiased
   JetBrains Mono Bold subset and use the same family in the browser radio
   preview, separately attributed under SIL OFL 1.1.

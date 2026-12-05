@@ -1,0 +1,29 @@
+# ARM link-only smoke experiment
+
+This isolated `no_std` experiment links the independent Z-Link core into a
+32-bit ARM ELF using a **synthetic** memory map. It is intentionally missing a
+vector table, reset handler, hardware initialization, real memory boundaries,
+bootloader tags, packaging and a safe TX-off implementation. It is not a
+bootable application, firmware candidate or radio recovery tool. Never flash it.
+
+The example uses no physical peripherals and is not an emulator or hardware
+test. Only the compiler and linker are exercised. Outputs remain in ignored
+`target/`; they are not GitHub releases or web-flashing artifacts.
+
+From the repository root, with the official Rust `thumbv7em-none-eabihf` target
+installed:
+
+```sh
+cargo build --manifest-path experiments/arm-link-smoke/Cargo.toml --release --locked --offline --target thumbv7em-none-eabihf
+python3 -B experiments/arm-link-smoke/verify_elf.py experiments/arm-link-smoke/target/thumbv7em-none-eabihf/release/zlink-arm-link-smoke
+python3 -B -m unittest discover -s experiments/arm-link-smoke -p 'test_verify.py'
+```
+
+The verifier checks the ARM ELF header, hard-float ABI, synthetic load and
+entry addresses, absence of common vector-table sections and presence of core
+renderer/font symbol names. These structural checks are not proof of electrical
+safety or of suitability for any hardware.
+
+This map and ELF must not be repurposed as a real device image. A separate
+target implementation requires verified startup, memory, electrical safety,
+calibration protection, bootloader packaging and recovery.
