@@ -5,6 +5,8 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Add an approved-style startup screen preview with a simulator-only Home
+  control; the illustrated progress bar is not radio boot progress.
 - Add a host-tested startup executor with an abstract backend and fail-stop
   inhibit retry; no physical board backend or installable image is provided.
 - Record the user's selection of the official, separately stored Ferrite

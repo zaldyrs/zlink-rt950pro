@@ -1,7 +1,7 @@
 // Screen navigation helpers for synthetic browser data, independent of radios.
 export const RADAR_RANGES = Object.freeze([0.5, 1, 2, 5, 10, 20, 50, 100]);
 export const SCREEN_MODES = Object.freeze([
-  "home", "communication", "memory", "scan", "receiver", "spectrum", "waterfall", "decoder",
+  "startup", "home", "communication", "memory", "scan", "receiver", "spectrum", "waterfall", "decoder",
   "navigation", "aprs-radar", "aprs-station", "aprs-setup",
   "sat-select", "sat-track", "sat-doppler", "settings", "connection"
 ]);

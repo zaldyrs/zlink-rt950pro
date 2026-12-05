@@ -24,7 +24,7 @@ Browser CSS colors are not proof of display output.
 
 | Reference | Current implementation | Remaining acceptance work |
 | --- | --- | --- |
-| 01 Startup | Not implemented | Startup sequence, progress, diagnostics and electrical safety. |
+| 01 Startup | Native-sized browser preview with simulated visual progress and a Home action | Visual acceptance, actual startup sequence, real progress, diagnostics and electrical safety. |
 | 02 Home | Partial interactive preview, dark colors and six links | Approved icons, control focus/navigation, real status and visual acceptance. |
 | 03 Communication | Partial A/B/C rows, selection and browser-local frequency/mode editing | Further profile fields, softkeys, accurate layout and hardware behavior. |
 | 04 Memory | Browser edit/copy/search and partial native-sized list preview | Full native screen navigation, zone operations and radio persistence. |

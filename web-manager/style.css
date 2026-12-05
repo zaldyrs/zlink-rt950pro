@@ -87,6 +87,18 @@ h2 { font-size: 1.12rem; line-height: 1.2; margin-bottom: 0; }
 .screen-softkeys button:disabled { color: #7a8795; cursor: default; }
 .screen-title { padding: 7px 8px 5px; border-bottom: 1px solid #24435c; color: #fff; font-size: 11px; font-weight: 900; }
 .screen-body { height: 244px; padding: 10px 8px; font-size: 10px; line-height: 1.34; overflow: hidden; }
+.radio-screen.is-startup .screen-status, .radio-screen.is-startup .screen-title, .radio-screen.is-startup .screen-softkeys { display: none; }
+.radio-screen.is-startup .screen-body { box-sizing: border-box; height: 320px; padding: 0; }
+.screen-boot { height: 100%; display: flex; flex-direction: column; align-items: center; color: #f7fbff; background: #050d16; }
+.screen-boot-globe { width: 97px; height: 53px; margin-top: 16px; filter: drop-shadow(0 0 6px #1397dc); }
+.screen-boot-name { margin-top: 1px; font-size: 30px; line-height: 1.12; font-weight: 800; }
+.screen-boot-version { font-size: 15px; font-weight: 600; }
+.screen-boot-art { width: 224px; height: 116px; margin-top: 2px; }
+.screen-boot-model { font-size: 15px; font-weight: 700; }
+.screen-boot-bar { width: 130px; height: 7px; margin-top: 9px; border-radius: 9px; background: #164255; overflow: hidden; }
+.screen-boot-bar span { display: block; width: 65%; height: 100%; background: #20e7df; border-radius: inherit; }
+.screen-boot-continue { margin-top: 10px; padding: 3px 8px; border: 0; color: #a6b6c8; background: transparent; font-size: 8px; font-weight: 700; cursor: pointer; }
+.screen-boot-continue:focus-visible { outline: 2px solid #4edbff; }
 .screen-body .screen-frequency { margin: 12px 0 3px; color: #fff; font-size: 22px; font-weight: 900; letter-spacing: -1px; }
 .screen-body .screen-row { display: flex; justify-content: space-between; gap: .5rem; padding: 4px 0; border-bottom: 1px solid #24435c; }
 .screen-body .screen-row b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
