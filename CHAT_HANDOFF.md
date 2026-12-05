@@ -173,6 +173,11 @@ Offline native session continuation: the target now has a bounded silent
 `candidate_rx_session` binding to the BK and SI transports. It is compiled
 into the invalid-tagged reference ELF, not called from reset; its synthetic
 ticks do not represent measured milliseconds. It cannot enable audio. The
-concrete MMIO binding is not executed by the host tests or on the radio.
+concrete MMIO implementation has not been executed on the radio.
 Continuous RX, clock/watchdog, physical amplifier mapping, recoverable package
 and explicit exact-image authorization remain open before physical flashing.
+
+The same native session binding is now exercised on the host using scripted
+BK and SI pin responses (BK NFM, SI AM and WFM), as well as invalid-request
+and route-failure tests. This is simulated GPIO, not a physical test. CI for
+280af15 passed at run 47512306331; later commits require their own CI checks.

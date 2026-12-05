@@ -2,3 +2,4 @@ date,scope,base_commit,rust_passed,python_passed,failed,skipped,physical_tests,d
 2026-12-05,local modified working tree,200b51d29a95b87260fb404b43df10313670cf91,167,31,0,0,0,NO-GO
 2026-12-05,local modified working tree,086ca134f0aed09cd9f76d43bc58e891995b95de,168,31,0,0,0,NO-GO
 2026-12-05,local modified working tree,aef585d1ea9d2dad0af428bbffd8e8bc9d6c8901,170,31,0,0,0,NO-GO
+2026-12-05,local modified working tree,280af15dc382da2e5b2802cef40f0403dc276255,175,31,0,0,0,NO-GO
