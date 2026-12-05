@@ -4,9 +4,9 @@ use std::{cell::RefCell, collections::VecDeque};
 use zlink_core::bk_rx::Chip;
 
 #[derive(Default)]
-struct Fixture { bits:VecDeque<bool>, si_bits:VecDeque<bool>, events:Vec<&'static str>, fail_connect:bool }
+struct Fixture { bits:VecDeque<bool>, si_bits:VecDeque<bool>, events:Vec<&'static str>, fail_connect:bool, fail_once:Option<&'static str>, fail_bk_at:Option<usize>, bk_reads:usize }
 thread_local! {static FIX:RefCell<Fixture>=RefCell::new(Fixture::default());}
-fn event(e:&'static str){FIX.with(|f|f.borrow_mut().events.push(e));}
+fn operation(e:&'static str)->bool{FIX.with(|f|{let mut f=f.borrow_mut();f.events.push(e);if f.fail_once==Some(e){f.fail_once=None;false}else{true}})}
 fn append(v:u16){FIX.with(|f|{let word=u32::from(v)<<1;for i in (0..17).rev(){f.borrow_mut().bits.push_back(word&(1<<i)!=0);}});}
 fn id_off(){for word in [0x4829,0x4829,0,0x4829,0x4829,0]{append(word);}}
 
@@ -14,7 +14,7 @@ mod candidate_bk_probe {
     use super::*;
     use zlink_core::bk_probe::Pins;
     pub(crate) struct Wire;
-    impl Wire {pub(crate) fn prepare()->Result<Self,()>{event("bk_prepare");Ok(Self)}}
+    impl Wire {pub(crate) fn prepare()->Result<Self,()>{if operation("bk_prepare"){Ok(Self)}else{Err(())}}}
     impl Pins for Wire {
         type Error=();
         fn deselect_all(&mut self)->Result<(),()>{Ok(())}
@@ -22,7 +22,7 @@ mod candidate_bk_probe {
         fn clock(&mut self,_:bool)->Result<(),()>{Ok(())}
         fn data_out(&mut self,_:bool)->Result<(),()>{Ok(())}
         fn release_data(&mut self)->Result<(),()>{Ok(())}
-        fn data_in(&mut self)->Result<bool,()>{FIX.with(|f|f.borrow_mut().bits.pop_front().ok_or(()))}
+        fn data_in(&mut self)->Result<bool,()>{FIX.with(|f|{let mut f=f.borrow_mut();f.bk_reads+=1;if f.fail_bk_at==Some(f.bk_reads){return Err(());}f.bits.pop_front().ok_or(())})}
         fn delay_half(&mut self){}
     }
 }
@@ -31,8 +31,8 @@ mod candidate_si_identity {
     use zlink_core::si_wire::Pins;
     pub(crate) struct Lines;
     impl Lines {
-        pub(crate) fn hold_reset()->bool{event("si_reset");true}
-        pub(crate) fn prepare()->Result<Self,()>{event("si_prepare");Ok(Self)}
+        pub(crate) fn hold_reset()->bool{operation("si_reset")}
+        pub(crate) fn prepare()->Result<Self,()>{if operation("si_prepare"){Ok(Self)}else{Err(())}}
     }
     impl Pins for Lines {
         type Error=();
@@ -40,22 +40,22 @@ mod candidate_si_identity {
         fn sda_low(&mut self,_:bool)->Result<(),()>{Ok(())}
         fn scl_high(&mut self)->Result<bool,()>{Ok(true)}
         fn sda_high(&mut self)->Result<bool,()>{FIX.with(|f|f.borrow_mut().si_bits.pop_front().ok_or(()))}
-        fn reset_pulse(&mut self)->Result<(),()>{Ok(())}
+        fn reset_pulse(&mut self)->Result<(),()>{if operation("si_pulse"){Ok(())}else{Err(())}}
         fn delay_half(&mut self){}
         fn delay_ms(&mut self,_:u32){}
     }
 }
 mod candidate_mmio {
     use super::*;
-    pub(crate) fn candidate_rf_off_mmio()->u32{event("rf_off");0}
-    pub(crate) fn candidate_board_prepare()->u32{event("board_prepare");0}
-    pub(crate) fn speaker_disable_only()->bool{event("amp_off");true}
+    pub(crate) fn candidate_rf_off_mmio()->u32{if operation("rf_off"){0}else{1}}
+    pub(crate) fn candidate_board_prepare()->u32{if operation("board_prepare"){0}else{1}}
+    pub(crate) fn speaker_disable_only()->bool{operation("amp_off")}
 }
 mod candidate_rx_route {
     use super::*;
     use zlink_core::rx_plan::Path;
-    pub(crate) fn isolate()->bool{event("isolate");true}
-    pub(crate) fn connect(_:Path)->bool{event("connect");FIX.with(|f|!f.borrow().fail_connect)}
+    pub(crate) fn isolate()->bool{operation("isolate")}
+    pub(crate) fn connect(_:Path)->bool{operation("connect") && FIX.with(|f|!f.borrow().fail_connect)}
 }
 #[path="../../experiments/arm-link-smoke/src/candidate_rx_session.rs"]
 mod candidate_rx_session;
@@ -133,5 +133,48 @@ fn actual_binding_runs_si_am_tune_and_poll_without_reinitializing(){
     assert_eq!(candidate_rx_session::candidate_rx_session(7_100_000,1,3),1);
     FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());assert!(f.si_bits.is_empty());
         assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),1);
+    });
+}
+
+#[test]
+fn initialization_faults_attempt_all_available_isolation_steps(){
+    for failed in ["rf_off","board_prepare","amp_off","bk_prepare","si_prepare"]{
+        FIX.with(|f|*f.borrow_mut()=Fixture{fail_once:Some(failed),..Fixture::default()});
+        id_off();
+        assert_eq!(candidate_rx_session::candidate_rx_session(145_500_000,0,2),1<<31,"{failed}");
+        FIX.with(|f|{let f=f.borrow();
+            assert!(f.events.contains(&"rf_off"),"{failed}");
+            assert!(f.events.contains(&"amp_off"),"{failed}");
+            assert!(f.events.contains(&"isolate"),"{failed}");
+            assert!(f.events.contains(&"si_reset"),"{failed}");
+        });
+    }
+}
+#[test]
+fn bk_poll_fault_attempts_route_isolation_and_si_reset(){
+    FIX.with(|f|*f.borrow_mut()=Fixture{fail_bk_at:Some(42*17+1),..Fixture::default()});
+    id_off();id_off();
+    for word in [0,0]{append(word);}
+    for value in [0x9f1f,0x0318,0x033a,0x03db,0x03df,0x0210,0x6b5a,0x7400,0,0x4008,0x6042,0x03f0,0x00de]{append(0);append(value);}
+    for word in [0x0200,0xbff1,0]{append(word);}
+    assert_eq!(candidate_rx_session::candidate_rx_session(145_500_000,0,2),1<<31);
+    FIX.with(|f|{let f=f.borrow();let connect=f.events.iter().position(|&e|e=="connect").unwrap();
+        assert!(f.events[connect+1..].contains(&"isolate"));
+        assert!(f.events[connect+1..].contains(&"si_reset"));
+        assert!(f.events[connect+1..].contains(&"amp_off"));
+    });
+}
+
+#[test]
+fn si_nack_attempts_reset_and_isolation_without_enabling_audio(){
+    FIX.with(|f|*f.borrow_mut()=Fixture::default());
+    id_off();id_off();id_off();id_off();
+    FIX.with(|f|{let mut f=f.borrow_mut();f.si_bits.push_back(true);f.si_bits.push_back(true);});
+    assert_eq!(candidate_rx_session::candidate_rx_session(99_500_000,2,2),1<<31);
+    FIX.with(|f|{let f=f.borrow();let connect=f.events.iter().position(|&e|e=="connect").unwrap();
+        assert!(f.events[connect+1..].contains(&"isolate"));
+        assert!(f.events[connect+1..].contains(&"si_reset"));
+        assert!(f.events[connect+1..].contains(&"amp_off"));
+        assert!(f.events.iter().filter(|&&e|e=="si_pulse").count()>=2);
     });
 }

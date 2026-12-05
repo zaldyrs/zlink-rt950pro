@@ -181,3 +181,8 @@ The same native session binding is now exercised on the host using scripted
 BK and SI pin responses (BK NFM, SI AM and WFM), as well as invalid-request
 and route-failure tests. This is simulated GPIO, not a physical test. CI for
 280af15 passed at run 47512306331; later commits require their own CI checks.
+
+CI 47512628439 passed for efcf7a3. A subsequent local integration-test
+iteration adds five simulated initialization faults, a BK poll fault and an
+SI NACK; the pre-existing route failure is an eighth fault scenario. GPIO
+isolation is only observed through mocks, with no electrical safety proof.
