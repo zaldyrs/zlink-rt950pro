@@ -195,3 +195,13 @@ reset loops, alternate pin ownership and actual electrical behavior are not
 proven safe. No watchdog configuration or option bytes are changed. Both
 invalid model tags remain. See FIRST_DIAGNOSTIC_GATE.md for concrete evidence
 needed before an installable image may be authorized.
+
+## No-bench offline validation
+
+At user confirmation, recovery media are available but RF and electrical
+bench equipment are not confirmed. Physical deployment remains blocked.
+The watchdog observer is retained only for inspection, unreachable from
+reset, reads fixed configuration/status addresses, and does not feed or
+start either watchdog or alter options. Software-active state remains unknown.
+The local recovery checker tests existing files against external fingerprints;
+no private bytes or fingerprints are included in the repository.

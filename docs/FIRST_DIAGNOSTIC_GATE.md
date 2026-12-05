@@ -7,8 +7,8 @@ Status: BLOCKED. No installable image or radio action authorized by this file.
 - Two independently captured fresh SPI backups and calibration fingerprint
   agreed in user logs; official signed Ferrite reader-to-Ferrite recovery
   succeeded, with nine post-recovery hardware checks reported passed.
-- Public CI at 7818c1f passed the linked guarded native diagnostic, polling,
-  offline extraction and package checks. New commits require their own CI.
+- Public CI at 148c456 passed the linked guarded native diagnostic, polling,
+  offline extraction, package checks, DMA/clock handoff and fault candidate. New commits require their own CI.
 - Default stock restore padding is not permitted for Z-Link. The existing
   pinned uploader documents an as-is mode; exact transfer and erase extents
   must be checked against a specific future image.
@@ -34,3 +34,29 @@ supply or suitable battery-current monitor are available. A second receiver
 is supplementary only. No destructive read, option-byte write or radio
 disassembly is requested here. A technician with appropriate equipment may
 be needed if the available equipment cannot establish electrical safety.
+
+## Equipment availability update (user confirmation)
+
+Verified recovery package and fresh SPI backups available. RF dummy load,
+calibrated RF monitoring, multimeter/current monitor and current-limited
+supply are not confirmed. Continue offline work only. Do not substitute
+software acknowledgements or backups for bench evidence. No hardware action
+is requested and no purchase is necessary for offline development.
+
+## Watchdog evidence and private recovery recheck
+
+Pinned Artery headers document FLASH USD bit 2 (0 = auto-start enabled),
+USD error bit 0, WDT divider/reload/update status and historical reset flags.
+Pinned Ferrite hal/wdt.rs documents its software-started watchdog, reset
+semantics and 30–60 kHz reference LICK range. Neither source establishes
+this unit's option state or active watchdog counter. A new pure decoder and
+unreachable read-only observer support future evidence collection. No WDT
+commands, feeding, option writes or activation occur. A full reload interval
+estimate is not remaining time and is not proof of safe latency.
+
+The private recovery verifier in experiments/arm-link-smoke compares both
+full SPI files, previously recorded SHA-256, calibration CRC and signed
+recovery package's previously recorded SHA-256. It opens no radio and prints
+only pass/fail fields, never bytes/digests. Use only fresh verified backup
+files, not failed historical captures. It does not verify package signatures
+or prove restoration; use prior independent signature verification evidence.

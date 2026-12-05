@@ -118,3 +118,10 @@ transfer and first-flash authorization remain open.
    pass and the user explicitly authorizes it.
 
 This document is a handoff, not evidence that later work has been performed.
+
+## Current equipment constraint
+
+Recovery package and verified fresh SPI backups are available; RF dummy load,
+RF power monitoring, multimeter/current monitor and current-limited supply
+are not confirmed. Continue offline only; first installation remains blocked.
+See docs/FIRST_DIAGNOSTIC_GATE.md for updated evidence and local verification.
