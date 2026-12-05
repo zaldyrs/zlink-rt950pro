@@ -149,6 +149,12 @@ seven positions. Reset disassembly, invalid model tags, TX simulation absence,
 checks the GPIO register state. Physical pin levels, processor handoff and
 watchdog behavior still require bench evidence.
 
+Push CI passed for `9b2fbaaa93050d0ba60b5f2a8aae0ec2ac016eee`
+in [run 47568779338](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47568779338).
+The user confirmed a programming cable only. COM15 already provides a
+verified bootloader response. Bench equipment remains the dependency for
+measuring electrical TX inhibit and checking the diagnostic's stop state.
+
 ## Most useful next work
 
 Historical package review of the earlier boot-stop ELF measured 65 hypothetical

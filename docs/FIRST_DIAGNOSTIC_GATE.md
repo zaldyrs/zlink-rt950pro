@@ -58,6 +58,12 @@ be needed if the available equipment cannot establish electrical safety.
 
 ## Equipment availability update (user confirmation)
 
+The latest equipment check confirmed a programming cable only. COM15 has
+already returned a valid bootloader reply. The first diagnostic's completion
+and fault stops are currently observable through a debugger. Bench review
+still needs access to that observation or an independently reviewed status
+signal, plus RF and current monitoring to measure startup and fault behavior.
+
 Verified recovery package and fresh SPI backups available. RF dummy load,
 calibrated RF monitoring, multimeter/current monitor and current-limited
 supply are not confirmed. Continue offline work only. Do not substitute
