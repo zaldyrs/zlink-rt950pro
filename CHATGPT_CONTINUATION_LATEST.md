@@ -138,11 +138,16 @@ frequency/power calibration evidence, and separate controlled RF bench tests.
 ## Reduced boot diagnostic
 
 The minimal build now excludes the receiver, LCD, input and SPI diagnostic modules.
-Its 4,608 decoded bytes occupy five 1 KiB transfer blocks. The reference
+The build with RF output latch readback has 4,628 decoded bytes and occupies
+five 1 KiB transfer blocks. The reference
 erase model covers three 2 KiB pages ending at 0x08004800 exclusive.
-Reset disassembly, invalid model tags, TX simulation absence and 56 Python
-experiment tests passed locally. Physical handoff, watchdog and bench evidence
-remain open.
+The normal reset path checks all seven RF path and PA control output latches
+after configuring them. A high latch sends the reset path to the existing
+fault stop. The host regression injects a stuck-high latch at each of the
+seven positions. Reset disassembly, invalid model tags, TX simulation absence,
+239 Rust tests and 56 Python experiment tests passed locally. The readback
+checks the GPIO register state. Physical pin levels, processor handoff and
+watchdog behavior still require bench evidence.
 
 ## Most useful next work
 

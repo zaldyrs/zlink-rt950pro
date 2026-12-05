@@ -1,5 +1,5 @@
 //! Target-specific code for offline ARM compilation/disassembly only.
-//! Never entered by the reference reset vector. No installation permission.
+//! The guarded reference reset can call the RF-off entry.
 //! The backend exposes only the register addresses used by the candidate
 //! RF-off sequence; no arbitrary memory or flash-writing interface.
 use zlink_core::reference_gpio::{Registers, reference_rf_off};
@@ -72,7 +72,9 @@ impl Registers for RestrictedRegisters {
     type Error = Error;
     fn read(&mut self, address: u32) -> Result<u32, Error> {
         let a = address as usize;
-        if !allowed_read(a) && a != B + 0x0c && a != E + 0x0c { return Err(Error::Address); }
+        if !allowed_read(a) && a != A + 0x0c && a != B + 0x0c && a != E + 0x0c {
+            return Err(Error::Address);
+        }
         Ok(read_register(a))
     }
     fn write(&mut self, address: u32, value: u32) -> Result<(), Error> {
@@ -103,7 +105,7 @@ impl Registers for RestrictedRegisters {
     }
 }
 
-/// Retained by the offline linker for inspection. Not called by any vector.
+/// Called by the guarded reference reset before the completion marker.
 /// A zero result is register-level acknowledgement only, never RF safety.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".offline_candidate")]

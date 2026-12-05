@@ -2,7 +2,7 @@
 //! Register offsets: Artery AT32F403A/407 firmware library device headers.
 //! Pin roles: pinned RT-950 Pro upstream board reference. These roles and
 //! levels have not been electrically verified on the physical radio.
-//! No volatile backend, reset integration, or transmit-enable API exists.
+//! This module is transport independent and exposes no transmit-enable API.
 
 const CRM: u32 = 0x4002_1000;
 const APB2_ENABLE: u32 = CRM + 0x18;
@@ -12,8 +12,16 @@ const DAC_RESET: u32 = 1 << 29;
 const A: u32 = 0x4001_0800;
 const B: u32 = 0x4001_0c00;
 const E: u32 = 0x4001_1800;
+const OUTPUT_LATCH: u32 = 0x0c;
+const RF_OUTPUTS: [(u32, u32); 7] = [(A, 5), (B, 0), (B, 1), (E, 7), (E, 12), (E, 13), (E, 14)];
 
-/// A register transaction interface. Only a mock backend exists.
+#[derive(Debug, Eq, PartialEq)]
+pub enum RfOffError<E> {
+    Register(E),
+    LatchHigh,
+}
+
+/// A register transaction interface.
 /// Real use would require exclusive peripheral ownership, masked interrupts,
 /// barriers, validated bootloader state, and separate electrical review.
 pub trait Registers {
@@ -41,13 +49,20 @@ fn low<R: Registers>(r: &mut R, port: u32, pin: u32) -> Result<(), R::Error> {
 /// Reference RF selects and PA only. Not the complete safe-state sequence:
 /// power hold, audio, chip selects, SI reset and bootloader IRQ state still
 /// require integration. Stop at the first bus error; no safety claim follows.
-pub fn reference_rf_off<R: Registers>(r: &mut R) -> Result<(), R::Error> {
-    update(r, APB2_ENABLE, GPIO_CLOCKS, GPIO_CLOCKS)?;
-    update(r, APB1_RESET, DAC_RESET, DAC_RESET)?;
+pub fn reference_rf_off<R: Registers>(r: &mut R) -> Result<(), RfOffError<R::Error>> {
+    update(r, APB2_ENABLE, GPIO_CLOCKS, GPIO_CLOCKS).map_err(RfOffError::Register)?;
+    update(r, APB1_RESET, DAC_RESET, DAC_RESET).map_err(RfOffError::Register)?;
     // PA drive first, then all RX/TX path selects.
-    low(r, A, 5)?;
-    for (port, pin) in [(B, 0), (B, 1), (E, 7), (E, 12), (E, 13), (E, 14)] {
-        low(r, port, pin)?;
+    for (port, pin) in RF_OUTPUTS {
+        low(r, port, pin).map_err(RfOffError::Register)?;
+    }
+    // Confirm all affected latches after configuring every RF output. These
+    // register values do not establish the physical pin or PA state.
+    for (port, mask) in [(A, 1 << 5), (B, 0x3), (E, 0x7080)] {
+        let latch = r.read(port + OUTPUT_LATCH).map_err(RfOffError::Register)?;
+        if latch & mask != 0 {
+            return Err(RfOffError::LatchHigh);
+        }
     }
     Ok(())
 }
@@ -63,6 +78,7 @@ mod tests {
         values: BTreeMap<u32, u32>,
         writes: Vec<(u32, u32)>,
         fail_at: Option<usize>,
+        stuck_output: Option<(u32, u32)>,
     }
     impl Registers for Mock {
         type Error = ();
@@ -72,6 +88,18 @@ mod tests {
         fn write(&mut self, a: u32, v: u32) -> Result<(), ()> {
             if self.fail_at == Some(self.writes.len()) { return Err(()); }
             self.writes.push((a, v));
+            for port in [A, B, E] {
+                if a == port + 0x14 {
+                    let latch = self.values.entry(port + OUTPUT_LATCH).or_default();
+                    *latch &= !v;
+                    if let Some((stuck_port, pin)) = self.stuck_output {
+                        if stuck_port == port {
+                            *latch |= 1 << pin;
+                        }
+                    }
+                    return Ok(());
+                }
+            }
             self.values.insert(a, v);
             Ok(())
         }
@@ -82,6 +110,9 @@ mod tests {
         m.values.insert(APB2_ENABLE, 0x8000);
         m.values.insert(APB1_RESET, 1);
         m.values.insert(A, 0xffff_ffff);
+        for port in [A, B, E] {
+            m.values.insert(port + OUTPUT_LATCH, u32::MAX);
+        }
         reference_rf_off(&mut m).unwrap();
         assert_eq!(m.writes[0], (APB2_ENABLE, 0x8000 | GPIO_CLOCKS));
         assert_eq!(m.writes[1], (APB1_RESET, 1 | DAC_RESET));
@@ -95,10 +126,18 @@ mod tests {
         assert_eq!(m.values[&A], 0xff2f_ffff);
     }
     #[test]
+    fn rejects_each_stuck_high_latch_after_configuring_all_outputs() {
+        for output in RF_OUTPUTS {
+            let mut m = Mock { stuck_output: Some(output), ..Mock::default() };
+            assert_eq!(reference_rf_off(&mut m), Err(RfOffError::LatchHigh));
+            assert_eq!(m.writes.len(), 16);
+        }
+    }
+    #[test]
     fn injected_write_errors_stop_sequence() {
         for i in 0..16 {
             let mut m = Mock { fail_at: Some(i), ..Mock::default() };
-            assert_eq!(reference_rf_off(&mut m), Err(()));
+            assert_eq!(reference_rf_off(&mut m), Err(RfOffError::Register(())));
             assert_eq!(m.writes.len(), i);
         }
     }
