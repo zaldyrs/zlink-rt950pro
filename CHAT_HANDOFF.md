@@ -163,3 +163,8 @@ installable independent image or authorization to flash. Do not infer physical
 success from mocks, register readback or ELF checks. Calibration backups remain
 private; earlier byte-comparison findings are not a new device read. See
 `docs/RX_AUDIO_QUALIFICATION.md` for revised bench IDs and open gates.
+
+CI run 47511568890 passed for commit 086ca134f0aed09cd9f76d43bc58e891995b95de
+and uploaded a machine-readable qualification report. A follow-up latches BK
+session faults even if cleanup appears successful; if cleanup fails, board
+isolation is still essential and cannot be inferred from software tests.

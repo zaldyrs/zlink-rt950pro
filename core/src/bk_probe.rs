@@ -114,7 +114,9 @@ impl<P:Pins> Probe<P>{
             Ok(())
         })();
         if let Err(e)=result{
-            return match self.stage_idle(chip,0x30,0){Ok(())=>Err(e),Err(_)=>Err(Error::Cleanup)};
+            let stop=self.stage_idle(chip,0x30,0);
+            self.failed=true;
+            return match stop{Ok(())=>Err(e),Err(_)=>Err(Error::Cleanup)};
         }
         self.active=Some(chip);Ok(())
     }
@@ -125,7 +127,11 @@ impl<P:Pins> Probe<P>{
         for _ in 0..2000{self.pins.delay_half();}
         match self.read(chip,0x67){
             Ok(v)=>Ok(v),
-            Err(e)=>match self.end_muted_nfm(){Ok(())=>Err(e),Err(_)=>Err(Error::Cleanup)},
+            Err(e)=>{
+                let stop=self.end_muted_nfm();
+                self.failed=true;
+                match stop{Ok(())=>Err(e),Err(_)=>Err(Error::Cleanup)}
+            },
         }
     }
     /// Always explicitly stop a session; software cannot guarantee shutdown
@@ -274,6 +280,20 @@ mod tests{
         assert_eq!(p.poll_muted_nfm(),Err(Error::Pin(())));
         assert_eq!(p.pins.at,(4+26+3)*17);
         assert!(p.poll_muted_nfm().is_err());
+        assert!(p.begin_muted_nfm(Chip::One,0x1234,0x56).is_err());
+        assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
+    }
+    #[test]fn polling_and_shutdown_failure_latches_cleanup_error(){
+        let mut f=Fake::default();
+        for word in [0x4829u32,0x4829,0,0]{append(&mut f,word<<1);}
+        for v in [0x9f1f,0x0318,0x033a,0x03db,0x03df,0x0210,0x6b5a,0x7400,0,0x4008,0x6042,0x1234,0x56]{
+            append(&mut f,0);append(&mut f,v<<1);
+        }
+        for word in [0x0200u32,0xbff1]{append(&mut f,word<<1);}
+        let mut p=Probe::new(f);p.identify(Chip::One).unwrap();
+        p.begin_muted_nfm(Chip::One,0x1234,0x56).unwrap();p.pins.fail=true;
+        assert_eq!(p.poll_muted_nfm(),Err(Error::Cleanup));
+        assert!(p.begin_muted_nfm(Chip::One,0x1234,0x56).is_err());
         assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
     }
     #[test]fn preparation_failure_still_attempts_power_off(){
