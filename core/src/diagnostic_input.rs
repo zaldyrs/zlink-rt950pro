@@ -82,6 +82,22 @@ mod tests {
         assert_eq!(d.sample(2),Some(KeyEvent::Press(1)));
     }
     #[test]
+    fn all_sixteen_matrix_positions_and_bounce(){
+        for bit in 0..16 {
+            let mut d=Debouncer::default();
+            let raw=1u16<<bit;
+            assert_eq!(d.sample(raw),None);
+            assert_eq!(d.sample(0),None);
+            assert_eq!(d.sample(raw),None);
+            assert_eq!(d.sample(raw),None);
+            assert_eq!(d.sample(raw),Some(KeyEvent::Press(bit)));
+            for _ in 0..10{assert_eq!(d.sample(raw),None);}
+            assert_eq!(d.sample(0),None);
+            assert_eq!(d.sample(0),None);
+            assert_eq!(d.sample(0),Some(KeyEvent::Release(bit)));
+        }
+    }
+    #[test]
     fn quadrature_cycles_and_invalid_transitions() {
         let mut e=Encoder::new(false,false);
         assert_eq!(e.sample(false,true),0);
