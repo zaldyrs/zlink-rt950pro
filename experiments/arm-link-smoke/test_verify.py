@@ -60,12 +60,58 @@ class ReferenceLayoutTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.inspect(bad)
 
+    def load_headers(self):
+        phoff=struct.unpack_from("<I",self.data,28)[0]
+        phsize,phcount=struct.unpack_from("<HH",self.data,42)
+        return [(phoff+i*phsize,struct.unpack_from("<IIIIIIII",self.data,phoff+i*phsize))
+                for i in range(phcount) if struct.unpack_from("<I",self.data,phoff+i*phsize)[0]==1]
+
+    def test_reject_code_load_without_execute_permission(self):
+        bad=bytearray(self.data)
+        code=next(off for off,h in self.load_headers() if h[6]&1)
+        struct.pack_into("<I",bad,code+24,4)
+        with self.assertRaises(ValueError):self.inspect(bad)
+
+    def test_reject_sections_with_unmapped_or_mismatched_load_offsets(self):
+        loads=self.load_headers()
+        metadata=next((off,h) for off,h in loads if not h[6]&1)
+        code=next((off,h) for off,h in loads if h[6]&1)
+        for off,field,value in [(code[0],4,code[1][1]+4),
+                                (metadata[0],8,metadata[1][2]+4)]:
+            bad=bytearray(self.data);struct.pack_into("<I",bad,off+field,value)
+            struct.pack_into("<I",bad,off+28,1)  # exercise mapping independently of alignment
+            if field==8:struct.pack_into("<I",bad,off+12,value)
+            with self.subTest(field=field),self.assertRaises(ValueError):self.inspect(bad)
+
+    def test_reject_overlapping_load_ranges(self):
+        loads=self.load_headers()
+        meta_off,meta=next((off,h) for off,h in loads if not h[6]&1)
+        _,code=next((off,h) for off,h in loads if h[6]&1)
+        size=code[2]-meta[2]+4
+        bad=bytearray(self.data);struct.pack_into("<II",bad,meta_off+16,size,size)
+        with self.assertRaises(ValueError):self.inspect(bad)
+
+    def test_reject_overlapping_load_file_ranges(self):
+        loads=self.load_headers()
+        meta_off,_=next((off,h) for off,h in loads if not h[6]&1)
+        _,code=next((off,h) for off,h in loads if h[6]&1)
+        bad=bytearray(self.data)
+        struct.pack_into("<I",bad,meta_off+4,code[1])
+        struct.pack_into("<I",bad,meta_off+28,1)
+        with self.assertRaises(ValueError):self.inspect(bad)
+
+    def test_reject_executable_metadata_and_invalid_alignment(self):
+        meta=next(off for off,h in self.load_headers() if not h[6]&1)
+        for field,value in [(24,5),(28,3)]:
+            bad=bytearray(self.data);struct.pack_into("<I",bad,meta+field,value)
+            with self.subTest(field=field),self.assertRaises(ValueError):self.inspect(bad)
+
 
 from test_preflight_decoded import DecodedPreflightTests
 from test_preflight_btf import BtfPreflightTests
 from test_extract_guarded import GuardedExtractionTests
 
-from test_private_recovery import PrivateRecoveryTests
+from test_private_recovery import PrivateRecoveryTests, FreshBundleTests
 
 if __name__ == "__main__":
     unittest.main()

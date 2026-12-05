@@ -1,3 +1,11 @@
+> For the current normal-ChatGPT continuation, use
+> [CHATGPT_CONTINUATION_LATEST.md](CHATGPT_CONTINUATION_LATEST.md).
+> Older sections below are historical and may refer to superseded branches.
+
+# Active direction — independent Z-Link OS
+
+See [INDEPENDENT_DIRECTION.md](docs/INDEPENDENT_DIRECTION.md). This supersedes any earlier proposal to reuse Ferrite runtime. No physical flash authorized.
+
 # Z-Link OS RT-950 Pro — handoff for ChatGPT
 
 Status snapshot: 5 December 2026. Project code was at commit `669efe4` when
@@ -131,3 +139,107 @@ See docs/FIRST_DIAGNOSTIC_GATE.md for updated evidence and local verification.
 User requests RX-first development. See docs/RX_ALPHA.md and core RX modules.
 Latest preceding diagnostic CI at 2abb7ff passed. No receiver is connected to
 physical startup. Continue offline; no transmit, flash or private data upload.
+
+## RX operation continuation
+
+PR #1 was merged into main at 5592a94. Further RX operation work is on
+ dev/rx-alpha-operation, with receive-only audio policy, scan execution and
+A/B/C profile models. No physical receiver transport or installation.
+
+## RX/TX staged development
+
+CI for 2292dbc passed (PR #2). User asks to prepare RX and TX, antenna attached.
+Continue offline RX transport and simulated TX interlocks, with RX first and
+manual VHF/UHF FM TX only after independent bench validation. See
+ docs/RX_TX_ALPHA.md. No flashable image or hardware action.
+
+RX/TX foundation b4fef8c CI passed. Added offline BK read-only probe candidate
+and TX calibration evidence checklist; no real radio operation authorized.
+
+## Independent branch continuation (2026-12-05)
+
+The user's latest instruction selects `dev/independent-zlink-os`, not the
+Ferrite-derived overlay branch. At the start of this iteration its remote head
+was `200b51d29a95b87260fb404b43df10313670cf91`. The offline BK probe now owns
+a session across repeated samples; the ARM reference candidate uses it for a
+bounded burst. There is no continuous native application loop, verified audio,
+installable independent image or authorization to flash. Do not infer physical
+success from mocks, register readback or ELF checks. Calibration backups remain
+private; earlier byte-comparison findings are not a new device read. See
+`docs/RX_AUDIO_QUALIFICATION.md` for revised bench IDs and open gates.
+
+CI run 47511568890 passed for commit 086ca134f0aed09cd9f76d43bc58e891995b95de
+and uploaded a machine-readable qualification report. A follow-up latches BK
+session faults even if cleanup appears successful; if cleanup fails, board
+isolation is still essential and cannot be inferred from software tests.
+
+Offline native session continuation: the target now has a bounded silent
+`candidate_rx_session` binding to the BK and SI transports. It is compiled
+into the invalid-tagged reference ELF, not called from reset; its synthetic
+ticks do not represent measured milliseconds. It cannot enable audio. The
+concrete MMIO implementation has not been executed on the radio.
+Continuous RX, clock/watchdog, physical amplifier mapping, recoverable package
+and explicit exact-image authorization remain open before physical flashing.
+
+The same native session binding is now exercised on the host using scripted
+BK and SI pin responses (BK NFM, SI AM and WFM), as well as invalid-request
+and route-failure tests. This is simulated GPIO, not a physical test. CI for
+280af15 passed at run 47512306331; later commits require their own CI checks.
+
+CI 47512628439 passed for efcf7a3. A subsequent local integration-test
+iteration adds five simulated initialization faults, a BK poll fault and an
+SI NACK; the pre-existing route failure is an eighth fault scenario. GPIO
+isolation is only observed through mocks, with no electrical safety proof.
+
+The user requests RX and TX preparation. The independent branch now develops
+separate non-installable RX-oriented and TX-policy-simulation ARM reference
+variants; the latter is synthetic policy only, not TX firmware or an approved
+radio image. The simulated TX policy matches calibration evidence and explicit
+frequency permission to the exact frequency and power, and treats repeated
+timestamps as a fault. No PA, microphone, PTT or TX driver has been enabled.
+
+Offline A/B/C profile cycling now uses the concrete silent RX binding and the
+application coordinator; scripted host tests cover successful sequential VHF,
+UHF and WFM and failure on profile B. This is not a live or timed loop. The
+first controlled RX-only flash has six gate groups in PREFLASH_READINESS.md;
+TX additionally needs a real driver, calibration and separate RF qualification.
+
+Native RX now has an unreachable, bounded input/display exercise with caller-
+supplied key positions, simulated ticks, partial-row refresh, silent receiver
+binding and shutdown on error. Its host integration tests use mocked inputs,
+display and receiver buses. This is not a timed hardware loop or flashable
+firmware; pin mapping, clocks, watchdog and electrical behavior remain open.
+
+Timing continuation: `cycle_elapsed` and a retained read-only DWT observer are
+host-tested with simulated registers and ARM-compiled. They do not configure a
+clock, feed a watchdog, or establish real timing or watchdog state. A modular
+counter cannot detect missed complete wraps. See TIMING_WATCHDOG_AUDIT.md.
+The observer was not connected to the native reset or RX UI path at that milestone.
+
+A later offline UI entry uses the cycle source, with simulated tests for clock
+stall, excess gap and disabled counter. It remains unreachable from reset and
+cannot prove timing or protect against a CPU stall. The existing display init
+may enable DWT tracing; only the separate observer is read-only.
+
+Timing validation fixed two offline-path gaps: CycleSource now rechecks trace
+and counter enable on each sample, and the timed receiver path rechecks time
+following a potentially blocking read before applying its sample. Timed watch
+uses completion time. Untimed tick/watch compatibility paths assume immediate
+reads and are not evidence for physical safety. Watchdog and true clock remain
+unverified; no hardware was accessed.
+
+Latest fresh-bundle local recheck: distinct SPI and calibration captures agree,
+the saved post-recovery report matches the calibration record, marker length
+is 16 bytes, and the recovery package matches its recorded checksum. This is
+not a new signature verification, marker-content check, live radio read or
+proof of restoration from a broken Z-Link image. Private values stay local.
+See FIRST_DIAGNOSTIC_GATE.md and the current normal-chat handoff.
+
+Package preflight now validates core exception handler address range/Thumb bit
+and reserved-zero entries in synthetic decoded/BTF fixtures. It does not check
+external IRQ vectors, instruction correctness or hardware fault behavior.
+See the latest normal-chat handoff for the verified code/CI revision.
+
+Guarded ELF verification now checks load permissions, alignment, overlap and
+section-to-segment file/address mapping. Seven synthetic malformed cases are
+rejected. This is offline ELF evidence, not bootloader or physical proof.

@@ -5,14 +5,41 @@
 //! offline inspection, not hardware execution. Never package or flash.
 use core::panic::PanicInfo;
 mod candidate_mmio;
+#[cfg(not(feature="boot-stop"))]
 mod candidate_lcd;
+#[cfg(not(feature="boot-stop"))]
 mod candidate_spi;
+#[cfg(not(feature="boot-stop"))]
 mod candidate_inputs;
+#[cfg(not(feature="boot-stop"))]
 mod candidate_diagnostic;
 mod candidate_quiesce;
 mod candidate_native;
+#[cfg(not(feature="boot-stop"))]
 mod candidate_clock;
+#[cfg(not(feature="boot-stop"))]
 mod candidate_watchdog;
+#[cfg(not(feature="boot-stop"))]
+mod candidate_cycle_observe;
+#[cfg(not(feature="boot-stop"))]
+mod candidate_bk_probe;
+#[cfg(not(feature="boot-stop"))]
+mod candidate_si_identity;
+#[cfg(not(feature="boot-stop"))]
+mod candidate_rx_route;
+#[cfg(not(feature="boot-stop"))]
+mod candidate_muted_monitor;
+#[cfg(not(feature="boot-stop"))]
+mod candidate_rx_session;
+#[cfg(feature="tx-policy-sim")]
+#[cfg(not(feature="boot-stop"))]
+mod candidate_tx_policy_sim;
+
+#[cfg(all(feature="boot-stop", feature="tx-policy-sim"))]
+compile_error!("boot-stop requires an independent RX-only build");
+
+#[cfg(feature="boot-stop")]
+core::arch::global_asm!(".global zlink_minimal_boot", ".equ zlink_minimal_boot, 1");
 
 core::arch::global_asm!(
     ".syntax unified",

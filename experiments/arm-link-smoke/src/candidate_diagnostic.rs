@@ -48,6 +48,8 @@ pub extern "C" fn candidate_native_diagnostic() -> u32 {
     let raw=candidate_inputs::sample_prepared();
     if raw & (1<<31)!=0 {return 2;}
     report.snapshot=Some(raw);report.inputs=Status::Ack;
+    // Mirror the tested core's second inhibit acknowledgement before LCD work.
+    if candidate_mmio::candidate_rf_off_mmio()!=0 {return 1;}
     let Ok(mut panel)=candidate_lcd::open(240_000_000,0xc0,true) else {return 3;};
     if !panel.draw_report(&report,0,320) || panel.backlight(true).is_err() {return 3;}
     let mut poll=PollState::default();
@@ -65,11 +67,29 @@ pub extern "C" fn candidate_native_diagnostic() -> u32 {
                 loop {core::hint::spin_loop();}
             }
         }
-        panel.delay_ms(10);
+        if panel.delay_ms(10).is_err(){let _=panel.backlight(false);return 3;}
     }
 }
 
 fn local_crc()->Option<u32> {
     // Build script validates exact eight hexadecimal characters.
     option_env!("ZLINK_LOCAL_CAL_CRC").and_then(|s|u32::from_str_radix(s,16).ok())
+}
+
+/// Separate offline diagnostic exercise, not the normal reset path.
+/// Must not run on hardware: oscillator/loop timing and watchdog are open.
+/// Do not continue to the SI probe unless both BK identities responded and
+/// the RF-off register operation succeeds again.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_receiver_report()->u32{
+    if candidate_mmio::candidate_rf_off_mmio()!=0 || candidate_mmio::candidate_board_prepare()!=0{return 1;}
+    let bk=super::candidate_bk_probe::candidate_bk_readonly_probe();
+    // A successful BK identity alone does not establish that RF is isolated.
+    if candidate_mmio::candidate_rf_off_mmio()!=0{return 2;}
+    let si=if bk==3 {Some(super::candidate_si_identity::candidate_si_identity(false))}else{None};
+    if candidate_mmio::candidate_rf_off_mmio()!=0{return 2;}
+    let report=Report{rf:diagnostic_flow::Status::Ack,board:diagnostic_flow::Status::Ack,
+        receivers:diagnostic_flow::receiver_status(bk,si),..Report::default()};
+    if candidate_lcd::show_report(240_000_000,0xc0,true,&report){0}else{3}
 }

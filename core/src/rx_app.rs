@@ -1,0 +1,330 @@
+//! Independent RX application coordinator, using an abstract backend.
+//! No physical board binding, persistent writes or TX capability.
+use crate::{ProfileId, TransmitInhibited, rx_profiles::{Profiles,RxProfile},
+    rx_plan::Receiver, rx_audio::{Config,Decision,Gate,Thresholds},
+    rx_session::{Backend,Session}};
+#[derive(Clone,Copy,Debug,Eq,PartialEq)]
+pub enum Error<E>{Profile(crate::rx_profiles::Error),Session(crate::rx_session::Error<E>),Config,Input(crate::navigation::Error),InvalidStep,Watch(crate::multi_watch::Error)}
+pub struct App<B>{profiles:Profiles,session:Session<B>,bk:Config,si:Config,active:Option<ProfileId>}
+impl<B:Backend> App<B>{
+    pub fn new(profiles:Profiles,backend:B,bk:Config,si:Config)->Result<Self,Error<B::Error>>{
+        if !matches!(bk.thresholds,Thresholds::Bk{..})||!matches!(si.thresholds,Thresholds::Si{..})
+            ||Gate::new(bk,0).is_err()||Gate::new(si,0).is_err(){return Err(Error::Config);}
+        Ok(Self{profiles,session:Session::new(backend),bk,si,active:None})
+    }
+    pub fn active(&self)->Option<ProfileId>{self.active}
+    pub fn profile(&self,id:ProfileId)->RxProfile{self.profiles.get(id)}
+    pub fn select(&mut self,id:ProfileId)->Result<(),Error<B::Error>>{
+        let plan=self.profiles.plan_for(id).map_err(Error::Profile)?;
+        let cfg=match plan.path().receiver(){Receiver::Si4732=>self.si,_=>self.bk};
+        self.active=None;
+        self.session.start(plan,cfg,self.profiles.get(id).volume).map_err(Error::Session)?;
+        self.profiles.select(id).map_err(Error::Profile)?;
+        self.active=Some(id);
+        Ok(())
+    }
+    /// Dispatch one matrix sample through the configurable navigation map.
+    /// Return true only when the communication view needs a selection update.
+    /// Input failure stops reception; a failed stop is reported preferentially.
+    pub fn keypad(&mut self,nav:&mut crate::navigation::Navigation,raw:Option<u16>)
+        ->Result<bool,Error<B::Error>>{
+        match nav.sample(raw){
+            Ok(Some(id)) if self.active!=Some(id)=>{self.select(id)?;Ok(true)}
+            Ok(_)=>Ok(false),
+            Err(e)=>{self.stop()?;Err(Error::Input(e))}
+        }
+    }
+    /// Apply one decoded rotary detent. The UI chooses a step in Hz.
+    /// Reject invalid frequencies before touching the active receive session.
+    pub fn tune_step(&mut self,direction:i8,step_hz:u32)->Result<bool,Error<B::Error>>{
+        if direction==0{return Ok(false);}
+        if !matches!(direction,-1|1)||step_hz==0{return Err(Error::InvalidStep);}
+        let Some(id)=self.active else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
+        let mut profile=self.profiles.get(id);
+        let hz=if direction>0{profile.frequency.get().checked_add(step_hz)}
+            else{profile.frequency.get().checked_sub(step_hz)};
+        profile.frequency=hz.and_then(crate::FrequencyHz::new).ok_or(Error::InvalidStep)?;
+        let plan=self.profiles.validate(profile).map_err(Error::Profile)?;
+        let cfg=match plan.path().receiver(){Receiver::Si4732=>self.si,_=>self.bk};
+        self.active=None;
+        self.session.start(plan,cfg,profile.volume).map_err(Error::Session)?;
+        self.profiles.replace(id,profile).map_err(Error::Profile)?;
+        self.active=Some(id);
+        Ok(true)
+    }
+    /// Consume raw encoder phases through the existing Gray-code decoder.
+    pub fn encoder(&mut self,encoder:&mut crate::diagnostic_input::Encoder,a:bool,b:bool,step_hz:u32)
+        ->Result<bool,Error<B::Error>>{
+        self.tune_step(encoder.sample(a,b),step_hz)
+    }
+    /// Recall a validated channel into the active profile. Commit the new
+    /// profile only after the muted receiver session starts successfully.
+    pub fn recall_profile(&mut self,profile:RxProfile)->Result<(),Error<B::Error>>{
+        let Some(id)=self.active else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
+        let plan=self.profiles.validate(profile).map_err(Error::Profile)?;
+        let cfg=match plan.path().receiver(){Receiver::Si4732=>self.si,_=>self.bk};
+        self.active=None;
+        self.session.start(plan,cfg,profile.volume).map_err(Error::Session)?;
+        self.profiles.replace(id,profile).map_err(Error::Profile)?;
+        self.active=Some(id);Ok(())
+    }
+    /// Change the active profile volume without losing its frequency or mode.
+    /// Persist only in volatile profile state after the backend acknowledges.
+    pub fn set_volume(&mut self,volume:u8)->Result<(),Error<B::Error>>{
+        if volume>100{return Err(Error::Profile(crate::rx_profiles::Error::Volume));}
+        let Some(id)=self.active else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
+        if let Err(e)=self.session.set_volume(volume){self.active=None;return Err(Error::Session(e));}
+        let mut profile=self.profiles.get(id);profile.volume=volume;
+        self.profiles.replace(id,profile).map_err(Error::Profile)?;
+        Ok(())
+    }
+    /// Compatibility watch path assumes instantaneous receiver reads.
+    pub fn watch_tick(&mut self,watch:&mut crate::multi_watch::Watch,now:u64)->Result<Decision,Error<B::Error>>{
+        self.validate_watch(watch,now)?;
+        let d=self.tick(now)?;self.apply_watch(watch,now,d,||Some(now))
+    }
+    /// Hardware-facing watch path checks clock after the read and schedules
+    /// switches from sample completion, not the earlier request timestamp.
+    pub fn watch_tick_timed(&mut self,watch:&mut crate::multi_watch::Watch,now:u64,
+        mut clock:impl FnMut()->Option<u64>)->Result<Decision,Error<B::Error>>{
+        self.validate_watch(watch,now)?;
+        let d=self.tick_timed(now,&mut clock)?;
+        let Some(completed)=self.session.last_tick()else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
+        self.apply_watch(watch,completed,d,clock)
+    }
+    fn validate_watch(&mut self,watch:&crate::multi_watch::Watch,now:u64)->Result<(),Error<B::Error>>{
+        let Some(id)=self.active else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
+        if let Err(e)=watch.validate(id,now){self.stop()?;return Err(Error::Watch(e));}
+        Ok(())
+    }
+    fn apply_watch(&mut self,watch:&mut crate::multi_watch::Watch,now:u64,d:Decision,after_tune:impl FnOnce()->Option<u64>)->Result<Decision,Error<B::Error>>{
+        let Some(id)=self.active else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
+        let next=match watch.update(id,now,d){
+            Ok(next)=>next,
+            Err(e)=>{self.stop()?;return Err(Error::Watch(e));}
+        };
+        if let Some(next)=next{
+            self.select(next)?;
+            let Some(tuned)=after_tune()else{self.stop()?;return Err(Error::Session(crate::rx_session::Error::ClockUnavailable));};
+            if let Err(e)=watch.switched(next,tuned){self.stop()?;return Err(Error::Watch(e));}
+            return Ok(Decision{squelch_open:false,volume:0});
+        }
+        Ok(d)
+    }
+    pub fn tick(&mut self,now:u64)->Result<Decision,Error<B::Error>>{
+        match self.session.tick(now){
+            Ok(d)=>Ok(d),
+            Err(e)=>{self.active=None;Err(Error::Session(e))}
+        }
+    }
+    /// Hardware-facing variant checks time after the potentially blocking
+    /// receiver read before any sample may affect squelch or audio.
+    pub fn tick_timed(&mut self,now:u64,after_read:impl FnOnce()->Option<u64>)->Result<Decision,Error<B::Error>>{
+        match self.session.tick_timed(now,after_read){
+            Ok(d)=>Ok(d),
+            Err(e)=>{self.active=None;Err(Error::Session(e))}
+        }
+    }
+    pub fn stop(&mut self)->Result<(),Error<B::Error>>{
+        self.active=None;self.session.stop().map_err(Error::Session)
+    }
+    pub const fn request_transmit(&self)->Result<(),TransmitInhibited>{Err(TransmitInhibited)}
+}
+#[cfg(test)]
+mod tests{
+    use super::*;
+    use crate::{FrequencyHz,rx_plan::{Plan,RxMode},rx_controller::{Sample,Level}};
+    struct Fake{receiver:Option<Receiver>,amp:bool,weak:bool}
+    impl Backend for Fake{
+        type Error=();
+        fn amp(&mut self,on:bool)->Result<(),()>{self.amp=on;Ok(())}
+        fn source_mute(&mut self,_:bool)->Result<(),()>{Ok(())}
+        fn volume(&mut self,_:u8)->Result<(),()>{Ok(())}
+        fn stop_isolate(&mut self)->Result<(),()>{self.receiver=None;Ok(())}
+        fn tune_muted(&mut self,p:Plan)->Result<(),()>{if self.amp{return Err(());}self.receiver=Some(p.path().receiver());Ok(())}
+        fn sample(&mut self)->Result<Option<Sample>,()>{
+            Ok(self.receiver.map(|r|match r{
+                Receiver::Si4732=>Sample{level:Level::SiDbuv(if self.weak{10}else{50}),snr_db:Some(20),valid:true},
+                _=>Sample{level:Level::BkHalfDbm(if self.weak{-260}else{-180}),snr_db:None,valid:true}
+            }))
+        }
+    }
+    fn profile(hz:u32,mode:RxMode,volume:u8)->RxProfile{
+        RxProfile{frequency:FrequencyHz::new(hz).unwrap(),mode,volume}
+    }
+    fn app()->App<Fake>{app_with_signal(false)}
+    fn app_with_signal(weak:bool)->App<Fake>{
+        let profiles=Profiles::new([profile(145_500_000,RxMode::Nfm,40),profile(433_500_000,RxMode::Nfm,50),
+            profile(99_500_000,RxMode::Wfm,60)],false).unwrap();
+        let bk=Config{thresholds:Thresholds::Bk{open_half_dbm:-220,close_half_dbm:-230},open_ms:20,hang_ms:30,max_age_ms:100};
+        let si=Config{thresholds:Thresholds::Si{open_dbuv:30,close_dbuv:25,min_snr:10},..bk};
+        App::new(profiles,Fake{receiver:None,amp:false,weak},bk,si).unwrap()
+    }
+    #[test]fn triple_watch_cycles_all_profiles_on_weak_signal(){
+        let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+        for t in 0..=30_000{
+            assert!(!a.watch_tick(&mut w,t).unwrap().audible());
+            let expected=match (t/100)%3{0=>ProfileId::A,1=>ProfileId::B,_=>ProfileId::C};
+            assert_eq!(a.active(),Some(expected));
+            assert_eq!(a.request_transmit(),Err(TransmitInhibited));
+        }
+        a.stop().unwrap();assert_eq!(a.active(),None);
+    }
+    #[test]fn sustained_signal_holds_profile_with_audio(){
+        let mut a=app();a.select(ProfileId::A).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+        for t in (0..=3_600_000).step_by(10){
+            let d=a.watch_tick(&mut w,t).unwrap();
+            assert_eq!(d.audible(),t>=20);
+            assert_eq!(a.active(),Some(ProfileId::A));
+        }
+        a.stop().unwrap();assert_eq!(a.active(),None);
+    }
+    #[test]fn timed_watch_switches_using_sample_completion_time(){
+        let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+        assert!(!a.watch_tick_timed(&mut w,80,||Some(100)).unwrap().audible());
+        assert_eq!(a.active(),Some(ProfileId::B));
+    }
+    #[test]fn timed_watch_dwell_begins_after_tune_completion(){
+        let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+        let mut times=[100,650].into_iter();
+        a.watch_tick_timed(&mut w,80,||times.next()).unwrap();
+        assert_eq!(a.active(),Some(ProfileId::B));assert_eq!(times.next(),None);
+        a.watch_tick_timed(&mut w,740,||Some(749)).unwrap();
+        assert_eq!(a.active(),Some(ProfileId::B));
+        let mut times=[750,1300].into_iter();
+        a.watch_tick_timed(&mut w,749,||times.next()).unwrap();
+        assert_eq!(a.active(),Some(ProfileId::C));
+    }
+    #[test]fn timed_watch_rejects_missing_or_reversed_post_tune_clock(){
+        for after in [None,Some(99)]{
+            let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
+            let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+            let mut times=[Some(100),after].into_iter();
+            let expected=if after.is_none(){Error::Session(crate::rx_session::Error::ClockUnavailable)}else{Error::Watch(crate::multi_watch::Error::Clock)};
+            assert_eq!(a.watch_tick_timed(&mut w,80,||times.next().flatten()),Err(expected));
+            assert_eq!(a.active(),None);
+        }
+    }
+    #[test]fn timed_watch_clock_failure_stops_and_does_not_switch(){
+        let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+        assert_eq!(a.watch_tick_timed(&mut w,80,||None),Err(Error::Session(crate::rx_session::Error::ClockUnavailable)));
+        assert_eq!(a.active(),None);
+        assert_eq!(a.select(ProfileId::B),Err(Error::Session(crate::rx_session::Error::Fault)));
+    }
+    #[test]fn stale_watch_is_rejected_before_clock_or_receiver_sample(){
+        let mut a=app();a.select(ProfileId::B).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+        assert_eq!(a.watch_tick_timed(&mut w,20,||panic!("stale watch sampled")),Err(Error::Watch(crate::multi_watch::Error::UnexpectedProfile)));
+        assert_eq!(a.active(),None);
+        a.select(ProfileId::A).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,50).unwrap();
+        assert_eq!(a.watch_tick_timed(&mut w,49,||panic!("reversed watch sampled")),Err(Error::Watch(crate::multi_watch::Error::Clock)));
+        assert_eq!(a.active(),None);
+    }
+    #[test]fn manual_selection_invalidates_old_watch(){
+        let mut a=app();a.select(ProfileId::A).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+        a.select(ProfileId::B).unwrap();
+        assert_eq!(a.watch_tick(&mut w,1),Err(Error::Watch(crate::multi_watch::Error::UnexpectedProfile)));
+        assert_eq!(a.active(),None);
+    }
+    #[test]fn switches_three_receivers_and_keeps_tx_inhibited(){
+        let mut a=app();
+        for id in [ProfileId::A,ProfileId::B,ProfileId::C]{
+            a.select(id).unwrap();assert_eq!(a.active(),Some(id));
+            assert!(!a.tick(0).unwrap().audible());assert!(a.tick(20).unwrap().audible());
+            assert_eq!(a.request_transmit(),Err(TransmitInhibited));
+        }
+        a.stop().unwrap();assert_eq!(a.active(),None);
+    }
+    #[test]fn volume_edit_is_local_and_zero_mutes(){
+        let mut a=app();a.select(ProfileId::A).unwrap();
+        a.tick(0).unwrap();assert!(a.tick(20).unwrap().audible());
+        a.set_volume(0).unwrap();assert_eq!(a.profile(ProfileId::A).volume,0);
+        assert_eq!(a.profile(ProfileId::B).volume,50);
+        assert!(!a.tick(21).unwrap().audible());
+        assert_eq!(a.set_volume(101),Err(Error::Profile(crate::rx_profiles::Error::Volume)));
+        assert_eq!(a.active(),Some(ProfileId::A));
+        a.select(ProfileId::B).unwrap();a.select(ProfileId::A).unwrap();
+        assert!(!a.tick(30).unwrap().audible());assert!(!a.tick(50).unwrap().audible());
+        a.stop().unwrap();assert_eq!(a.set_volume(50),Err(Error::Session(crate::rx_session::Error::Inactive)));
+    }
+    #[test]fn communication_renderer_tracks_selection_and_stopped_state(){
+        use crate::communication_ui::{render_rx_app_tile,WIDTH};
+        let mut a=app();
+        let mut idle=[0u16;WIDTH*8];let mut selected=idle;let mut stopped=idle;
+        render_rx_app_tile(&a,&mut idle,31,8).unwrap();
+        a.select(ProfileId::A).unwrap();
+        render_rx_app_tile(&a,&mut selected,31,8).unwrap();
+        assert_ne!(idle,selected);
+        a.stop().unwrap();
+        render_rx_app_tile(&a,&mut stopped,31,8).unwrap();
+        assert_eq!(idle,stopped);
+    }
+    #[test]fn keypad_selects_profiles_and_stops_on_input_loss(){
+        let mut a=app();
+        let mut nav=crate::navigation::Navigation::new([2,6,10]).unwrap();
+        for _ in 0..3{assert!(!a.keypad(&mut nav,Some(0)).unwrap());}
+        for (bit,id) in [(2,ProfileId::A),(6,ProfileId::B),(10,ProfileId::C)]{
+            for _ in 0..2{assert!(!a.keypad(&mut nav,Some(1<<bit)).unwrap());}
+            assert!(a.keypad(&mut nav,Some(1<<bit)).unwrap());
+            assert_eq!(a.active(),Some(id));
+            for _ in 0..4{assert!(!a.keypad(&mut nav,Some(1<<bit)).unwrap());}
+            for _ in 0..3{assert!(!a.keypad(&mut nav,Some(0)).unwrap());}
+        }
+        assert_eq!(a.keypad(&mut nav,None),Err(Error::Input(crate::navigation::Error::InputFault)));
+        assert_eq!(a.active(),None);
+        for _ in 0..5{assert!(!a.keypad(&mut nav,Some(4)).unwrap());}
+        assert_eq!(a.active(),None);
+    }
+    #[test]fn rotary_tunes_only_after_complete_detent(){
+        let mut a=app();a.select(ProfileId::A).unwrap();
+        let mut e=crate::diagnostic_input::Encoder::new(false,false);
+        for (x,y) in [(false,true),(true,true),(true,false)]{
+            assert!(!a.encoder(&mut e,x,y,12_500).unwrap());
+        }
+        assert!(a.encoder(&mut e,false,false,12_500).unwrap());
+        assert_eq!(a.profile(ProfileId::A).frequency.get(),145_512_500);
+        assert_eq!(a.profile(ProfileId::B).frequency.get(),433_500_000);
+        assert!(a.tune_step(-1,12_500).unwrap());
+        assert_eq!(a.profile(ProfileId::A).frequency.get(),145_500_000);
+    }
+    #[test]fn rejected_tuning_preserves_active_profile(){
+        let mut a=app();a.select(ProfileId::C).unwrap();
+        let old=a.profile(ProfileId::C);
+        assert!(a.tune_step(1,1).is_err());
+        assert!(a.tune_step(-1,u32::MAX).is_err());
+        assert!(a.tune_step(1,u32::MAX).is_err());
+        assert!(a.tune_step(2,100_000).is_err());
+        assert!(a.tune_step(1,0).is_err());
+        assert!(a.tune_step(1,20_000_000).is_err());
+        assert_eq!(a.profile(ProfileId::C),old);
+        assert_eq!(a.active(),Some(ProfileId::C));
+        assert!(a.tune_step(1,100_000).unwrap());
+        assert_eq!(a.profile(ProfileId::C).frequency.get(),99_600_000);
+    }
+    #[test]fn channel_recall_changes_only_active_profile(){
+        let mut a=app();let mut bank=crate::channel_memory::Bank::new();
+        a.select(ProfileId::A).unwrap();
+        let saved=a.profile(ProfileId::C);
+        bank.save(3,saved,false,false).unwrap();
+        a.recall_profile(bank.recall(3).unwrap()).unwrap();
+        assert_eq!(a.profile(ProfileId::A),saved);
+        assert_eq!(a.profile(ProfileId::B).frequency.get(),433_500_000);
+        assert_eq!(a.active(),Some(ProfileId::A));
+        assert!(a.recall_profile(profile(700_000_000,RxMode::Nfm,40)).is_err());
+        assert_eq!(a.profile(ProfileId::A),saved);
+        assert_eq!(a.active(),Some(ProfileId::A));
+    }
+    #[test]fn fault_clears_active_profile_and_prevents_retune(){
+        let mut a=app();a.select(ProfileId::A).unwrap();a.tick(20).unwrap();
+        assert_eq!(a.tick(19),Err(Error::Session(crate::rx_session::Error::ClockReversed)));
+        assert_eq!(a.active(),None);
+        assert_eq!(a.select(ProfileId::C),Err(Error::Session(crate::rx_session::Error::Fault)));
+    }
+}

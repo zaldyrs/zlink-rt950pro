@@ -1,0 +1,276 @@
+# Z-Link OS RT-950 Pro — latest normal-chat handoff
+
+Updated: 2026-12-06 (Asia/Jakarta).
+
+This is the current handoff for continuing in ordinary ChatGPT. Git history
+preserves older revisions of this file. At the end of each future development
+iteration, update this handoff with the latest *verified* code commit, CI and
+hardware evidence. If only a draft is produced, label it as a draft.
+
+## Copy into a normal ChatGPT conversation
+
+> Continue my independent Z-Link OS project for the Radtel RT-950 Pro from
+> the latest `dev/independent-zlink-os` branch in
+> https://github.com/zaldyrs/zlink-rt950pro. Read
+> `CHATGPT_CONTINUATION_LATEST.md` and the current branch before proposing the
+> next change. Preserve the approved UI and work toward a safe, recoverable
+> RX-first candidate and later RX/TX firmware. Distinguish actual evidence
+> from proposed or simulated work. Do not flash, transmit, change calibration
+> or upload private radio backups. Ask for explicit approval of the exact
+> candidate and procedure only after the pre-flash gates are complete.
+> Update the latest handoff after each verified iteration.
+
+If ordinary ChatGPT cannot access GitHub, the local filesystem or CI, say so
+and ask for the necessary source or logs. Do not claim to have edited, built,
+pushed, deployed or tested anything without the corresponding evidence.
+
+## Source of truth and last tested revision
+
+- Repository: https://github.com/zaldyrs/zlink-rt950pro
+- Independent development branch: `dev/independent-zlink-os`.
+- Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
+- Most recently tested code commit: `8fb0132`.
+- [GitHub push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47570159388)
+  passed the independent-core workflow with the startup stack checks. The guarded ARM
+  diagnostic also passed local disassembly and package checks.
+- This handoff can be committed after the tested code commit; check the branch
+  head and newer CI before making further changes. A documentation-only commit
+  does not itself prove that later code was tested.
+
+## Project direction and limitations
+
+On 2026-12-06 the pinned Ferrite v0.9.10 source was compared with Z-Link at
+`68cb102`. Read [the comparison](docs/FERRITE_V0910_COMPARISON.md) before the
+next iteration. It identifies a reset-ordering review: unsupported handoff
+spins before the candidate requests RF-off, and accepted handoffs isolate DMA
+and quiesce interrupts before that request. This is an unresolved safety gap;
+do not reorder blindly or treat the current diagnostic as an installable image.
+Rust workspace host tests and 26 browser tests passed locally during the audit;
+no device test or firmware change was made during that comparison.
+
+The following independent iteration added `core/src/runtime_supervisor.rs`:
+an offline policy for required task progress, feed permits, acknowledgement,
+deadlines and latched faults. The local suite and CI passed. It does not
+operate a watchdog, establish a clock, execute from reset or prove electrical
+safety. Its progress and feed acknowledgements are caller reports. See
+`docs/TIMING_WATCHDOG_AUDIT.md`; the reset-ordering problem remains open.
+
+Z-Link OS is an **independent firmware implementation**. Ferrite is a hardware
+and protocol reference, not the Z-Link runtime. Do not merge the Ferrite overlay
+branch into this branch. The pinned Ferrite v0.9.10 reference is
+`b5fd2a7baa71a3cea2b58ac99e045617849b8c73`; respect its noncommercial license
+and the repository's provenance audit. Preserve the approved UI at
+`docs/visual-references/ZLink_OS_v060_Approved_UI.png`.
+
+The RX side has offline, bounded native experiments for BK4829 and SI4732,
+sequential A/B/C profiles, input/display integration and timing checks. They
+use simulated tests, remain silent and are not a real-time hardware operating
+loop. The default reference ELF and a separate TX-policy simulation ELF are
+**deliberately non-installable**. The TX policy is simulated; no working TX,
+PTT, microphone or PA driver has been qualified. No physical independent
+Z-Link RX/audio/TX test or independent Z-Link firmware installation has been
+performed. Do not represent sample readback, unit tests or compilation as RF,
+audio, device or release acceptance.
+
+## Recovery evidence and privacy
+
+The [Ferrite manual](https://ferritefw.dev/manual/#update-ferrite) describes
+manual recovery entry by holding both lower side buttons while powering on.
+A probe-only window on COM15 got no valid bootloader frame. The physical
+key sequence was not observed or confirmed. The earlier verified reboot from
+running Ferrite remains the only confirmed entry path on this unit.
+
+The latest powered-radio check on COM15 reported Ferrite v0.9.10, receive
+build, with the official flag unset. The older partial snapshot's settings,
+presets and satellite region differed from the live CRC. Its channels, zones
+and APRS region matched. A fresh private partial snapshot now covers 323,584
+bytes across both ranges. Before/after radio CRCs matched the captured
+bytes, and the saved snapshot passed offline integrity validation. The older
+copy remains available. Calibration and MCU flash are outside the capture.
+
+Live serial check: the RT-950 Pro returned a valid Ferrite application
+`HELLO` on the CH340 cable at COM15, 115200 baud. A 40-second probe-only
+window across a user-confirmed power cycle produced no valid bootloader
+reply. The user then approved Ferrite's reboot command. An immediate
+probe on COM15 returned a CRC-valid bootloader reply. This verifies entry
+from running Ferrite. Entry after an interrupted update and the CPU handoff
+to a Z-Link image remain unverified. No firmware was transferred.
+
+The pinned Ferrite uploader's file-only dry run also accepted the signed
+0.9.10 recovery package. It validated package framing and calculated 846
+application transfer blocks. Dry run exits before serial access. The normal
+uploader can send a reboot command and continues into programming, so it
+must not be used as a standalone bootloader-access check. Plan a separate
+probe-only check, with the unit and port confirmed, before live preflight.
+
+The official Ferrite v0.9.10 recovery assets passed a separate offline
+authenticity recheck using the public key from the pinned upstream checkout.
+The signed release checksum manifest, FFW digest and internal package
+checks, and detached reader signature passed. This verifies the local
+official files. Interrupted or non-booting Z-Link recovery remains open.
+
+The latest offline recheck found the two fresh full-SPI files consistent with
+each other and their saved record; two distinct calibration captures also
+matched the SPI calibration slice. The marker was checked for length only.
+The saved historical post-recovery report matched the saved calibration record,
+and the recovery package matched its previously recorded checksum. The current
+radio was not read; marker contents and the package signature were not newly
+verified in this check. A prior official reader-to-Ferrite recovery and follow-up
+checks are historical user-reported evidence, not a guarantee of recovery from
+an arbitrary interrupted or non-booting Z-Link image.
+
+Keep backups, device identifiers, calibration bytes, hashes and fingerprints
+local and private. Do not use the failed historical backups. An original
+firmware file does not itself restore unit-specific calibration.
+
+## Remaining work before a first controlled RX-only flash
+
+There are six **groups of gates**, not six simple operations; additional work
+may emerge. See `docs/PREFLASH_READINESS.md` for the maintained checklist.
+
+1. Complete and review independent startup, a real RX operating loop, verified
+   clock/timing and watchdog ownership. Current timing assumptions and the
+   limits of cycle-counter checks are in `docs/TIMING_WATCHDOG_AUDIT.md`.
+2. Establish board identity, electrical TX inhibit and safe GPIO states, with
+   an appropriate monitored bench setup. Availability of a rated dummy load,
+   RF/current monitoring and suitable supply was not confirmed.
+3. Produce and independently review an exact RX-only installable image and
+   package, including bootloader handoff, stack, integrity, erase boundaries,
+   marker, option bytes and external SPI protection. Never bypass invalid tags
+   merely to make the reference ELF appear installable.
+4. Verify recovery assets and establish a credible non-booting-app recovery
+   procedure using the user's private verified backups.
+5. Run a final preflight against the exact image hash, target, port, backup,
+   protection boundaries and approved bench setup.
+6. Obtain explicit user approval for that exact candidate and procedure.
+
+Physical RX/audio qualification follows an authorized first test installation.
+TX additionally requires an independent driver, PTT and PA fail-safes,
+frequency/power calibration evidence, and separate controlled RF bench tests.
+
+## Reduced boot diagnostic
+
+The guarded ELF stack review found no explicit stack accesses before MSP
+initialization or in the DMA and fault routines. The current synchronous
+RF-off call chain uses 48 bytes of stack (32 bytes in the caller and 16 in
+the register writer). CPU exception stacking and actual handoff are outside
+that calculation. The linked verifier now checks the stackless stages.
+
+The latest local boot-stop build excludes the board-preparation and speaker
+entry points. The guarded ELF has 3,796 decoded bytes in four transfer
+blocks, with two reference erase pages ending at 0x08004000 exclusive.
+The reset, guard, TX simulation absence and 56 local Python checks passed.
+The diagnostic gate now places startup and watchdog measurements during the
+monitored first run. It defers LCD, keypad, audio and continuous receive
+qualification to the later RX-only milestone.
+
+The DMA isolation routine now records a failed channel enable-bit readback
+and continues the remaining channel clears before attempting to gate both DMA
+clocks. If either clock fails to read back enabled, it skips the channel
+register accesses, attempts clock gating, and returns failure. The guarded
+ARM build and linked reset check passed. That build had 4,636 decoded
+bytes in five transfer blocks. The sequence was reviewed in disassembly and
+awaits device evidence.
+
+The minimal build now excludes the receiver, LCD, input and SPI diagnostic modules.
+The earlier build with RF output latch readback had 4,628 decoded bytes and occupied
+five 1 KiB transfer blocks. The reference
+erase model covers three 2 KiB pages ending at 0x08004800 exclusive.
+The normal reset path checks all seven RF path and PA control output latches
+after configuring them. A high latch sends the reset path to the existing
+fault stop. The host regression injects a stuck-high latch at each of the
+seven positions. Reset disassembly, invalid model tags, TX simulation absence,
+239 Rust tests and 56 Python experiment tests passed locally. The readback
+checks the GPIO register state. Physical pin levels, processor handoff and
+watchdog behavior still require bench evidence.
+
+Push CI passed for `9b2fbaaa93050d0ba60b5f2a8aae0ec2ac016eee`
+in [run 47568779338](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47568779338).
+The user confirmed a programming cable only. COM15 already provides a
+verified bootloader response. Bench equipment remains the dependency for
+measuring electrical TX inhibit and checking the diagnostic's stop state.
+
+## Most useful next work
+
+Historical package review of the earlier boot-stop ELF measured 65 hypothetical
+1 KiB blocks, spanning 0x08003000 to 0x08013400 exclusive. The production
+preflight rejected its invalid model tags. This is a padded software extent,
+not a measured bootloader erase map. All 56 Python experiment tests passed.
+The reference 2 KiB page model rounds those 65 transfer blocks to 33
+pages, ending at 0x08013800 exclusive. The pinned uploader sends a block
+count and numbered data frames; it does not report the pages the bootloader
+actually erases. CI for the preceding package check passed in run 47567875494.
+
+The strengthened boot diagnostic verifier passed push CI at `4333f8f`
+(https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47566346317).
+
+GitHub Actions now includes the boot-stop build and linked reset branch
+verification. Local verification accepted the boot-stop ELF and rejected
+the full diagnostic ELF. This is a software check of the linked image.
+The initial workflow passed in GitHub run 47566172388. The verifier now also
+rejects unresolved and indirect branch instructions within its supported
+instruction patterns. Ferrite's startup prepares privileged Thread mode
+before its board hook. That source does not establish the state in which the
+stock bootloader enters the independent Z-Link reset path. Keep this open
+pending device evidence.
+
+The `boot-stop` build option now produces a guarded ARM ELF for offline
+review. Disassembly confirms that reset branches to the debugger-visible
+stop label after RF-off acknowledgement, skipping the normal diagnostic.
+The standalone ELF passed layout and TX-policy absence checks. Unsupported
+handoff and watchdog ownership remain open. The stop label loops indefinitely
+and is not a verified shutdown or a physical status signal.
+
+Prioritize a separate boot and RF-inhibit diagnostic as the first hardware
+milestone. Run diagnostic firmware/package review and bench/recovery
+preparation in parallel. Keep the functional RX-only release as the next
+milestone. See [the diagnostic gate](docs/FIRST_DIAGNOSTIC_GATE.md).
+
+The offline supervisor now runs one cooperative cycle with a simulated
+backend. It checks each task's completion time, acknowledges a permitted
+feed and requests isolation when a fault occurs. Local checks passed 238
+Rust tests and ARM compilation. The next integration needs a trustworthy clock and a reviewed board
+backend. A task that never returns still needs hardware watchdog protection.
+
+Inspect current GitHub head and CI. Continue the independent native RX runtime,
+especially verified timing/watchdog integration, input mapping, audio routing
+and startup/fault handling. Keep any prospective TX hardware inactive until its
+own evidence and bench gates are satisfied. Review `docs/RX_AUDIO_QUALIFICATION.md`,
+`docs/RX_AUDIO_BENCH_PROCEDURE.md`, `docs/FIRST_DIAGNOSTIC_GATE.md`,
+`reports/qualification.json` and `TEST_HISTORY.md`. Record exact tests and
+blockers; never invent a readiness percentage or physical success.
+
+## Latest verified safety and preflight work
+
+The combined branch includes the later RX shutdown ordering, timed UI boundary
+checks and completion-based sequential-watch dwell. The offline decoded/BTF
+preflight additionally checks non-reserved core exception handlers for a Thumb
+address within the application and requires reserved entries to be zero.
+Synthetic tests cover 43 rejection scenarios. The verifier does not check
+external IRQ vectors, actual handler execution or physical fault safety. CI
+47525158600 passed the combined code. Sequential watch is not simultaneous
+reception. No hardware evidence changed.
+
+
+## Verified BK monitoring, gain checks and CI correction
+
+The combined branch includes 128 scripted RSSI samples, 768 register checks,
+12 mismatch scenarios and 20 muted gain cycles across both chips. The BK gain
+exercise is simulated and must keep the amplifier off; minimum gain is not
+silence, and REG47 mute and amplifier shutdown are separate. A bus fault can
+prevent chip power-off readback. There is no physical audio or RF evidence.
+
+CI 47561196064 failed because a test incorrectly treated 99.5 MHz NFM as
+unsupported. The test now uses an unsupported BK HF path and a separate mocked
+regression checks 99.5 MHz NFM routing. CI 47561745790 passed at code commit
+841485a: 226 Rust and 40 Python tests. Both offline ARM variants remain
+non-installable. No radio was contacted or flashed in this iteration.
+
+## Guarded ELF mapping follow-up — 2026-12-06
+
+CI 47563075378 passed on 44042da: 226 Rust and 45 Python tests, both
+offline variants still non-installable. The reference ELF verifier now rejects
+invalid load permissions, alignment, overlapping loads, and mismatched
+section-to-segment file/address mappings. Seven synthetic rejection cases pass.
+This does not prove the target bootloader or handler execution, watchdog, RF or
+physical hardware behavior. The six pre-flash gate groups remain open.

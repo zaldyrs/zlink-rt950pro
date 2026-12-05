@@ -54,3 +54,49 @@
 
 Passing simulator tests is not evidence of radio safety, receiver performance,
 transmit behaviour, APRS RF operation, satellite operation or flashing safety.
+
+## Offline timing validation — 2026-12-05
+
+An intermediate Rust run failed to compile because the test-fixture helper had
+an accidental extra argument; the fixture was corrected. The subsequent full
+local run passed 210 Rust and 31 Python tests. Counter/trace disable, post-read
+clock failure, slow sampling and timed-watch behavior used simulated hardware.
+Both ARM reference flavors retained invalid model tags and passed their layout
+checks. No hardware timing or radio behavior was measured.
+
+## Fresh recovery bundle verification — 2026-12-05
+
+A read-only local check compared the user's two fresh SPI files and separate
+calibration files with saved evidence and the historical post-recovery report.
+The marker length and recovery package's previously recorded checksum matched.
+Five new synthetic regression tests cover mismatch, alias and privacy errors.
+No fresh signature check, marker-content validation, live radio read or restore
+was performed. Failed historical backup files were not used.
+
+## Offline core-vector package checks — 2026-12-05
+
+Synthetic decoded and BTF fixtures passed new core exception-vector checks.
+Tests reject 36 invalid required-vector combinations, five nonzero reserved
+entries, an incomplete final halfword and one invalid BTF vector despite
+matching hashes. After replaying onto remote RX safety changes, the full local suite passed
+212 Rust and 40 Python tests. No radio, live fault or flash was tested.
+
+## BK gain invalid-input CI fix — 2026-12-06
+
+GitHub run 47561196064 failed one native receiver-gain test because its invalid
+input list included 99.5 MHz NFM, which the current RX plan permits on the BK
+VHF path. The case now uses an unsupported BK HF path, and a simulated 99.5 MHz
+NFM gain-cycle regression was added. The combined local suite passed 226 Rust
+and 40 Python tests; both reference ARM flavors built and remained invalid-tagged.
+These are simulated receiver operations; no radio, speaker or RF was exercised.
+
+## Guarded ELF segment-mapping verification — 2026-12-06
+
+Before the fix, four mutation assertions failed because malformed load
+mappings were accepted. The verifier was corrected and seven malformed-load
+scenarios now reject. The subsequent local suite passed 226 Rust and 45 Python
+tests and both invalid-tagged ARM variants. No target execution was performed.
+
+## Offline runtime supervision - 2026-12-06
+
+Code commit 1e8582fd3ea294651c6c840e62f66303ff27707d passed GitHub run 47564673611: 236 Rust and 45 Python tests, with both non-installable ARM variants verified. The new supervisor is a simulated policy only; no watchdog, radio, RF or physical safety behavior was tested.

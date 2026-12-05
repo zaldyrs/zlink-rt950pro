@@ -40,10 +40,13 @@ pub(crate) struct Panel {
     clock_hz_upper_bound: u32,
 }
 #[derive(Clone, Copy)]
-pub(crate) enum Error { RegisterReadback }
+pub(crate) enum Error { RegisterReadback, InvalidClock, Timer }
 
 impl Panel {
     fn prepare(clock_hz_upper_bound: u32) -> Result<Self, Error> {
+        if !(1_000_000..=240_000_000).contains(&clock_hz_upper_bound) {
+            return Err(Error::InvalidClock);
+        }
         // GPIOC/D clocks. Preserve unrelated configuration.
         if !configure(CRM_ENABLE, (1 << 4) | (1 << 5), (1 << 4) | (1 << 5)) {
             return Err(Error::RegisterReadback);
@@ -109,14 +112,19 @@ impl PanelControl for Panel {
         level(C, LIGHT, enabled);
         Ok(())
     }
-    fn delay_ms(&mut self, milliseconds: u32) {
-        // Explicit caller-supplied conservative clock upper bound.
-        // Over-delays at lower clocks; validate against actual timer later.
-        for _ in 0..milliseconds {
-            for _ in 0..self.clock_hz_upper_bound.div_ceil(1000) {
-                unsafe { core::arch::asm!("nop", options(nomem, nostack, preserves_flags)); }
-            }
-        }
+    fn delay_ms(&mut self, milliseconds: u32) -> Result<(),Error> {
+        // DWT CYCCNT is a Cortex-M4 candidate timebase. Preserve other
+        // debug settings and do not reset the shared cycle counter.
+        const DEMCR:usize=0xe000_edfc;
+        const DWT_CTRL:usize=0xe000_1000;
+        const CYCCNT:usize=0xe000_1004;
+        write(DEMCR,read(DEMCR)|(1<<24));
+        if read(DWT_CTRL)&(1<<25)!=0{return Err(Error::Timer);}
+        write(DWT_CTRL,read(DWT_CTRL)|1);
+        if read(DWT_CTRL)&1==0{return Err(Error::Timer);}
+        let polls=240_000u32.saturating_mul(milliseconds).saturating_add(1024);
+        zlink_core::cycle_delay::wait_ms(||read(CYCCNT),self.clock_hz_upper_bound,milliseconds,polls)
+            .map_err(|_|Error::Timer)
     }
 }
 
@@ -160,6 +168,37 @@ pub(crate) fn open(clock:u32,madctl:u8,invert:bool)->Result<Panel,Error> {
     Ok(panel)
 }
 impl Panel {
+    /// Reuse the existing communication renderer without allocating a frame.
+    /// This binding is for the offline candidate; it does not activate RF.
+    pub(crate) fn draw_rx_app<B:zlink_core::rx_session::Backend>(
+        &mut self,app:&zlink_core::rx_app::App<B>,top:usize,end:usize
+    )->bool{
+        if top>=end||end>HEIGHT{return false;}
+        let mut row=[0u16;WIDTH];
+        for y in top..end {
+            if zlink_core::communication_ui::render_rx_app_tile(app,&mut row,y,1).is_err()
+                ||send_tile(self,y,1,&row).is_err(){
+                let _=self.backlight(false);
+                return false;
+            }
+        }
+        true
+    }
+    /// Update only changed rows. Invalidate the snapshot on a failed transfer
+    /// so a subsequent attempt cannot assume the physical panel is coherent.
+    pub(crate) fn refresh_rx_view(&mut self,view:zlink_core::communication_ui::CommView,
+        previous:&mut Option<zlink_core::communication_ui::CommView>)->bool{
+        let dirty=view.dirty_rows(previous.as_ref());
+        let mut row=[0u16;WIDTH];
+        for (top,end) in dirty.into_iter().flatten(){
+            for y in top..end{
+                if view.render(&mut row,y,1).is_err()||send_tile(self,y,1,&row).is_err(){
+                    *previous=None;let _=self.backlight(false);return false;
+                }
+            }
+        }
+        *previous=Some(view);true
+    }
     pub(crate) fn draw_report(&mut self, report:&zlink_core::diagnostic_flow::Report, top:usize, end:usize)->bool {
         if top>=end || end>HEIGHT {return false;}
         let mut row=[0u16;WIDTH];
@@ -169,4 +208,37 @@ impl Panel {
         }
         true
     }
+}
+
+// Retain the integrated display path in the offline ARM link artifact.
+// This backend rejects every RF operation. No simulated reception is shown.
+struct DisplayOnly;
+impl zlink_core::rx_session::Backend for DisplayOnly {
+    type Error=();
+    fn amp(&mut self,_:bool)->Result<(),()>{Err(())}
+    fn source_mute(&mut self,_:bool)->Result<(),()>{Err(())}
+    fn volume(&mut self,_:u8)->Result<(),()>{Err(())}
+    fn stop_isolate(&mut self)->Result<(),()>{Err(())}
+    fn tune_muted(&mut self,_:zlink_core::rx_plan::Plan)->Result<(),()>{Err(())}
+    fn sample(&mut self)->Result<Option<zlink_core::rx_controller::Sample>,()>{Err(())}
+}
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_rx_display_only(clock:u32,madctl:u8,invert:bool)->u32 {
+    use zlink_core::{rx_app::App,rx_profiles::{Profiles,RxProfile},
+        rx_plan::RxMode,rx_audio::{Config,Thresholds}};
+    if super::candidate_mmio::candidate_rf_off_mmio()!=0{return 1;}
+    let make=|hz,mode|FrequencyHz::new(hz).map(|frequency|RxProfile{frequency,mode,volume:0});
+    let (Some(a),Some(b),Some(c))=(make(145_500_000,RxMode::Nfm),
+        make(433_500_000,RxMode::Nfm),make(99_500_000,RxMode::Wfm))else{return 2;};
+    let Ok(profiles)=Profiles::new([a,b,c],false)else{return 2;};
+    let bk=Config{thresholds:Thresholds::Bk{open_half_dbm:-220,close_half_dbm:-230},
+        open_ms:20,hang_ms:30,max_age_ms:100};
+    let si=Config{thresholds:Thresholds::Si{open_dbuv:30,close_dbuv:25,min_snr:10},..bk};
+    let Ok(app)=App::new(profiles,DisplayOnly,bk,si)else{return 2;};
+    let Ok(mut panel)=open(clock,madctl,invert)else{return 3;};
+    let mut previous=None;
+    if !panel.refresh_rx_view(zlink_core::communication_ui::CommView::capture(&app),&mut previous){return 4;}
+    if panel.backlight(true).is_err(){return 5;}
+    0
 }

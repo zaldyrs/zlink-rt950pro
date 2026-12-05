@@ -7,6 +7,8 @@ pub struct Scan{start:u32,step:u32,count:u32,index:u32,mode:RxMode,patch:bool}
 impl Scan{
     pub fn new(start:u32,end:u32,step:u32,mode:RxMode,patch:bool)->Result<Self,Error>{
         if start==0||end<start||step==0||(end-start)%step!=0{return Err(Error::InvalidRange);}
+        // Reject jumping over the unsupported BK gap even when no sampled point lands inside it.
+        if start<=580_000_000 && end>=760_000_000{return Err(Error::InvalidPoint);}
         let count=(end-start)/step+1;
         if count>4096{return Err(Error::TooManyPoints);}
         let mut previous=None;
@@ -39,6 +41,7 @@ mod tests{
     #[test]fn reject_path_changes_gaps_and_invalid_steps(){
         assert!(matches!(Scan::new(299_990_000,300_010_000,10_000,RxMode::Nfm,false),Err(Error::PathChange)));
         assert!(matches!(Scan::new(580_000_000,760_000_000,90_000_000,RxMode::Nfm,false),Err(Error::InvalidPoint)));
+        assert!(matches!(Scan::new(580_000_000,760_000_000,180_000_000,RxMode::Nfm,false),Err(Error::InvalidPoint)));
         assert!(matches!(Scan::new(144_000_000,144_000_001,1,RxMode::Nfm,false),Err(Error::InvalidPoint)));
         assert!(matches!(Scan::new(144_000_000,145_000_000,10,RxMode::Nfm,false),Err(Error::TooManyPoints)));
     }

@@ -7,6 +7,10 @@ build = "build.rs"
 
 [workspace]
 
+[features]
+tx-policy-sim = []
+boot-stop = []
+
 [dependencies]
 zlink-core = { path = "../../core" }
 

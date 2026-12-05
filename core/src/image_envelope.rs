@@ -19,6 +19,7 @@ pub enum ImageError {
     BadModelTag(usize),
     BadStack,
     BadReset,
+    BadVectorTable,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -38,7 +39,8 @@ pub fn inspect(image: &[u8]) -> Result<ImageEnvelope, ImageError> {
     if image.len() > APP_LIMIT {
         return Err(ImageError::MarkerOverlap);
     }
-    let padded = (image.len() + BLOCK_BYTES - 1) / BLOCK_BYTES * BLOCK_BYTES;
+    let padded = image.len().checked_add(BLOCK_BYTES - 1)
+        .ok_or(ImageError::MarkerOverlap)? / BLOCK_BYTES * BLOCK_BYTES;
     if padded > APP_LIMIT {
         return Err(ImageError::MarkerOverlap);
     }
@@ -57,6 +59,26 @@ pub fn inspect(image: &[u8]) -> Result<ImageEnvelope, ImageError> {
         || pc >= APP_BASE + image.len() as u32 - 1
     {
         return Err(ImageError::BadReset);
+    }
+    // The initial vector table must not point outside the application or
+    // outside SRAM. A zero vector is allowed for unimplemented IRQs; any
+    // populated exception/IRQ entry must be a Thumb address within the
+    // decoded image. This is a conservative offline diagnostic check only.
+    // At least 16 Cortex-M exception vectors must be present.
+    const VECTOR_WORDS: usize = 16;
+    for i in 2..VECTOR_WORDS {
+        let offset = i * 4;
+        let vector = u32::from_le_bytes([
+            image[offset], image[offset + 1], image[offset + 2], image[offset + 3],
+        ]);
+        if vector != 0 {
+            let address = vector & !1;
+            if vector & 1 == 0 || address < APP_BASE + CODE_OFFSET as u32
+                || address >= APP_BASE + image.len() as u32 - 1
+            {
+                return Err(ImageError::BadVectorTable);
+            }
+        }
     }
     Ok(ImageEnvelope { initial_sp: sp, reset_vector: reset, padded_bytes: padded })
 }
@@ -79,6 +101,17 @@ mod tests {
         let report = inspect(&fixture()).unwrap();
         assert_eq!(report.padded_bytes, 0xc00);
         assert_eq!(report.initial_sp, RAM_TOP);
+    }
+
+    #[test]
+    fn rejects_invalid_exception_vectors() {
+        let mut bytes = fixture();
+        bytes[12..16].copy_from_slice(&(APP_BASE + CODE_OFFSET as u32).to_le_bytes());
+        assert_eq!(inspect(&bytes), Err(ImageError::BadVectorTable));
+        bytes[12..16].copy_from_slice(&(MARKER_BASE + 1).to_le_bytes());
+        assert_eq!(inspect(&bytes), Err(ImageError::BadVectorTable));
+        bytes[12..16].copy_from_slice(&(APP_BASE + CODE_OFFSET as u32 + 1).to_le_bytes());
+        assert!(inspect(&bytes).is_ok());
     }
 
     #[test]
