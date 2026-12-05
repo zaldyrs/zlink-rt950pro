@@ -135,9 +135,18 @@ Physical RX/audio qualification follows an authorized first test installation.
 TX additionally requires an independent driver, PTT and PA fail-safes,
 frequency/power calibration evidence, and separate controlled RF bench tests.
 
+## Reduced boot diagnostic
+
+The minimal build now excludes the receiver, LCD, input and SPI diagnostic modules.
+Its 4,608 decoded bytes occupy five 1 KiB transfer blocks. The reference
+erase model covers three 2 KiB pages ending at 0x08004800 exclusive.
+Reset disassembly, invalid model tags, TX simulation absence and 56 Python
+experiment tests passed locally. Physical handoff, watchdog and bench evidence
+remain open.
+
 ## Most useful next work
 
-Offline package review of the guarded boot-stop ELF measured 65 hypothetical
+Historical package review of the earlier boot-stop ELF measured 65 hypothetical
 1 KiB blocks, spanning 0x08003000 to 0x08013400 exclusive. The production
 preflight rejected its invalid model tags. This is a padded software extent,
 not a measured bootloader erase map. All 56 Python experiment tests passed.

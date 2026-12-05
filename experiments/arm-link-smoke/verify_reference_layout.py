@@ -67,7 +67,6 @@ def inspect(data):
             require(vector == 0, "reserved vector nonzero")
         else:
             require(vector & 1 and APP+0x800 <= vector & ~1 < APP+0x800+len(code), "invalid trap pointer")
-    require(b"candidate_rf_off_mmio" in data and b"candidate_quiesce" in data and b"candidate_lcd_mmio" in data and b"candidate_calibration_mmio" in data and b"candidate_inputs_mmio" in data and b"candidate_diagnostic_snapshot" in data and b"candidate_native_reset" in data and b"candidate_fault_stop" in data, "candidate symbols missing")
     # Check actual vector targets against defined ELF function symbols.
     syms = sections.get(b".symtab")
     require(syms is not None and syms[9] == 16 and syms[5] % 16 == 0 and syms[6] < shcount, "missing symbol table")
@@ -86,6 +85,14 @@ def inspect(data):
     require(values.get(b"candidate_native_reset") == entry, "native entry symbol mismatch")
     fault=values.get(b"candidate_fault_stop")
     require(fault is not None and all(v == fault for v in vectors[2:] if v), "fault vector target mismatch")
+    if b"zlink_minimal_boot" in values:
+        for name in (b"candidate_boot_stop", b"candidate_rf_off_mmio", b"candidate_quiesce", b"candidate_dma_isolate"):
+            require(name in values, "minimal startup symbol missing")
+        for name in (b"candidate_native_diagnostic", b"candidate_rx_session", b"candidate_lcd_mmio", b"candidate_calibration_mmio", b"candidate_tx_policy_sim"):
+            require(name not in values, "unexpected subsystem in minimal diagnostic")
+        require(len(code) <= 8192, "minimal diagnostic exceeds code size budget")
+        return sections
+    require(b"candidate_rf_off_mmio" in data and b"candidate_quiesce" in data and b"candidate_lcd_mmio" in data and b"candidate_calibration_mmio" in data and b"candidate_inputs_mmio" in data and b"candidate_diagnostic_snapshot" in data and b"candidate_native_reset" in data and b"candidate_fault_stop" in data, "candidate symbols missing")
     for name in (b"candidate_native_diagnostic", b"candidate_dma_isolate", b"candidate_clock_handoff", b"candidate_watchdog_observe", b"candidate_cycle_observe", b"candidate_bk_readonly_probe", b"candidate_si_identity", b"candidate_receiver_report", b"candidate_bk_idle_tune", b"candidate_si_isolated_tune", b"candidate_bk_muted_sample", b"candidate_bk_muted_monitor", b"candidate_rx_session", b"candidate_rx_profile_cycle", b"candidate_rx_ui_loop", b"candidate_rx_ui_timed", b"candidate_rx_ui_watch", b"candidate_si_gain_cycle", b"candidate_bk_checked_monitor", b"candidate_bk_gain_cycle", b"candidate_si_monitor", b"candidate_rx_display_only", b"candidate_muted_monitor", b"candidate_speaker_off"):
         require(name in values, "native handoff symbol missing")
     return sections
