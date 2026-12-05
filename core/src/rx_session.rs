@@ -3,7 +3,7 @@
 //! No claim that caller timestamps enforce real hardware watchdog safety.
 use crate::{rx_plan::{Plan,Receiver},rx_audio::{Config,Decision,Gate,Thresholds},rx_controller::{Sample,Level}};
 #[derive(Clone,Copy,Debug,Eq,PartialEq)]
-pub enum Error<E>{Backend(E),InvalidConfig,Inactive,Fault,ClockReversed,WrongMetric}
+pub enum Error<E>{Backend(E),InvalidConfig,Inactive,Fault,ClockReversed,ClockUnavailable,SampleTimeout,WrongMetric}
 pub trait Backend {
     type Error;
     fn amp(&mut self,on:bool)->Result<(),Self::Error>;
@@ -13,16 +13,18 @@ pub trait Backend {
     fn tune_muted(&mut self,plan:Plan)->Result<(),Self::Error>;
     fn sample(&mut self)->Result<Option<Sample>,Self::Error>;
 }
-pub struct Session<B>{backend:B,gate:Option<Gate>,active:Option<Plan>,audible:bool,volume:u8,fault:bool,last_tick:Option<u64>}
+pub struct Session<B>{backend:B,gate:Option<Gate>,active:Option<Plan>,audible:bool,volume:u8,fault:bool,last_tick:Option<u64>,max_sample_ms:u64}
 impl<B:Backend> Session<B>{
-    pub fn new(backend:B)->Self{Self{backend,gate:None,active:None,audible:false,volume:0,fault:false,last_tick:None}}
+    pub fn new(backend:B)->Self{Self{backend,gate:None,active:None,audible:false,volume:0,fault:false,last_tick:None,max_sample_ms:0}}
+    /// Timestamp of the last completed sample, never the start of its read.
+    pub fn last_tick(&self)->Option<u64>{self.last_tick}
     fn quiet(&mut self)->Result<(),B::Error>{
         self.audible=false;
         let a=self.backend.amp(false);let b=self.backend.source_mute(true);
         a.and(b)
     }
     fn shutdown(&mut self)->Result<(),B::Error>{
-        self.active=None;self.gate=None;self.last_tick=None;
+        self.active=None;self.gate=None;self.last_tick=None;self.max_sample_ms=0;
         let a=self.quiet();let b=self.backend.stop_isolate();a.and(b)
     }
     fn fail(&mut self,e:B::Error)->Error<B::Error>{
@@ -36,14 +38,24 @@ impl<B:Backend> Session<B>{
         let gate=Gate::new(cfg,volume).map_err(|_|Error::InvalidConfig)?;
         let r=self.shutdown().and_then(|_|self.backend.tune_muted(p)).and_then(|_|self.backend.volume(volume));
         if let Err(e)=r{return Err(self.fail(e));}
-        self.active=Some(p);self.gate=Some(gate);self.volume=volume;Ok(())
+        self.active=Some(p);self.gate=Some(gate);self.volume=volume;self.max_sample_ms=cfg.max_age_ms;Ok(())
     }
+    /// Compatibility path assumes sample acquisition is instantaneous.
+    /// Hardware callers must use `tick_timed` with an independently checked clock.
     pub fn tick(&mut self,now:u64)->Result<Decision,Error<B::Error>>{
+        self.tick_timed(now,||Some(now))
+    }
+    /// Validate the clock again after the potentially blocking receiver read,
+    /// before using its sample or enabling audio. Failure attempts shutdown.
+    pub fn tick_timed(&mut self,now:u64,after_read:impl FnOnce()->Option<u64>)->Result<Decision,Error<B::Error>>{
         if self.fault{return Err(Error::Fault);}
         let Some(plan)=self.active else{return Err(Error::Inactive);};
         if self.last_tick.is_some_and(|last|now<last){self.fault=true;let _=self.shutdown();return Err(Error::ClockReversed);}
-        self.last_tick=Some(now);
         let s=match self.backend.sample(){Ok(s)=>s,Err(e)=>return Err(self.fail(e))};
+        let Some(after)=after_read()else{self.fault=true;let _=self.shutdown();return Err(Error::ClockUnavailable);};
+        if after<now{self.fault=true;let _=self.shutdown();return Err(Error::ClockReversed);}
+        if after-now>self.max_sample_ms{self.fault=true;let _=self.shutdown();return Err(Error::SampleTimeout);}
+        self.last_tick=Some(after);
         if let Some(sample)=s {
             if !matches!((plan.path().receiver(),sample.level),
                 (Receiver::Si4732,Level::SiDbuv(_))|(Receiver::Bk0|Receiver::Bk1,Level::BkHalfDbm(_))){
@@ -51,7 +63,7 @@ impl<B:Backend> Session<B>{
             }
         }
         let Some(g)=self.gate.as_mut()else{return Err(Error::Inactive);};
-        let d=g.update(now,s.map(|s|(now,s)));
+        let d=g.update(after,s.map(|s|(after,s)));
         if d.audible()!=self.audible{
             let r=if d.audible(){self.backend.source_mute(false).and_then(|_|self.backend.amp(true))}
                 else{self.quiet()};
@@ -162,6 +174,28 @@ mod tests{
         assert!(s.backend.calls.ends_with(&[1,2,3,4,5]));
         assert_eq!(s.backend.calls.iter().filter(|&&c|c==4).count(),2);
         assert!(!s.backend.calls.contains(&6));assert!(!s.backend.calls.contains(&7));
+    }
+    #[test]fn timed_sample_overrun_isolates_before_using_result(){
+        let mut s=Session::new(Mock::default());s.start(p(),cfg(),40).unwrap();
+        s.tick(0).unwrap();assert!(s.tick(20).unwrap().audible());
+        assert_eq!(s.tick_timed(30,||Some(131)),Err(Error::SampleTimeout));
+        assert!(s.backend.calls.ends_with(&[1,2,3]));
+        assert_eq!(s.tick(132),Err(Error::Fault));
+    }
+    #[test]fn timed_clock_loss_or_reversal_isolates_and_latches(){
+        for after in [None,Some(9)]{
+            let mut s=Session::new(Mock::default());s.start(p(),cfg(),40).unwrap();
+            let expected=if after.is_none(){Error::ClockUnavailable}else{Error::ClockReversed};
+            assert_eq!(s.tick_timed(10,||after),Err(expected));
+            assert!(s.backend.calls.ends_with(&[1,2,3]));
+            assert_eq!(s.tick(11),Err(Error::Fault));
+        }
+    }
+    #[test]fn timed_squelch_uses_completion_time(){
+        let mut s=Session::new(Mock::default());s.start(p(),cfg(),40).unwrap();
+        assert!(!s.tick_timed(0,||Some(10)).unwrap().audible());
+        assert!(!s.tick_timed(11,||Some(29)).unwrap().audible());
+        assert!(s.tick_timed(30,||Some(30)).unwrap().audible());
     }
     #[test]fn amp_failure_latches_and_attempts_shutdown(){
         let mut s=Session::new(Mock{fail:7,..Mock::default()});

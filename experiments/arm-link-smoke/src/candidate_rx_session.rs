@@ -180,7 +180,8 @@ where F:FnOnce()->Result<T,()>,T:FnMut(u8)->Result<u64,()>{
                 if raw & (1<<18)!=0{return Some(u32::from(n));}
                 app.keypad(&mut nav,Some(raw as u16)).ok()?;
                 app.encoder(&mut encoder,raw & (1<<17)!=0,raw & (1<<16)!=0,step_hz).ok()?;
-                if app.tick(time(n).ok()?).ok()?.audible(){return None;}
+                let before=time(n).ok()?;
+                if app.tick_timed(before,||time(n).ok()).ok()?.audible(){return None;}
                 if !panel.refresh_rx_view(CommView::capture(&app),&mut previous){return None;}
             }
             Some(u32::from(polls))

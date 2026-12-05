@@ -216,3 +216,10 @@ A later offline UI entry uses the cycle source, with simulated tests for clock
 stall, excess gap and disabled counter. It remains unreachable from reset and
 cannot prove timing or protect against a CPU stall. The existing display init
 may enable DWT tracing; only the separate observer is read-only.
+
+Timing validation fixed two offline-path gaps: CycleSource now rechecks trace
+and counter enable on each sample, and the timed receiver path rechecks time
+following a potentially blocking read before applying its sample. Timed watch
+uses completion time. Untimed tick/watch compatibility paths assume immediate
+reads and are not evidence for physical safety. Watchdog and true clock remain
+unverified; no hardware was accessed.

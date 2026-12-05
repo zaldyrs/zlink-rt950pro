@@ -1,22 +1,22 @@
 //! Exercise the native DWT observer with fake registers; no hardware is read.
 use std::{cell::RefCell,collections::VecDeque};
 #[derive(Default)]
-struct Fixture{demcr:u32,ctrl:u32,cycles:VecDeque<u32>,reads:Vec<usize>}
+struct Fixture{demcr:u32,demcrs:VecDeque<u32>,ctrl:u32,ctrls:VecDeque<u32>,cycles:VecDeque<u32>,reads:Vec<usize>}
 thread_local!{static FIX:RefCell<Fixture>=RefCell::new(Fixture::default());}
 mod fake_cycle{
     use super::*;
     pub(super) fn read(a:usize)->u32{FIX.with(|f|{let mut f=f.borrow_mut();f.reads.push(a);match a{
-        0xe000_edfc=>f.demcr,0xe000_1000=>f.ctrl,0xe000_1004=>f.cycles.pop_front().unwrap_or(0),_=>panic!("unexpected register"),
+        0xe000_edfc=>f.demcrs.pop_front().unwrap_or(f.demcr),0xe000_1000=>f.ctrls.pop_front().unwrap_or(f.ctrl),0xe000_1004=>f.cycles.pop_front().unwrap_or(0),_=>panic!("unexpected register"),
     }})}
 }
 #[path="../../experiments/arm-link-smoke/src/candidate_cycle_observe.rs"]
 mod candidate_cycle_observe;
-fn set(demcr:u32,ctrl:u32,cycles:&[u32]){FIX.with(|f|*f.borrow_mut()=Fixture{demcr,ctrl,cycles:cycles.iter().copied().collect(),reads:Vec::new()});}
+fn set(demcr:u32,ctrl:u32,cycles:&[u32]){FIX.with(|f|*f.borrow_mut()=Fixture{demcr,demcrs:VecDeque::new(),ctrl,ctrls:VecDeque::new(),cycles:cycles.iter().copied().collect(),reads:Vec::new()});}
 #[test]
 fn reads_only_trace_control_and_counter_and_converts_cycles(){
     set(1<<24,1,&[100,8_100,16_100]);
     assert_eq!(candidate_cycle_observe::candidate_cycle_observe(8_000_000,20_000,2),2);
-    FIX.with(|f|assert_eq!(f.borrow().reads,[0xe000_edfc,0xe000_1000,0xe000_1004,0xe000_1004,0xe000_1004]));
+    FIX.with(|f|assert_eq!(f.borrow().reads,[0xe000_edfc,0xe000_1000,0xe000_1004,0xe000_edfc,0xe000_1000,0xe000_1004,0xe000_edfc,0xe000_1000,0xe000_1004]));
 }
 #[test]
 fn disabled_missing_and_stalled_counters_fail(){
@@ -32,4 +32,23 @@ fn too_large_gap_and_invalid_bounds_are_rejected(){
     set(1<<24,1,&[]);
     assert_eq!(candidate_cycle_observe::candidate_cycle_observe(8_000_000,1_000,0),1<<31);
     FIX.with(|f|assert!(f.borrow().reads.is_empty()));
+}
+
+#[test]
+fn counter_disable_after_start_latches_fault_and_does_not_resume(){
+    set(1<<24,1,&[100,8_100]);
+    FIX.with(|f|f.borrow_mut().ctrls=VecDeque::from([1,0,1]));
+    let mut source=candidate_cycle_observe::CycleSource::new(8_000_000,20_000).unwrap();
+    assert_eq!(source.sample(),Err(()));
+    assert_eq!(source.sample(),Err(()));
+    FIX.with(|f|{let f=f.borrow();assert_eq!(f.cycles.len(),1);assert_eq!(f.ctrls.len(),1);});
+}
+
+#[test]
+fn trace_disable_after_start_latches_without_reading_counter(){
+    set(1<<24,1,&[100,8_100]);
+    FIX.with(|f|f.borrow_mut().demcrs=VecDeque::from([1<<24,0,1<<24]));
+    let mut source=candidate_cycle_observe::CycleSource::new(8_000_000,20_000).unwrap();
+    assert_eq!(source.sample(),Err(()));assert_eq!(source.sample(),Err(()));
+    FIX.with(|f|{let f=f.borrow();assert_eq!(f.cycles.len(),1);assert_eq!(f.demcrs.len(),1);});
 }

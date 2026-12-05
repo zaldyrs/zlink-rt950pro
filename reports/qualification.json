@@ -1,9 +1,9 @@
 {
   "date": "2026-12-05",
   "scope": "local test of modified working tree before commit",
-  "base_commit": "bd7fe49d1f50bfa40b2fa49c1b57fd9088ad321e",
+  "base_commit": "7b94e9f4bdf7e50fb79a2c0d82c9807d574f2fb0",
   "automated": {
-    "rust_passed": 201,
+    "rust_passed": 210,
     "python_passed": 31,
     "failed": 0,
     "skipped": 0
@@ -48,6 +48,22 @@
     "native_ui_timing": {
       "passed": 3,
       "total": 3
+    },
+    "cycle_control_disabled": {
+      "passed": 2,
+      "total": 2
+    },
+    "timed_sample_clock_or_duration": {
+      "passed": 3,
+      "total": 3
+    },
+    "timed_watch_clock": {
+      "passed": 1,
+      "total": 1
+    },
+    "native_ui_after_read": {
+      "passed": 2,
+      "total": 2
     }
   },
   "suite_durations_seconds": {
@@ -55,9 +71,9 @@
     "rust_cycle_observer_integration": 0.0,
     "rust_native_binding_integration": 0.0,
     "rust_tx_policy_integration": 0.0,
-    "python_partial": 0.059,
-    "python_calibration": 0.188,
-    "python_elf": 0.031,
+    "python_partial": 0.061,
+    "python_calibration": 0.206,
+    "python_elf": 0.036,
     "python_qualification_report": 0.0
   },
   "native_arm_build": "pass",

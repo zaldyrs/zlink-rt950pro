@@ -54,3 +54,12 @@
 
 Passing simulator tests is not evidence of radio safety, receiver performance,
 transmit behaviour, APRS RF operation, satellite operation or flashing safety.
+
+## Offline timing validation — 2026-12-05
+
+An intermediate Rust run failed to compile because the test-fixture helper had
+an accidental extra argument; the fixture was corrected. The subsequent full
+local run passed 210 Rust and 31 Python tests. Counter/trace disable, post-read
+clock failure, slow sampling and timed-watch behavior used simulated hardware.
+Both ARM reference flavors retained invalid model tags and passed their layout
+checks. No hardware timing or radio behavior was measured.

@@ -343,7 +343,7 @@ fn native_ui_power_sense_ends_exercise_without_tuning(){
 #[test]
 fn native_ui_timed_uses_advancing_counter_and_stops_cleanly(){
     FIX.with(|f|*f.borrow_mut()=Fixture{input:VecDeque::from([0,0,0]),
-        cycle:VecDeque::from([100,240_100,480_100]),cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+        cycle:VecDeque::from([100,240_100,480_100,720_100,960_100]),cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
     id_off();id_off();bk_tune_samples(0x03f0,0x00de,2);append(0);id_off();
     assert_eq!(candidate_rx_session::candidate_rx_ui_timed(0x210,12_500,2,240_000_000,0xc0,true,500_000),2);
     FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());assert!(f.cycle.is_empty());
@@ -366,4 +366,24 @@ fn native_ui_disabled_counter_isolates_without_tuning(){
     assert_eq!(candidate_rx_session::candidate_rx_ui_timed(0x210,12_500,1,240_000_000,0xc0,true,500_000),1<<31);
     FIX.with(|f|{let f=f.borrow();assert!(!f.events.contains(&"connect"));
         assert!(f.events.contains(&"light_off"));assert!(f.events.contains(&"isolate"));});
+}
+
+#[test]
+fn native_ui_rejects_counter_gap_after_receiver_read_before_display_update(){
+    FIX.with(|f|*f.borrow_mut()=Fixture{input:VecDeque::from([0,0]),
+        cycle:VecDeque::from([100,240_100,1_000_100]),cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+    id_off();id_off();bk_tune_samples(0x03f0,0x00de,1);append(0);id_off();id_off();
+    assert_eq!(candidate_rx_session::candidate_rx_ui_timed(0x210,12_500,1,240_000_000,0xc0,true,500_000),1<<31);
+    FIX.with(|f|{let f=f.borrow();assert!(f.events.contains(&"light_off"));
+        assert!(f.events.contains(&"isolate"));assert_eq!(f.events.iter().filter(|&&e|e=="panel_dirty").count(),1);});
+}
+
+#[test]
+fn native_ui_rejects_slow_receiver_read_even_if_counter_gap_is_allowed(){
+    FIX.with(|f|*f.borrow_mut()=Fixture{input:VecDeque::from([0,0]),
+        cycle:VecDeque::from([100,240_100,960_100]),cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+    id_off();id_off();bk_tune_samples(0x03f0,0x00de,1);append(0);id_off();id_off();
+    assert_eq!(candidate_rx_session::candidate_rx_ui_timed(0x210,12_500,1,240_000_000,0xc0,true,1_000_000),1<<31);
+    FIX.with(|f|{let f=f.borrow();assert!(f.events.contains(&"light_off"));
+        assert!(f.events.contains(&"isolate"));assert_eq!(f.events.iter().filter(|&&e|e=="panel_dirty").count(),1);});
 }

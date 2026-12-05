@@ -11,15 +11,20 @@ fn read(a:usize)->u32{super::fake_cycle::read(a)}
 
 /// Read-only source. The exact frequency and the maximum permitted observation
 /// gap are caller assumptions; neither is established by this type.
-pub(crate) struct CycleSource{elapsed:CycleElapsed}
+pub(crate) struct CycleSource{elapsed:CycleElapsed,fault:bool}
 impl CycleSource{
     pub(crate) fn new(hz:u32,max_gap:u32)->Result<Self,()>{
         if read(DEMCR)&(1<<24)==0{return Err(());}
         let ctrl=read(DWT_CTRL);
         if ctrl&1==0 || ctrl&(1<<25)!=0{return Err(());}
-        Ok(Self{elapsed:CycleElapsed::new(hz,max_gap,read(DWT_CYCCNT)).map_err(|_|())?})
+        Ok(Self{elapsed:CycleElapsed::new(hz,max_gap,read(DWT_CYCCNT)).map_err(|_|())?,fault:false})
     }
-    pub(crate) fn sample(&mut self)->Result<u64,()>{self.elapsed.sample(read(DWT_CYCCNT)).map_err(|_|())}
+    pub(crate) fn sample(&mut self)->Result<u64,()>{
+        if self.fault{return Err(());}
+        let trace=read(DEMCR);let ctrl=read(DWT_CTRL);
+        if trace&(1<<24)==0 || ctrl&1==0 || ctrl&(1<<25)!=0{self.fault=true;return Err(());}
+        match self.elapsed.sample(read(DWT_CYCCNT)){Ok(ms)=>Ok(ms),Err(_)=>{self.fault=true;Err(())}}
+    }
 }
 
 /// Read an already running DWT counter. Never enable, reset or write DWT,

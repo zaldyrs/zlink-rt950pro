@@ -76,3 +76,12 @@ cleanup on input, display and backlight faults using simulated peripherals.
 There is no calibrated real-time loop, verified input mapping, watchdog service,
 speaker output, live RF proof or physical execution. It is not called by reset;
 both model tags remain invalid. Power-sense polarity remains unverified.
+
+## Receiver-read timing validation (2026-12-05)
+
+The offline timed UI checks time again after receiver sampling before using a
+sample. Counter/trace disable, clock loss, reversed time and sample-duration
+excess latch the session and attempt isolation. A separate timed sequential
+watch model uses sample completion time. Compatibility `tick` and `watch_tick`
+assume instantaneous reads; the timed paths remain unqualified on hardware.
+No software check can stop an RF output while the CPU is unable to execute.

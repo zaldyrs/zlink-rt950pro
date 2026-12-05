@@ -78,9 +78,19 @@ impl<B:Backend> App<B>{
         self.profiles.replace(id,profile).map_err(Error::Profile)?;
         Ok(())
     }
-    /// Poll continuous reception; switch only when the watch policy requests it.
+    /// Compatibility watch path assumes instantaneous receiver reads.
     pub fn watch_tick(&mut self,watch:&mut crate::multi_watch::Watch,now:u64)->Result<Decision,Error<B::Error>>{
-        let d=self.tick(now)?;
+        let d=self.tick(now)?;self.apply_watch(watch,now,d)
+    }
+    /// Hardware-facing watch path checks clock after the read and schedules
+    /// switches from sample completion, not the earlier request timestamp.
+    pub fn watch_tick_timed(&mut self,watch:&mut crate::multi_watch::Watch,now:u64,
+        after_read:impl FnOnce()->Option<u64>)->Result<Decision,Error<B::Error>>{
+        let d=self.tick_timed(now,after_read)?;
+        let Some(completed)=self.session.last_tick()else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
+        self.apply_watch(watch,completed,d)
+    }
+    fn apply_watch(&mut self,watch:&mut crate::multi_watch::Watch,now:u64,d:Decision)->Result<Decision,Error<B::Error>>{
         let Some(id)=self.active else{return Err(Error::Session(crate::rx_session::Error::Inactive));};
         let next=match watch.update(id,now,d){
             Ok(next)=>next,
@@ -95,6 +105,14 @@ impl<B:Backend> App<B>{
     }
     pub fn tick(&mut self,now:u64)->Result<Decision,Error<B::Error>>{
         match self.session.tick(now){
+            Ok(d)=>Ok(d),
+            Err(e)=>{self.active=None;Err(Error::Session(e))}
+        }
+    }
+    /// Hardware-facing variant checks time after the potentially blocking
+    /// receiver read before any sample may affect squelch or audio.
+    pub fn tick_timed(&mut self,now:u64,after_read:impl FnOnce()->Option<u64>)->Result<Decision,Error<B::Error>>{
+        match self.session.tick_timed(now,after_read){
             Ok(d)=>Ok(d),
             Err(e)=>{self.active=None;Err(Error::Session(e))}
         }
@@ -154,6 +172,19 @@ mod tests{
             assert_eq!(a.active(),Some(ProfileId::A));
         }
         a.stop().unwrap();assert_eq!(a.active(),None);
+    }
+    #[test]fn timed_watch_switches_using_sample_completion_time(){
+        let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+        assert!(!a.watch_tick_timed(&mut w,80,||Some(100)).unwrap().audible());
+        assert_eq!(a.active(),Some(ProfileId::B));
+    }
+    #[test]fn timed_watch_clock_failure_stops_and_does_not_switch(){
+        let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+        assert_eq!(a.watch_tick_timed(&mut w,80,||None),Err(Error::Session(crate::rx_session::Error::ClockUnavailable)));
+        assert_eq!(a.active(),None);
+        assert_eq!(a.select(ProfileId::B),Err(Error::Session(crate::rx_session::Error::Fault)));
     }
     #[test]fn manual_selection_invalidates_old_watch(){
         let mut a=app();a.select(ProfileId::A).unwrap();

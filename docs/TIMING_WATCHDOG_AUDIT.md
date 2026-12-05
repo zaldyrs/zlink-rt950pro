@@ -16,6 +16,11 @@ elapsed-time model; it remains unreachable from reset. Both reference ELF varian
 - A separate bounded UI exercise samples this model, rejects stalls and gaps,
   and attempts receiver/display isolation on error. Existing panel initialization
   can enable DWT tracing; the observer itself performs no register writes.
+- The cycle source rechecks trace/counter enable on each sample and latches
+  faults. The timed receiver path checks the clock after the blocking read,
+  rejects a read exceeding its configured sample-age limit, and uses the
+  completion time for squelch and timed watch decisions. Untimed compatibility
+  methods assume instantaneous reads and are not suitable for hardware timing.
 - Host tests inject simulated register values; ARM builds verify linkage only.
   No actual target register, elapsed time or watchdog state was measured.
 
