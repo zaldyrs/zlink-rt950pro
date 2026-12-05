@@ -29,11 +29,10 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `fecb2d69e706d1ee21161f50f403343114368921`.
-- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47565122105
-  — passed the independent-core workflow. Local verification passed 238 Rust
-  tests and all 56 Python experiment tests. Both offline
-  ARM variants built and their invalid model tags were verified.
+- Most recently tested code commit: `9b2fbaaa93050d0ba60b5f2a8aae0ec2ac016eee`.
+- [GitHub push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47568779338)
+  passed the independent-core workflow. Local verification passed 239 Rust
+  tests and all 56 Python experiment tests. The guarded ARM diagnostic verified.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
   does not itself prove that later code was tested.
@@ -74,6 +73,14 @@ performed. Do not represent sample readback, unit tests or compilation as RF,
 audio, device or release acceptance.
 
 ## Recovery evidence and privacy
+
+The latest powered-radio check on COM15 reported Ferrite v0.9.10, receive
+build, with the official flag unset. The older partial snapshot's settings,
+presets and satellite region differed from the live CRC. Its channels, zones
+and APRS region matched. A fresh private partial snapshot now covers 323,584
+bytes across both ranges. Before/after radio CRCs matched the captured
+bytes, and the saved snapshot passed offline integrity validation. The older
+copy remains available. Calibration and MCU flash are outside the capture.
 
 Live serial check: the RT-950 Pro returned a valid Ferrite application
 `HELLO` on the CH340 cable at COM15, 115200 baud. A 40-second probe-only
