@@ -1,4 +1,4 @@
-# Timing and watchdog evidence — offline only
+# Timing and watchdog evidence â€” offline only
 
 Status: **not qualified for hardware**. The native reset path does not run
 the RX UI experiment. A separate bounded offline UI entry now uses the DWT
@@ -55,3 +55,7 @@ or modifies a watchdog.
    reset and fault paths. Treat all unmeasured items as open.
 
 None of these steps authorizes a flash or physical radio operation.
+
+## Follow-up offline candidate changes
+
+The silent native receiver backend now attempts amplifier disable, route isolation and RF inhibit before potentially blocking chip shutdown transactions. The timed UI exercise also observes the counter before and after input handling, profile selection, encoder tuning and display refresh, including the initial selection and frame. These checkpoints detect more observed gaps, but cannot establish an independent upper bound on blocking duration or detect complete counter wraps. No watchdog control, physical execution or flash authorization is added.

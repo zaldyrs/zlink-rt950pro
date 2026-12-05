@@ -1,4 +1,4 @@
-# Z-Link OS RT-950 Pro — latest normal-chat handoff
+# Z-Link OS RT-950 Pro â€” latest normal-chat handoff
 
 Updated: 2026-12-05 (Asia/Jakarta).
 
@@ -31,7 +31,7 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
 - Most recently tested code commit: `ae6644995576b308990699f3aa21e22890499068`.
 - GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47518744181
-  — passed 210 Rust and 36 Python tests, zero failures or skips. Both offline
+  â€” passed 210 Rust and 36 Python tests, zero failures or skips. Both offline
   ARM variants built and their invalid model tags were verified.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
@@ -106,3 +106,7 @@ own evidence and bench gates are satisfied. Review `docs/RX_AUDIO_QUALIFICATION.
 `docs/RX_AUDIO_BENCH_PROCEDURE.md`, `docs/FIRST_DIAGNOSTIC_GATE.md`,
 `reports/qualification.json` and `TEST_HISTORY.md`. Record exact tests and
 blockers; never invent a readiness percentage or physical success.
+
+## Pending iteration (not yet verified)
+
+Native silent RX shutdown ordering and additional DWT checkpoints are being revised. The last verified code and CI above remain the baseline until a successful new CI run is recorded. No physical evidence has changed.

@@ -43,15 +43,16 @@ impl Backend for MutedBoard {
     fn volume(&mut self,percent:u8)->Result<(),()>{if percent==0{Ok(())}else{Err(())}}
     fn stop_isolate(&mut self)->Result<(),()>{
         let active=self.active.take();
+        // Silence and isolate before any potentially blocking receiver command.
+        let mute=candidate_mmio::speaker_disable_only();
+        let route=candidate_rx_route::isolate();
+        let inhibit=candidate_mmio::candidate_rf_off_mmio()==0;
         let receiver=match active{
             Some(Receiver::Bk0|Receiver::Bk1)=>self.bk.end_muted_nfm().map_err(|_|()),
             Some(Receiver::Si4732)=>self.si.power_down().map_err(|_|()),
             None=>Ok(()),
         };
         // Each operation is attempted even when a previous operation failed.
-        let mute=candidate_mmio::speaker_disable_only();
-        let route=candidate_rx_route::isolate();
-        let inhibit=candidate_mmio::candidate_rf_off_mmio()==0;
         let reset=candidate_si_identity::Lines::hold_reset();
         let bk_off=self.bk.stop_both().is_ok();
         if receiver.is_ok()&&mute&&route&&inhibit&&reset&&bk_off{Ok(())}else{Err(())}
@@ -170,19 +171,26 @@ where F:FnOnce()->Result<T,()>,T:FnMut(u8)->Result<u64,()>{
             // validated power-off mechanism. This only ends the exercise.
             if first & (1<<18)!=0{return Some(0);}
             let mut encoder=Encoder::new(first & (1<<17)!=0,first & (1<<16)!=0);
+            let _=time(0).ok()?;
             app.select(ProfileId::A).ok()?;
+            let _=time(0).ok()?;
             let mut previous=None;
             if !panel.refresh_rx_view(CommView::capture(&app),&mut previous){return None;}
+            let _=time(0).ok()?;
             panel.backlight(true).ok()?;
             for n in 0..polls{
+                let _=time(n).ok()?;
                 let raw=candidate_inputs::sample_prepared();
                 if raw & (1<<31)!=0{return None;}
                 if raw & (1<<18)!=0{return Some(u32::from(n));}
+                let _=time(n).ok()?;
                 app.keypad(&mut nav,Some(raw as u16)).ok()?;
+                let _=time(n).ok()?;
                 app.encoder(&mut encoder,raw & (1<<17)!=0,raw & (1<<16)!=0,step_hz).ok()?;
                 let before=time(n).ok()?;
                 if app.tick_timed(before,||time(n).ok()).ok()?.audible(){return None;}
                 if !panel.refresh_rx_view(CommView::capture(&app),&mut previous){return None;}
+                let _=time(n).ok()?;
             }
             Some(u32::from(polls))
         })();
