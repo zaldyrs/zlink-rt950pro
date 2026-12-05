@@ -4,6 +4,35 @@
 not a flash procedure or an authorization to install an image. No flashable
 Z-Link image currently exists.
 
+## Six remaining gate groups for a first controlled RX-only flash
+
+These are planning groups, not six guaranteed button presses. A failure or
+new finding can add work. Physical RX/audio acceptance happens after the
+first authorized test flash; it is not claimed as a prerequisite result.
+
+1. **Native image:** Complete and review reset/startup, continuous receive
+   control, clock/timing and watchdog handling. The A/B/C native sequence is
+   currently a finite, silent offline exercise, not an operating loop.
+2. **Electrical safety and test setup:** Verify target identity, TX inhibit,
+   GPIO safe levels, power and monitoring. Dummy load, RF/current monitoring
+   and suitable power equipment have not been confirmed.
+3. **Image and package protection:** Produce and independently review one
+   exact RX-only candidate, including bootloader handoff, stack/disassembly,
+   integrity, transfer and erase ranges, and protected regions. Current ELF
+   tags are intentionally invalid; do not alter them merely to bypass a gate.
+4. **Recovery and data:** Recheck private backups and signed recovery assets,
+   and establish a credible procedure for an unbootable application. Earlier
+   reader-to-Ferrite recovery does not prove every failure can be recovered.
+5. **Final candidate preflight:** Verify exact image hash, target and port,
+   physical setup, package boundaries, local backup and offline tool checks;
+   resolve any discrepancy before proceeding.
+6. **Specific authorization:** The user explicitly approves that exact image
+   and procedure after the evidence is presented. No independent Z-Link image has been approved for flashing.
+
+For TX, additional work includes an actual independent TX/PTT/PA driver and
+fail-safes, per-frequency/power calibration and separate controlled RF bench
+qualification. The present TX-policy simulation is not TX firmware.
+
 | Gate | Current evidence | Still required |
 | --- | --- | --- |
 | Device and target | Ferrite v0.9.10 TX answered on the radio; the independent core compiles for the candidate Cortex-M4F target. | Verify the actual board and MCU variant, electrical safe states, memory map and bootloader compatibility. |

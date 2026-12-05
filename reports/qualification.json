@@ -1,9 +1,9 @@
 {
   "date": "2026-12-05",
   "scope": "local test of modified working tree before commit",
-  "base_commit": "503493d67dbfefbc20f8b03c47af0aa434325117",
+  "base_commit": "20e761efbbbfbc322ec821adbc149fa402d10637",
   "automated": {
-    "rust_passed": 183,
+    "rust_passed": 185,
     "python_passed": 31,
     "failed": 0,
     "skipped": 0
@@ -36,16 +36,20 @@
     "native_binding_si_nack": {
       "passed": 1,
       "total": 1
+    },
+    "native_binding_profile_switch": {
+      "passed": 1,
+      "total": 1
     }
   },
   "suite_durations_seconds": {
-    "rust_unit": 0.12,
+    "rust_unit": 0.1,
     "rust_native_binding_integration": 0.0,
-    "python_partial": 0.061,
-    "python_calibration": 0.201,
-    "python_elf": 0.032,
-    "python_qualification_report": 0.0,
-    "rust_tx_policy_integration": 0.0
+    "rust_tx_policy_integration": 0.0,
+    "python_partial": 0.062,
+    "python_calibration": 0.192,
+    "python_elf": 0.035,
+    "python_qualification_report": 0.0
   },
   "native_arm_build": "pass",
   "reference_elf_invalid_model_tags": "pass",

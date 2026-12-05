@@ -4,7 +4,7 @@ use std::{cell::RefCell, collections::VecDeque};
 use zlink_core::bk_rx::Chip;
 
 #[derive(Default)]
-struct Fixture { bits:VecDeque<bool>, si_bits:VecDeque<bool>, events:Vec<&'static str>, fail_connect:bool, fail_once:Option<&'static str>, fail_bk_at:Option<usize>, bk_reads:usize }
+struct Fixture { bits:VecDeque<bool>, si_bits:VecDeque<bool>, events:Vec<&'static str>, fail_connect:bool, fail_connect_at:Option<usize>, fail_once:Option<&'static str>, fail_bk_at:Option<usize>, bk_reads:usize }
 thread_local! {static FIX:RefCell<Fixture>=RefCell::new(Fixture::default());}
 fn operation(e:&'static str)->bool{FIX.with(|f|{let mut f=f.borrow_mut();f.events.push(e);if f.fail_once==Some(e){f.fail_once=None;false}else{true}})}
 fn append(v:u16){FIX.with(|f|{let word=u32::from(v)<<1;for i in (0..17).rev(){f.borrow_mut().bits.push_back(word&(1<<i)!=0);}});}
@@ -55,7 +55,7 @@ mod candidate_rx_route {
     use super::*;
     use zlink_core::rx_plan::Path;
     pub(crate) fn isolate()->bool{operation("isolate")}
-    pub(crate) fn connect(_:Path)->bool{operation("connect") && FIX.with(|f|!f.borrow().fail_connect)}
+    pub(crate) fn connect(_:Path)->bool{operation("connect") && FIX.with(|f|{let f=f.borrow();!f.fail_connect && f.fail_connect_at!=Some(f.events.iter().filter(|&&e|e=="connect").count())})}
 }
 #[path="../../experiments/arm-link-smoke/src/candidate_rx_session.rs"]
 mod candidate_rx_session;
@@ -176,5 +176,47 @@ fn si_nack_attempts_reset_and_isolation_without_enabling_audio(){
         assert!(f.events[connect+1..].contains(&"si_reset"));
         assert!(f.events[connect+1..].contains(&"amp_off"));
         assert!(f.events.iter().filter(|&&e|e=="si_pulse").count()>=2);
+    });
+}
+
+fn bk_tune_samples(low:u16,high:u16,count:usize){
+    for word in [0,0]{append(word);}
+    for value in [0x9f1f,0x0318,0x033a,0x03db,0x03df,0x0210,0x6b5a,0x7400,0,0x4008,0x6042,low,high]{append(0);append(value);}
+    for word in [0x0200,0xbff1]{append(word);}
+    for _ in 0..count{append(200);}
+}
+#[test]
+fn actual_binding_cycles_three_profiles_sequentially_and_stops(){
+    FIX.with(|f|*f.borrow_mut()=Fixture::default());
+    id_off();id_off(); // board preparation, then profile A pre-stop
+    bk_tune_samples(0x03f0,0x00de,2); // VHF
+    append(0);id_off(); // stop A before B
+    bk_tune_samples(0x77f0,0x0295,2); // UHF
+    append(0);id_off(); // stop B before C
+    si_read(&[0x80]);si_command(3,&[]);
+    si_command(1,&[0x80,32,0,0,0,0,0,0,0]);
+    si_command(6,&[]);si_command(6,&[]);si_command(5,&[]);
+    si_command(1,&[0x81]);si_command(2,&[0x80,0,0x26,0xde,0,0,0,0]);
+    for _ in 0..2{si_command(2,&[0x80,0,1,0,42,17]);}
+    si_command(1,&[]); // SI power-down
+    id_off(); // final stop
+    assert_eq!(candidate_rx_session::candidate_rx_profile_cycle(),3);
+    FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());assert!(f.si_bits.is_empty());
+        assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),3);
+        assert!(f.events.iter().filter(|&&e|e=="isolate").count()>=4);
+    });
+}
+
+#[test]
+fn profile_switch_fault_stops_without_trying_remaining_profiles(){
+    FIX.with(|f|*f.borrow_mut()=Fixture{fail_connect_at:Some(2),..Fixture::default()});
+    id_off();id_off();
+    bk_tune_samples(0x03f0,0x00de,2);
+    append(0);id_off();id_off();id_off();
+    assert_eq!(candidate_rx_session::candidate_rx_profile_cycle(),1<<31);
+    FIX.with(|f|{let f=f.borrow();
+        assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),2);
+        assert!(f.events.iter().filter(|&&e|e=="isolate").count()>=3);
+        assert!(f.events.iter().filter(|&&e|e=="amp_off").count()>=4);
     });
 }

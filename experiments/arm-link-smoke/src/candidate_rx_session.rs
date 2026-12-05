@@ -107,3 +107,33 @@ pub extern "C" fn candidate_rx_session(hz:u32,mode:u32,count:u8)->u32{
     let stopped=session.stop().is_ok();
     if stopped{result.unwrap_or(1<<31)}else{1<<31}
 }
+
+/// Offline A/B/C exercise using the real silent target binding. The fixed
+/// frequencies and ticks are test inputs, not approved radio settings or time.
+/// Sequentially tunes VHF, UHF and WFM, samples twice, then stops. No keypad,
+/// display, audio, watchdog or real-time operating loop is provided.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_rx_profile_cycle()->u32{
+    use zlink_core::{ProfileId,rx_app::App,rx_profiles::{Profiles,RxProfile}};
+    let make=|hz,mode|FrequencyHz::new(hz).map(|frequency|RxProfile{frequency,mode,volume:0});
+    let (Some(a),Some(b),Some(c))=(make(145_500_000,RxMode::Nfm),
+        make(433_500_000,RxMode::Nfm),make(99_500_000,RxMode::Wfm))else{return 1<<31;};
+    let Ok(profiles)=Profiles::new([a,b,c],false)else{return 1<<31;};
+    let bk=Config{thresholds:Thresholds::Bk{open_half_dbm:-220,close_half_dbm:-230},
+        open_ms:1,hang_ms:1,max_age_ms:2};
+    let si=Config{thresholds:Thresholds::Si{open_dbuv:30,close_dbuv:25,min_snr:10},..bk};
+    let Ok(board)=MutedBoard::prepare()else{return 1<<31;};
+    let Ok(mut app)=App::new(profiles,board,bk,si)else{return 1<<31;};
+    let result=(||{
+        let mut visited=0;
+        for profile in [ProfileId::A,ProfileId::B,ProfileId::C]{
+            app.select(profile).ok()?;
+            if app.active()!=Some(profile){return None;}
+            for tick in 0..2{let d=app.tick(tick).ok()?;if d.audible(){return None;}}
+            visited+=1;
+        }
+        Some(visited)
+    })();
+    if app.stop().is_ok(){result.unwrap_or(1<<31)}else{1<<31}
+}

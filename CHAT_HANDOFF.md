@@ -193,3 +193,9 @@ variants; the latter is synthetic policy only, not TX firmware or an approved
 radio image. The simulated TX policy matches calibration evidence and explicit
 frequency permission to the exact frequency and power, and treats repeated
 timestamps as a fault. No PA, microphone, PTT or TX driver has been enabled.
+
+Offline A/B/C profile cycling now uses the concrete silent RX binding and the
+application coordinator; scripted host tests cover successful sequential VHF,
+UHF and WFM and failure on profile B. This is not a live or timed loop. The
+first controlled RX-only flash has six gate groups in PREFLASH_READINESS.md;
+TX additionally needs a real driver, calibration and separate RF qualification.

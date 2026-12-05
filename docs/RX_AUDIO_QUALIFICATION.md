@@ -56,3 +56,12 @@ software shutdown attempt does not prove the electrical receiver is off. It
 is not a continuous native event loop or an installable image. Actual TX
 inhibit, amplifier polarity, RF reception, audio and watchdog behavior are not
 verified on a device. GPIO preparation failures require further review.
+
+## Offline A/B/C native integration (2026-12-05)
+
+The silent target binding can now run a finite synthetic A/B/C sequence through
+its application coordinator: two simulated polls per VHF, UHF and WFM profile,
+with shutdown between selections. Host tests exercise the same code using
+scripted receiver buses, including failure on the second route switch. It is
+sequential and not an on-device, timed, audible or sustained reception test.
+The reset path remains diagnostic-only and the ELF remains non-installable.
