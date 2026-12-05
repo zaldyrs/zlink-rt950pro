@@ -141,9 +141,8 @@ pub extern "C" fn candidate_rx_profile_cycle()->u32{
 /// Offline bounded input/display exercise. Caller supplies the unverified A/B/C
 /// matrix positions and panel settings; no key mapping or timing is assumed.
 /// Synthetic tick values are not milliseconds. Never called by reset.
-#[unsafe(no_mangle)]
-#[unsafe(link_section=".offline_candidate")]
-pub extern "C" fn candidate_rx_ui_loop(keys:u32,step_hz:u32,polls:u8,clock:u32,madctl:u8,invert:bool)->u32{
+fn candidate_rx_ui_common<F,T>(keys:u32,step_hz:u32,polls:u8,clock:u32,madctl:u8,invert:bool,make_time:F)->u32
+where F:FnOnce()->Result<T,()>,T:FnMut(u8)->Result<u64,()>{
     use zlink_core::{ProfileId,rx_app::App,rx_profiles::{Profiles,RxProfile},
         navigation::Navigation,diagnostic_input::Encoder,communication_ui::CommView,
         panel_init::PanelControl};
@@ -164,6 +163,7 @@ pub extern "C" fn candidate_rx_ui_loop(keys:u32,step_hz:u32,polls:u8,clock:u32,m
         if !candidate_inputs::prepare(){return None;}
         let Ok(mut panel)=candidate_lcd::open(clock,madctl,invert)else{return None;};
         let inner=(||{
+            let mut time=make_time().ok()?;
             let first=candidate_inputs::sample_prepared();
             if first & (1<<31)!=0{return None;}
             // Power-sense polarity remains a reference hypothesis, never a
@@ -180,7 +180,7 @@ pub extern "C" fn candidate_rx_ui_loop(keys:u32,step_hz:u32,polls:u8,clock:u32,m
                 if raw & (1<<18)!=0{return Some(u32::from(n));}
                 app.keypad(&mut nav,Some(raw as u16)).ok()?;
                 app.encoder(&mut encoder,raw & (1<<17)!=0,raw & (1<<16)!=0,step_hz).ok()?;
-                if app.tick(u64::from(n)).ok()?.audible(){return None;}
+                if app.tick(time(n).ok()?).ok()?.audible(){return None;}
                 if !panel.refresh_rx_view(CommView::capture(&app),&mut previous){return None;}
             }
             Some(u32::from(polls))
@@ -190,4 +190,23 @@ pub extern "C" fn candidate_rx_ui_loop(keys:u32,step_hz:u32,polls:u8,clock:u32,m
     })();
     let stopped=app.stop().is_ok();
     if stopped{result.unwrap_or(1<<31)}else{1<<31}
+}
+
+/// Existing synthetic-time exercise, retained for deterministic host tests.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_rx_ui_loop(keys:u32,step_hz:u32,polls:u8,clock:u32,madctl:u8,invert:bool)->u32{
+    candidate_rx_ui_common(keys,step_hz,polls,clock,madctl,invert,||Ok(|n|Ok(u64::from(n))))
+}
+
+/// Offline DWT-clocked variant. The supplied exact clock and observation
+/// bound are unverified assumptions; no watchdog, real-time or RF safety claim.
+/// Never called from reset and never suitable for flashing on this basis.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_rx_ui_timed(keys:u32,step_hz:u32,polls:u8,clock:u32,madctl:u8,invert:bool,max_gap:u32)->u32{
+    candidate_rx_ui_common(keys,step_hz,polls,clock,madctl,invert,||{
+        let mut source=super::candidate_cycle_observe::CycleSource::new(clock,max_gap)?;
+        Ok(move |_|source.sample())
+    })
 }

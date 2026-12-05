@@ -210,4 +210,9 @@ Timing continuation: `cycle_elapsed` and a retained read-only DWT observer are
 host-tested with simulated registers and ARM-compiled. They do not configure a
 clock, feed a watchdog, or establish real timing or watchdog state. A modular
 counter cannot detect missed complete wraps. See TIMING_WATCHDOG_AUDIT.md.
-The observer is not connected to the native reset or RX UI path.
+The observer was not connected to the native reset or RX UI path at that milestone.
+
+A later offline UI entry uses the cycle source, with simulated tests for clock
+stall, excess gap and disabled counter. It remains unreachable from reset and
+cannot prove timing or protect against a CPU stall. The existing display init
+may enable DWT tracing; only the separate observer is read-only.

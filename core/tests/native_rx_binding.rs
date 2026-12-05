@@ -4,7 +4,7 @@ use std::{cell::RefCell, collections::VecDeque};
 use zlink_core::bk_rx::Chip;
 
 #[derive(Default)]
-struct Fixture { bits:VecDeque<bool>, si_bits:VecDeque<bool>, input:VecDeque<u32>, events:Vec<&'static str>, fail_connect:bool, fail_connect_at:Option<usize>, fail_once:Option<&'static str>, fail_bk_at:Option<usize>, bk_reads:usize }
+struct Fixture { bits:VecDeque<bool>, si_bits:VecDeque<bool>, input:VecDeque<u32>, cycle:VecDeque<u32>, cycle_demcr:u32, cycle_ctrl:u32, events:Vec<&'static str>, fail_connect:bool, fail_connect_at:Option<usize>, fail_once:Option<&'static str>, fail_bk_at:Option<usize>, bk_reads:usize }
 thread_local! {static FIX:RefCell<Fixture>=RefCell::new(Fixture::default());}
 fn operation(e:&'static str)->bool{FIX.with(|f|{let mut f=f.borrow_mut();f.events.push(e);if f.fail_once==Some(e){f.fail_once=None;false}else{true}})}
 fn append(v:u16){FIX.with(|f|{let word=u32::from(v)<<1;for i in (0..17).rev(){f.borrow_mut().bits.push_back(word&(1<<i)!=0);}});}
@@ -57,6 +57,15 @@ mod candidate_rx_route {
     pub(crate) fn isolate()->bool{operation("isolate")}
     pub(crate) fn connect(_:Path)->bool{operation("connect") && FIX.with(|f|{let f=f.borrow();!f.fail_connect && f.fail_connect_at!=Some(f.events.iter().filter(|&&e|e=="connect").count())})}
 }
+mod fake_cycle {
+    use super::*;
+    pub(super) fn read(a:usize)->u32{FIX.with(|f|{let mut f=f.borrow_mut();match a{
+        0xe000_edfc=>f.cycle_demcr,0xe000_1000=>f.cycle_ctrl,
+        0xe000_1004=>f.cycle.pop_front().unwrap_or(0),_=>panic!("unexpected timer address"),
+    }})}
+}
+#[path="../../experiments/arm-link-smoke/src/candidate_cycle_observe.rs"]
+mod candidate_cycle_observe;
 mod candidate_inputs {
     use super::*;
     pub(crate) fn prepare()->bool{operation("input_prepare")}
@@ -327,6 +336,34 @@ fn native_ui_power_sense_ends_exercise_without_tuning(){
     FIX.with(|f|*f.borrow_mut()=Fixture{input:VecDeque::from([1<<18]),..Fixture::default()});
     id_off();id_off();
     assert_eq!(candidate_rx_session::candidate_rx_ui_loop(0x210,12_500,1,240_000_000,0xc0,true),0);
+    FIX.with(|f|{let f=f.borrow();assert!(!f.events.contains(&"connect"));
+        assert!(f.events.contains(&"light_off"));assert!(f.events.contains(&"isolate"));});
+}
+
+#[test]
+fn native_ui_timed_uses_advancing_counter_and_stops_cleanly(){
+    FIX.with(|f|*f.borrow_mut()=Fixture{input:VecDeque::from([0,0,0]),
+        cycle:VecDeque::from([100,240_100,480_100]),cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+    id_off();id_off();bk_tune_samples(0x03f0,0x00de,2);append(0);id_off();
+    assert_eq!(candidate_rx_session::candidate_rx_ui_timed(0x210,12_500,2,240_000_000,0xc0,true,500_000),2);
+    FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());assert!(f.cycle.is_empty());
+        assert!(f.events.contains(&"light_off"));assert!(f.events.contains(&"isolate"));});
+}
+#[test]
+fn native_ui_timing_gap_or_stall_turns_off_light_and_isolates(){
+    for second in [100,1_000_100]{
+        FIX.with(|f|*f.borrow_mut()=Fixture{input:VecDeque::from([0,0]),
+            cycle:VecDeque::from([100,second]),cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+        id_off();id_off();bk_tune_samples(0x03f0,0x00de,0);append(0);id_off();
+        assert_eq!(candidate_rx_session::candidate_rx_ui_timed(0x210,12_500,1,240_000_000,0xc0,true,500_000),1<<31);
+        FIX.with(|f|{let f=f.borrow();assert!(f.events.contains(&"light_off"));
+            assert!(f.events.contains(&"isolate"));assert!(f.events.contains(&"amp_off"));});
+    }
+}
+#[test]
+fn native_ui_disabled_counter_isolates_without_tuning(){
+    FIX.with(|f|*f.borrow_mut()=Fixture::default());id_off();id_off();
+    assert_eq!(candidate_rx_session::candidate_rx_ui_timed(0x210,12_500,1,240_000_000,0xc0,true,500_000),1<<31);
     FIX.with(|f|{let f=f.borrow();assert!(!f.events.contains(&"connect"));
         assert!(f.events.contains(&"light_off"));assert!(f.events.contains(&"isolate"));});
 }

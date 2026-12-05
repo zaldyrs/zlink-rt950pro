@@ -1,8 +1,8 @@
 # Timing and watchdog evidence — offline only
 
 Status: **not qualified for hardware**. The native reset path does not run
-the RX UI experiment, and neither the DWT observer nor the elapsed-time model
-is connected to that path. Both reference ELF variants retain invalid tags.
+the RX UI experiment. A separate bounded offline UI entry now uses the DWT
+elapsed-time model; it remains unreachable from reset. Both reference ELF variants retain invalid tags.
 
 ## What the new code checks
 
@@ -13,6 +13,9 @@ is connected to that path. Both reference ELF variants retain invalid tags.
   registers. It refuses a disabled, absent or non-advancing counter and limits
   the number of observations. It does not enable or reset the DWT, configure
   a clock, write option bytes, or start or feed a watchdog.
+- A separate bounded UI exercise samples this model, rejects stalls and gaps,
+  and attempts receiver/display isolation on error. Existing panel initialization
+  can enable DWT tracing; the observer itself performs no register writes.
 - Host tests inject simulated register values; ARM builds verify linkage only.
   No actual target register, elapsed time or watchdog state was measured.
 

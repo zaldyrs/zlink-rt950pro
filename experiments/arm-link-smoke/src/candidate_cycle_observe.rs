@@ -9,6 +9,19 @@ fn read(a:usize)->u32{unsafe{core::ptr::read_volatile(a as *const u32)}}
 #[cfg(test)]
 fn read(a:usize)->u32{super::fake_cycle::read(a)}
 
+/// Read-only source. The exact frequency and the maximum permitted observation
+/// gap are caller assumptions; neither is established by this type.
+pub(crate) struct CycleSource{elapsed:CycleElapsed}
+impl CycleSource{
+    pub(crate) fn new(hz:u32,max_gap:u32)->Result<Self,()>{
+        if read(DEMCR)&(1<<24)==0{return Err(());}
+        let ctrl=read(DWT_CTRL);
+        if ctrl&1==0 || ctrl&(1<<25)!=0{return Err(());}
+        Ok(Self{elapsed:CycleElapsed::new(hz,max_gap,read(DWT_CYCCNT)).map_err(|_|())?})
+    }
+    pub(crate) fn sample(&mut self)->Result<u64,()>{self.elapsed.sample(read(DWT_CYCCNT)).map_err(|_|())}
+}
+
 /// Read an already running DWT counter. Never enable, reset or write DWT,
 /// watchdog, clock, option bytes or other peripheral state. `hz` is a caller
 /// hypothesis until independently measured; `polls` is a read-count bound.
@@ -16,13 +29,10 @@ fn read(a:usize)->u32{super::fake_cycle::read(a)}
 #[unsafe(link_section=".offline_candidate")]
 pub extern "C" fn candidate_cycle_observe(hz:u32,max_gap:u32,polls:u8)->u32{
     if !(1..=64).contains(&polls){return 1<<31;}
-    if read(DEMCR)&(1<<24)==0{return 1<<31;}
-    let ctrl=read(DWT_CTRL);
-    if ctrl&1==0 || ctrl&(1<<25)!=0{return 1<<31;}
-    let Ok(mut elapsed)=CycleElapsed::new(hz,max_gap,read(DWT_CYCCNT))else{return 1<<31;};
+    let Ok(mut elapsed)=CycleSource::new(hz,max_gap)else{return 1<<31;};
     let mut ms=0;
     for _ in 0..polls{
-        let Ok(next)=elapsed.sample(read(DWT_CYCCNT))else{return 1<<31;};
+        let Ok(next)=elapsed.sample()else{return 1<<31;};
         ms=next;
     }
     if ms>=u64::from(1u32<<31){1<<31}else{ms as u32}
