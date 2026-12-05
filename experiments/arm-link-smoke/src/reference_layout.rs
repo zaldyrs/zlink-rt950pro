@@ -1,8 +1,8 @@
 #![no_std]
 #![no_main]
 //! OFFLINE ONLY: reference-address linker and vector-table exercise.
-//! Both model tags are intentionally invalid. No executed hardware initialization,
-//! electrical TX inhibit, runtime, radio application or BTF is provided.
+//! Both model tags are intentionally invalid. The vector path is linked for
+//! offline inspection, not hardware execution. Never package or flash.
 use core::panic::PanicInfo;
 mod candidate_mmio;
 mod candidate_lcd;
@@ -18,43 +18,32 @@ core::arch::global_asm!(
     ".section .offline_vectors, \"a\", %progbits",
     ".balign 512",
     ".word 0x20018000",
-    ".word reference_reset",
+    ".word candidate_native_reset",
     // NMI, HardFault, MemManage, BusFault, UsageFault.
     ".rept 5",
-    ".word reference_trap",
+    ".word candidate_fault_stop",
     ".endr",
     ".rept 4",
     ".word 0",
     ".endr",
-    ".word reference_trap", // SVCall
-    ".word reference_trap", // DebugMonitor
+    ".word candidate_fault_stop", // SVCall
+    ".word candidate_fault_stop", // DebugMonitor
     ".word 0",
-    ".word reference_trap", // PendSV
-    ".word reference_trap", // SysTick
+    ".word candidate_fault_stop", // PendSV
+    ".word candidate_fault_stop", // SysTick
     // Reference count only, not a verified interrupt assignment.
     ".rept 96",
-    ".word reference_trap",
+    ".word candidate_fault_stop",
     ".endr",
     ".section .offline_tag_a, \"a\", %progbits",
     ".space 12, 0",
     ".section .offline_tag_b, \"a\", %progbits",
     ".space 12, 0",
-    ".section .text.reference_reset, \"ax\", %progbits",
-    ".global reference_reset",
-    ".type reference_reset,%function",
-    ".thumb_func",
-    "reference_reset:",
-    "cpsid i",
-    "1: b 1b",
-    ".global reference_trap",
-    ".type reference_trap,%function",
-    ".thumb_func",
-    "reference_trap:",
-    "cpsid i",
-    "2: b 2b",
+
 );
 
 #[panic_handler]
 fn panic(_: &PanicInfo<'_>) -> ! {
-    loop { core::hint::spin_loop(); }
+    // This branch is inspection-only; do not execute this ELF on a radio.
+    unsafe { core::arch::asm!("b candidate_fault_stop", options(noreturn)); }
 }

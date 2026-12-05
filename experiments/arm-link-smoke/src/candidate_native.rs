@@ -1,4 +1,4 @@
-//! Offline native handoff candidate. NOT referenced by the actual vectors.
+//! Offline native handoff candidate. Now referenced by the intentionally invalid-tagged offline ELF.
 //! No writable static data is permitted by this experiment's ELF verifier.
 //! Precondition for future use: privileged Thread mode, known bootloader state,
 //! exclusive peripherals, independently reviewed electrical safety.
@@ -11,6 +11,13 @@ core::arch::global_asm!(
     ".thumb_func",
     "candidate_native_reset:",
     "cpsid i",
+    // Reject an invalid handoff before changing stack selection.
+    "mrs r0, ipsr",
+    "cmp r0, #0",
+    "bne candidate_bad_handoff",
+    "mrs r0, control",
+    "tst r0, #1",
+    "bne candidate_bad_handoff",
     // Explicitly select privileged Thread mode with MSP, then set stack.
     // This is not a valid recovery from an unprivileged or Handler-mode jump.
     "movs r0, #0",
@@ -18,7 +25,7 @@ core::arch::global_asm!(
     "isb sy",
     "ldr r0, =0x20018000",
     "msr msp, r0",
-    // Reference vector table; actual experiment vectors still trap.
+    // Reference vector table for offline inspection.
     "ldr r0, =0xe000ed08",
     "ldr r1, =0x08003000",
     "str r1, [r0]",
@@ -41,8 +48,14 @@ core::arch::global_asm!(
     "bl candidate_board_prepare",
     "cmp r0, #0",
     "bne candidate_fault_stop",
-    // Deliberately stop; do not guess panel parameters or private CRC.
-    "b candidate_fault_stop",
+    // The wrapper supplies reference panel settings only; private CRC absent.
+    "bl candidate_native_diagnostic",
+    "cmp r0, #0",
+    "bne candidate_fault_stop",
+    // One-shot screen only; no watchdog or power switch loop yet.
+    "3: b 3b",
+    "candidate_bad_handoff:",
+    "4: b 4b",
     ".size candidate_native_reset, . - candidate_native_reset",
     ".global candidate_fault_stop",
     ".type candidate_fault_stop,%function",

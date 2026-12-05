@@ -43,3 +43,8 @@ The reference ELF additionally retains offline candidate GPIO/CRM MMIO and
 interrupt-quiesce routines, not reachable from the reset or trap vectors.
 They exist for compiler/linker inspection only and must not be executed on
 hardware. Both intentionally invalid tags remain unchanged.
+
+Update: the reference vector table now points to native reset/fault candidates
+and the one-shot diagnostic wrapper. Earlier statements about inert vectors
+are historical. The invalid model tags are unchanged; the ELF must never be
+executed on a radio or packaged for installation. No real hardware run.

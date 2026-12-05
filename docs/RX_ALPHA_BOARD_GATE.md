@@ -139,3 +139,27 @@ transfer semantics must still be verified. Do not use default stock restore.
 
 Diagnostic rendering now has full-frame versus row rendering tests and status
 change tests. The waiting label uses supported font glyphs only.
+
+## Native vector integration (supersedes the inert vector experiment)
+
+The reference-address ELF now links its actual vector table to the candidate
+native reset and fault-stop functions. The startup checks Thread/privilege,
+sets MSP and VTOR, quiesces interrupts, permits FPU, requests RF-off and board
+control, then calls the integrated one-shot diagnostic. The panel reference
+settings are MADCTL 0xC0 and inversion on, as documented by the pinned upstream
+ST7789 driver. A 240 MHz upper bound is used for conservative delay loops,
+not a measured clock. The private expected calibration CRC is deliberately
+absent, so verification is skipped and stays waiting. Both model tags are
+still invalid, no BTF is produced, and hardware execution is prohibited.
+The verifier now checks actual vector targets against ELF symbols.
+
+The fault candidate remains best-effort only: it does not guarantee safe GPIO
+configuration after arbitrary faults, and the one-shot success path has no
+watchdog management, power-off loop or live input refresh. DMA and clock
+handoff, GPIO state, panel timing and electrical safety remain blockers.
+
+An independent offline BTF inspector now checks a canonical all-zero key block,
+package and decoded SHA-256, exact decoded/padded content and transfer extent
+below the marker. It does not generate or transfer a package. The pinned
+Ferrite flash.py source has an --as-is option that skips stock restoration
+padding; this is a possible future transfer route, not approved for use yet.

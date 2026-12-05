@@ -56,4 +56,23 @@ def inspect(data):
         else:
             require(vector & 1 and APP+0x800 <= vector & ~1 < APP+0x800+len(code), "invalid trap pointer")
     require(b"candidate_rf_off_mmio" in data and b"candidate_quiesce" in data and b"candidate_lcd_mmio" in data and b"candidate_calibration_mmio" in data and b"candidate_inputs_mmio" in data and b"candidate_diagnostic_snapshot" in data and b"candidate_native_reset" in data and b"candidate_fault_stop" in data, "candidate symbols missing")
+    # Check actual vector targets against defined ELF function symbols.
+    syms = sections.get(b".symtab")
+    require(syms is not None and syms[9] == 16 and syms[5] % 16 == 0 and syms[6] < shcount, "missing symbol table")
+    strsec = section(syms[6])
+    require(strsec[4] + strsec[5] <= len(data), "bad symbol strings")
+    symnames = data[strsec[4]:strsec[4]+strsec[5]]
+    values = {}
+    require(syms[4]+syms[5] <= len(data), "bad symbol extent")
+    for off in range(syms[4],syms[4]+syms[5],16):
+        n,v,size,info,other,ndx=struct.unpack_from("<IIIBBH",data,off)
+        require(n < len(symnames), "bad symbol name")
+        end=symnames.find(b"\0",n)
+        require(end >= 0, "bad symbol name terminator")
+        if ndx != 0:
+            values[bytes(symnames[n:end])] = v
+    require(values.get(b"candidate_native_reset") == entry, "native entry symbol mismatch")
+    fault=values.get(b"candidate_fault_stop")
+    require(fault is not None and all(v == fault for v in vectors[2:] if v), "fault vector target mismatch")
+    require(b"candidate_native_diagnostic" in values, "native diagnostic wrapper missing")
     return sections
