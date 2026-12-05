@@ -41,16 +41,42 @@ pub fn render_tile(
     render_profiles(entries,Some(state.active_id()),pixels,top,height)
 }
 
+/// Compact snapshot of only the fields visible on the communication screen.
+#[derive(Clone,Copy,Debug,Eq,PartialEq)]
+pub struct CommView {
+    entries:[(u32,crate::rx_plan::RxMode);3],
+    active:Option<ProfileId>,
+}
+impl CommView{
+    pub fn capture<B:crate::rx_session::Backend>(app:&crate::rx_app::App<B>)->Self{
+        Self{entries:[ProfileId::A,ProfileId::B,ProfileId::C].map(|id|{
+            let p=app.profile(id);(p.frequency.get(),p.mode)
+        }),active:app.active()}
+    }
+    pub fn render(&self,pixels:&mut [u16],top:usize,height:usize)->Result<(),RenderError>{
+        render_profiles(self.entries,self.active,pixels,top,height)
+    }
+    /// Each dirty region includes its complete profile band. No framebuffer
+    /// or allocation is needed; first paint or unknown panel state is full.
+    pub fn dirty_rows(&self,previous:Option<&Self>)->[Option<(usize,usize)>;3]{
+        let Some(old)=previous else{return [Some((0,HEIGHT)),None,None];};
+        let ids=[ProfileId::A,ProfileId::B,ProfileId::C];
+        core::array::from_fn(|i|{
+            if self.entries[i]!=old.entries[i]||
+                (self.active==Some(ids[i]))!=(old.active==Some(ids[i])){
+                Some((31+i*54,31+(i+1)*54))
+            }else{None}
+        })
+    }
+}
+
 /// Render the actual application's volatile profile data without inventing
 /// signal measurements or highlighting a receiver that failed to start.
 /// Geometry, colors, typography and softkeys match the existing prototype.
 pub fn render_rx_app_tile<B:crate::rx_session::Backend>(
     app:&crate::rx_app::App<B>, pixels:&mut [u16], top:usize,height:usize
 )->Result<(),RenderError>{
-    let entries=[ProfileId::A,ProfileId::B,ProfileId::C].map(|id|{
-        let p=app.profile(id);(p.frequency.get(),p.mode)
-    });
-    render_profiles(entries,app.active(),pixels,top,height)
+    CommView::capture(app).render(pixels,top,height)
 }
 
 fn render_profiles(
@@ -313,6 +339,25 @@ mod tests {
     use std::vec;
 
 
+    #[test]
+    fn partial_refresh_matches_full_render(){
+        use crate::rx_plan::RxMode;
+        let mut old=CommView{entries:[(145_500_000,RxMode::Nfm),(433_500_000,RxMode::Nfm),(99_500_000,RxMode::Wfm)],active:None};
+        let mut frame=vec![0;WIDTH*HEIGHT];
+        old.render(&mut frame,0,HEIGHT).unwrap();
+        assert_eq!(old.dirty_rows(None),[Some((0,HEIGHT)),None,None]);
+        assert_eq!(old.dirty_rows(Some(&old)),[None;3]);
+        let mut full=vec![0;WIDTH*HEIGHT];
+        for (active,hz) in [(Some(ProfileId::A),145_500_000),(Some(ProfileId::B),145_512_500),(Some(ProfileId::C),145_512_500),(None,145_500_000)]{
+            let mut next=old;next.active=active;next.entries[0].0=hz;
+            for (top,end) in next.dirty_rows(Some(&old)).into_iter().flatten(){
+                next.render(&mut frame[top*WIDTH..end*WIDTH],top,end-top).unwrap();
+            }
+            next.render(&mut full,0,HEIGHT).unwrap();
+            assert_eq!(frame,full);
+            old=next;
+        }
+    }
     #[test]
     fn diagnostic_tiles_match_full_frame_and_report_changes() {
         use crate::diagnostic_flow::{Report, Status};

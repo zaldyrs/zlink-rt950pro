@@ -179,6 +179,21 @@ impl Panel {
         }
         true
     }
+    /// Update only changed rows. Invalidate the snapshot on a failed transfer
+    /// so a subsequent attempt cannot assume the physical panel is coherent.
+    pub(crate) fn refresh_rx_view(&mut self,view:zlink_core::communication_ui::CommView,
+        previous:&mut Option<zlink_core::communication_ui::CommView>)->bool{
+        let dirty=view.dirty_rows(previous.as_ref());
+        let mut row=[0u16;WIDTH];
+        for (top,end) in dirty.into_iter().flatten(){
+            for y in top..end{
+                if view.render(&mut row,y,1).is_err()||send_tile(self,y,1,&row).is_err(){
+                    *previous=None;let _=self.backlight(false);return false;
+                }
+            }
+        }
+        *previous=Some(view);true
+    }
     pub(crate) fn draw_report(&mut self, report:&zlink_core::diagnostic_flow::Report, top:usize, end:usize)->bool {
         if top>=end || end>HEIGHT {return false;}
         let mut row=[0u16;WIDTH];
@@ -217,7 +232,8 @@ pub extern "C" fn candidate_rx_display_only(clock:u32,madctl:u8,invert:bool)->u3
     let si=Config{thresholds:Thresholds::Si{open_dbuv:30,close_dbuv:25,min_snr:10},..bk};
     let Ok(app)=App::new(profiles,DisplayOnly,bk,si)else{return 2;};
     let Ok(mut panel)=open(clock,madctl,invert)else{return 3;};
-    if !panel.draw_rx_app(&app,0,HEIGHT){return 4;}
+    let mut previous=None;
+    if !panel.refresh_rx_view(zlink_core::communication_ui::CommView::capture(&app),&mut previous){return 4;}
     if panel.backlight(true).is_err(){return 5;}
     0
 }
