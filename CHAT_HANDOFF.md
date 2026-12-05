@@ -186,3 +186,10 @@ CI 47512628439 passed for efcf7a3. A subsequent local integration-test
 iteration adds five simulated initialization faults, a BK poll fault and an
 SI NACK; the pre-existing route failure is an eighth fault scenario. GPIO
 isolation is only observed through mocks, with no electrical safety proof.
+
+The user requests RX and TX preparation. The independent branch now develops
+separate non-installable RX-oriented and TX-policy-simulation ARM reference
+variants; the latter is synthetic policy only, not TX firmware or an approved
+radio image. The simulated TX policy matches calibration evidence and explicit
+frequency permission to the exact frequency and power, and treats repeated
+timestamps as a fault. No PA, microphone, PTT or TX driver has been enabled.

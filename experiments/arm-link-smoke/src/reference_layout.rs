@@ -18,6 +18,8 @@ mod candidate_si_identity;
 mod candidate_rx_route;
 mod candidate_muted_monitor;
 mod candidate_rx_session;
+#[cfg(feature="tx-policy-sim")]
+mod candidate_tx_policy_sim;
 
 core::arch::global_asm!(
     ".syntax unified",

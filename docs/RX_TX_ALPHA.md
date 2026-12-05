@@ -129,3 +129,22 @@ mock session assume synchronous fresh backend reads; physical timing and
 watchdog remain unverified. PB8/PE4 speaker stages and accessory/PA15 routing
 need independent board review. All native RF exercises remain unreachable
 from normal reset. Both invalid tags remain. No installable image.
+
+## Independent RX and TX-policy offline variants (2026-12-05)
+
+Two ARM reference variants are prepared: the default RX-oriented ELF and the
+`tx-policy-sim` ELF. Both retain deliberately invalid model tags and must not
+be flashed. The latter contains only a synthetic, offline TX-interlock exercise;
+it has no PTT hardware, microphone, transmitter, PA driver or real TX
+capability. The verifier checks the simulator symbol is absent in the default
+variant and present in the simulation variant, and validates the protected
+reference layout and invalid tags in both. This does not verify electrical
+behavior or prove that a binary is ready for the radio.
+
+The simulated interlock now requires a matching frequency and power setting in
+its bench record and frequency permission input. It stops if those inputs no
+longer match, the request changes, or timestamps repeat or go backwards. The
+record contains test flags, not actual measured values or reviewed limits;
+matching it does not prove calibration or grant permission to transmit. Radio
+TX remains unavailable until the actual independent TX driver, RF-path review,
+calibrated timing, hardware fail-safe and separate bench qualification exist.

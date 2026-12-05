@@ -29,6 +29,12 @@ jobs:
       - run: python3 -B -m unittest discover -s experiments/arm-link-smoke -p 'test_verify.py' 2>&1 | tee "$RUNNER_TEMP/elf-tests.log"
       - run: python3 -B -m unittest discover -s tools -p 'test_qualification_report.py' 2>&1 | tee "$RUNNER_TEMP/report-tests.log"
       - run: python3 -B -c "import sys; sys.path.insert(0, 'experiments/arm-link-smoke'); import verify_reference_layout as v; v.inspect(v.ELF.read_bytes()); print('Native reference ELF layout verified (non-installable)')"
+      - name: Check RX-only reference flavor
+        run: python3 -B experiments/arm-link-smoke/verify_tx_policy_flavor.py experiments/arm-link-smoke/target/thumbv7em-none-eabihf/release/zlink-reference-layout --expect absent
+      - name: Build TX-policy simulation flavor
+        run: cargo build --manifest-path experiments/arm-link-smoke/Cargo.toml --release --locked --offline --target thumbv7em-none-eabihf --features tx-policy-sim
+      - name: Check TX-policy simulation flavor
+        run: python3 -B experiments/arm-link-smoke/verify_tx_policy_flavor.py experiments/arm-link-smoke/target/thumbv7em-none-eabihf/release/zlink-reference-layout --expect present
       - name: Generate machine-readable software qualification
         run: python3 -B tools/qualification_report.py --rust "$RUNNER_TEMP/rust-tests.log" --python "$RUNNER_TEMP/partial-tests.log" --python "$RUNNER_TEMP/calibration-tests.log" --python "$RUNNER_TEMP/elf-tests.log" --python "$RUNNER_TEMP/report-tests.log" --sha "$GITHUB_SHA" --output qualification.json
       - uses: actions/upload-artifact@v4
