@@ -1,6 +1,6 @@
 # Z-Link OS RT-950 Pro — latest normal-chat handoff
 
-Updated: 2026-12-05 (Asia/Jakarta).
+Updated: 2026-12-06 (Asia/Jakarta).
 
 This is the current handoff for continuing in ordinary ChatGPT. Git history
 preserves older revisions of this file. At the end of each future development
@@ -29,9 +29,9 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `71956070866129daac087cc479fa72e84d7a93f6`.
-- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47526584558
-  — passed 217 Rust and 40 Python tests, zero failures or skips. Both offline
+- Most recently tested code commit: `08cadc2a7c3f2b05d49df37dab8a97f09b00902f`.
+- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47526852759
+  — passed 220 Rust and 40 Python tests, zero failures or skips. Both offline
   ARM variants built and their invalid model tags were verified.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
@@ -119,6 +119,6 @@ external IRQ vectors, actual handler execution or physical fault safety. CI
 reception. No hardware evidence changed.
 
 
-## Verified SI audio batch and pending BK qualification
+## Verified BK monitoring and pending BK gain batch
 
-CI 47526584558 passed 217 Rust and 40 Python tests on 7195607, including 20 muted SI gain cycles. The next batch adds offline checked BK monitoring with 64 samples per chip, six readback checks per sample (active REG30/31/38/39/47 and inactive REG30), 12 register mismatch scenarios, invalid-input rejection and native symbol verification. CI pending. No new register-write permissions, variable BK audio gain, amplifier enable, physical reception or acoustic evidence. Electrical verification and installable image remain open.
+CI 47526852759 passed 220 Rust and 40 Python tests on 08cadc2, including 128 scripted RSSI samples, 768 register checks and 12 mismatch scenarios. Next batch adds restricted REG48 muted gain writes, 20 gain cycles across both chips, mute mismatch and gain readback failure rejection, exhaustive 256-input bench frame validation, invalid-input rejection and ELF symbol verification. New CI pending. Physical output remains disabled; minimum gain is not silence; REG47 mute and amplifier shutdown are separate. A bus fault can prevent chip power-off readback. No physical evidence changed.

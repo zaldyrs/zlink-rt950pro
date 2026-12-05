@@ -131,6 +131,15 @@ impl<P:Pins> Probe<P>{
         }
         Ok(())
     }
+    /// Change only AF gain on a verified muted RX session. The caller must
+    /// keep external amplifiers disabled and isolate on all failures.
+    /// Readback is not an acoustic measurement; minimum gain is not mute.
+    pub fn bench_gain_muted(&mut self,low:u16,high:u16,percent:u8)->Result<(),Error<P::Error>>{
+        let frame=rx_wire::bk_muted_gain_frame(percent).map_err(Error::Protocol)?;
+        let Some(chip)=self.active else{return Err(Error::Protocol(rx_wire::Error::Forbidden));};
+        self.verify_muted_nfm(low,high)?;
+        self.write_frame(chip,frame,0x48,u16::from_be_bytes([frame[1],frame[2]]))
+    }
     /// Read one sample without retuning. Delay is uncalibrated; no lock claim.
     /// On error attempt shutdown; board-level isolation is still mandatory.
     pub fn poll_muted_nfm(&mut self)->Result<u16,Error<P::Error>>{

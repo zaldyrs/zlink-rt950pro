@@ -7,7 +7,7 @@ pub enum Error{Forbidden,Identity,Ambiguous}
 #[derive(Clone,Copy,Debug,Eq,PartialEq)]
 pub enum Align{First16,Last16}
 pub fn bk_read_address(reg:u8)->Result<u8,Error>{
-    if matches!(reg,0x00|0x10..=0x14|0x2a|0x2b|0x30|0x31|0x37|0x38|0x39|0x42|0x43|0x47|0x67){Ok(reg|0x80)}else{Err(Error::Forbidden)}
+    if matches!(reg,0x00|0x10..=0x14|0x2a|0x2b|0x30|0x31|0x37|0x38|0x39|0x42|0x43|0x47|0x48|0x67){Ok(reg|0x80)}else{Err(Error::Forbidden)}
 }
 pub fn bk_rx_write_frame(reg:u8,value:u16)->Result<[u8;3],Error>{
     let allowed=match reg{
@@ -24,6 +24,15 @@ pub fn bk_rx_write_frame(reg:u8,value:u16)->Result<[u8;3],Error>{
     };
     if !allowed{return Err(Error::Forbidden);}
     let [hi,lo]=value.to_be_bytes();Ok([reg,hi,lo])
+}
+/// Restricted bench-only AF gain frame. Keep the reference gain1 and DAC
+/// fields fixed; limit gain2 to the lowest ten settings (0..9).
+/// Minimum gain is not silence. REG47 mute is a separate prerequisite.
+pub fn bk_muted_gain_frame(percent:u8)->Result<[u8;3],Error>{
+    if percent>20{return Err(Error::Forbidden);}
+    let step=(u16::from(percent)*43+50)/100;
+    let [hi,lo]=(0xb00f|(step<<4)).to_be_bytes();
+    Ok([0x48,hi,lo])
 }
 pub fn decode_samples(samples:u32,align:Align)->Result<u16,Error>{
     if samples>0x1ffff{return Err(Error::Forbidden);}
@@ -69,6 +78,21 @@ mod tests{
         assert_eq!(bk_read_address(0x67),Ok(0xe7));
         assert_eq!(bk_rx_write_frame(0x30,0xbff1),Ok([0x30,0xbf,0xf1]));
         for (r,v) in [(0x36,0),(0x30,0xffff),(0x31,0),(0x7d,0)]{assert_eq!(bk_rx_write_frame(r,v),Err(Error::Forbidden));}
+    }
+    #[test]fn bench_gain_frames_are_bounded_and_not_generic_writes(){
+        for percent in 0..=20{
+            let [r,hi,lo]=bk_muted_gain_frame(percent).unwrap();
+            assert_eq!(r,0x48);
+            let word=u16::from_be_bytes([hi,lo]);
+            assert_eq!(word&0xfc0f,0xb00f);
+            assert!((word>>4)&63<=9);
+            assert_eq!(bk_rx_write_frame(r,word),Err(Error::Forbidden));
+        }
+        assert_eq!(bk_muted_gain_frame(0),Ok([0x48,0xb0,0x0f]));
+        assert_eq!(bk_muted_gain_frame(10),Ok([0x48,0xb0,0x4f]));
+        assert_eq!(bk_muted_gain_frame(20),Ok([0x48,0xb0,0x9f]));
+        for percent in 21..=255{assert_eq!(bk_muted_gain_frame(percent),Err(Error::Forbidden));}
+        assert_eq!(bk_rx_write_frame(0x47,0x6142),Err(Error::Forbidden));
     }
     #[test]fn independent_alignment_and_failed_detection(){
         let mut a=Alignment::default();

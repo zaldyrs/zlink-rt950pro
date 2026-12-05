@@ -479,3 +479,54 @@ fn checked_bk_rejects_invalid_requests_before_io(){
     }
     FIX.with(|f|assert!(f.borrow().events.is_empty()));
 }
+
+#[test]
+fn native_bk_gain_cycles_both_chips_remain_muted(){
+    for (hz,low,high) in [(145_500_000,0x03f0,0x00de),(433_500_000,0x77f0,0x0295)]{
+        FIX.with(|f|*f.borrow_mut()=Fixture::default());
+        id_off();bk_tune_samples(low,high,0);
+        for _ in 0..10{
+            for gain in [0xb04f,0xb00f]{
+                for word in [0xbff1,0,low,high,0x6042,0,gain]{append(word);}
+            }
+        }
+        append(0);id_off();
+        assert_eq!(candidate_rx_session::candidate_bk_gain_cycle(hz,10,10),10);
+        FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());
+            assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),1);
+            assert_eq!(f.events.iter().filter(|&&e|e=="amp_off").count(),12);
+            assert!(f.events.contains(&"isolate"));assert!(f.events.contains(&"si_reset"));});
+    }
+}
+#[test]
+fn native_bk_gain_refuses_unmuted_configuration_and_isolates(){
+    for (hz,low,high) in [(145_500_000,0x03f0,0x00de),(433_500_000,0x77f0,0x0295)]{
+        FIX.with(|f|*f.borrow_mut()=Fixture::default());
+        id_off();bk_tune_samples(low,high,0);
+        for word in [0xbff1,0,low,high,0x6142]{append(word);}
+        append(0);id_off();
+        assert_eq!(candidate_rx_session::candidate_bk_gain_cycle(hz,10,10),1<<31);
+        FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());
+            assert!(f.events.contains(&"isolate"));assert!(f.events.contains(&"si_reset"));});
+    }
+}
+#[test]
+fn native_bk_gain_rejects_readback_mismatch_and_attempts_board_cleanup(){
+    for (hz,low,high) in [(145_500_000,0x03f0,0x00de),(433_500_000,0x77f0,0x0295)]{
+        FIX.with(|f|*f.borrow_mut()=Fixture::default());
+        id_off();bk_tune_samples(low,high,0);
+        for word in [0xbff1,0,low,high,0x6042,0,0xb05f]{append(word);}
+        assert_eq!(candidate_rx_session::candidate_bk_gain_cycle(hz,10,1),1<<31);
+        FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());
+            assert!(f.events.contains(&"isolate"));assert!(f.events.contains(&"si_reset"));
+            assert!(f.events.iter().filter(|&&e|e=="amp_off").count()>=3);});
+    }
+}
+#[test]
+fn native_bk_gain_rejects_invalid_requests_without_io(){
+    FIX.with(|f|*f.borrow_mut()=Fixture::default());
+    for (hz,percent,cycles) in [(145_500_000,0,1),(433_500_000,21,1),(145_500_000,10,0),(433_500_000,10,17),(0,10,1),(99_500_000,10,1)]{
+        assert_eq!(candidate_rx_session::candidate_bk_gain_cycle(hz,percent,cycles),1<<31);
+    }
+    FIX.with(|f|assert!(f.borrow().events.is_empty()));
+}

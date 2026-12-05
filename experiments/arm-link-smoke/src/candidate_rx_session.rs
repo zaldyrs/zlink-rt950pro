@@ -286,3 +286,27 @@ pub extern "C" fn candidate_bk_checked_monitor(hz:u32,count:u8)->u32{
     let stopped=board.stop_isolate().is_ok();
     if stopped{result.unwrap_or(1<<31)}else{1<<31}
 }
+
+/// Offline muted BK gain cycling, not a speaker output test. Never unmute,
+/// enable the amp, or write generic AF/PA registers. Count only after cleanup.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_bk_gain_cycle(hz:u32,percent:u8,cycles:u8)->u32{
+    if !(1..=20).contains(&percent)||!(1..=16).contains(&cycles){return 1<<31;}
+    let Some(f)=FrequencyHz::new(hz)else{return 1<<31;};
+    let Ok(p)=plan(f,RxMode::Nfm,false)else{return 1<<31;};
+    if !matches!(p.path(),Path::BkVhf|Path::BkUhf){return 1<<31;}
+    let Some(t)=bk_tune(p)else{return 1<<31;};
+    let Ok(mut board)=MutedBoard::prepare()else{return 1<<31;};
+    let result=(||{
+        board.tune_muted(p).ok()?;
+        for _ in 0..cycles{
+            if !candidate_mmio::speaker_disable_only(){return None;}
+            board.bk.bench_gain_muted(t.low,t.high,percent).ok()?;
+            board.bk.bench_gain_muted(t.low,t.high,0).ok()?;
+        }
+        Some(u32::from(cycles))
+    })();
+    let stopped=board.stop_isolate().is_ok();
+    if stopped{result.unwrap_or(1<<31)}else{1<<31}
+}
