@@ -15,6 +15,14 @@ TAG = b"RT-950      "
 CORE_REQUIRED = (2, 3, 4, 5, 6, 11, 12, 14, 15)
 CORE_RESERVED = (7, 8, 9, 10, 13)
 
+
+def reference_erase_end(transfer_bytes):
+    """Exclusive end under the reference page-erase model."""
+    end = BASE + ((transfer_bytes + PAGE - 1) // PAGE) * PAGE
+    if BASE % PAGE or end > MARKER:
+        raise ValueError("erase extent overlaps protected region")
+    return end
+
 def inspect(decoded, transferred, expected_sha256):
     def require(ok, reason):
         if not ok:
@@ -39,8 +47,7 @@ def inspect(decoded, transferred, expected_sha256):
     padded = (len(decoded) + BLOCK - 1) // BLOCK * BLOCK
     require(len(transferred) == padded, "unexpected transferred size or stock padding")
     require(transferred[:len(decoded)] == decoded and transferred[len(decoded):] == b"\xff" * (padded-len(decoded)), "transferred content mismatch")
-    erase_end = BASE + ((padded + PAGE-1)//PAGE)*PAGE
-    require(BASE % PAGE == 0 and erase_end <= MARKER, "erase extent overlaps protected region")
+    erase_end = reference_erase_end(padded)
     return {"decoded_bytes": len(decoded), "transfer_blocks": padded//BLOCK,
             "transfer_end_exclusive": BASE+padded, "reference_erase_end_exclusive": erase_end,
             "decoded_sha256": expected_sha256,

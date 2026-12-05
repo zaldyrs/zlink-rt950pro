@@ -141,6 +141,10 @@ Offline package review of the guarded boot-stop ELF measured 65 hypothetical
 1 KiB blocks, spanning 0x08003000 to 0x08013400 exclusive. The production
 preflight rejected its invalid model tags. This is a padded software extent,
 not a measured bootloader erase map. All 56 Python experiment tests passed.
+The reference 2 KiB page model rounds those 65 transfer blocks to 33
+pages, ending at 0x08013800 exclusive. The pinned uploader sends a block
+count and numbered data frames; it does not report the pages the bootloader
+actually erases. CI for the preceding package check passed in run 47567875494.
 
 The strengthened boot diagnostic verifier passed push CI at `4333f8f`
 (https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47566346317).
