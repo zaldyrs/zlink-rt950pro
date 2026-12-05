@@ -75,6 +75,13 @@ audio, device or release acceptance.
 
 ## Recovery evidence and privacy
 
+The pinned Ferrite uploader's file-only dry run also accepted the signed
+0.9.10 recovery package. It validated package framing and calculated 846
+application transfer blocks. Dry run exits before serial access. The normal
+uploader can send a reboot command and continues into programming, so it
+must not be used as a standalone bootloader-access check. Plan a separate
+probe-only check, with the unit and port confirmed, before live preflight.
+
 The official Ferrite v0.9.10 recovery assets passed a separate offline
 authenticity recheck using the public key from the pinned upstream checkout.
 The signed release checksum manifest, FFW digest and internal package
@@ -121,6 +128,9 @@ TX additionally requires an independent driver, PTT and PA fail-safes,
 frequency/power calibration evidence, and separate controlled RF bench tests.
 
 ## Most useful next work
+
+The strengthened boot diagnostic verifier passed push CI at `4333f8f`
+(https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47566346317).
 
 GitHub Actions now includes the boot-stop build and linked reset branch
 verification. Local verification accepted the boot-stop ELF and rejected
