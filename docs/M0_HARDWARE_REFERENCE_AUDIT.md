@@ -100,3 +100,6 @@ is not a Z-Link toolchain commitment.
    Z-Link branding rather than Ferrite marks.
 3. Hardware behaviour remains unverified until M1 read-only evidence exists.
 4. Browser flashing is blocked until M3 safety gates pass.
+
+## Speaker GPIO reference (Dec 5)
+Pinned `firmware/src/board.rs` identifies PB8 and PE4 as AMP_EN, both marked likely (L). PE1 is accessory audio routing, not an amplifier enable. No verified correspondence between either amplifier and individual receivers is established. The independent `speaker_gpio` model tests exclusive selection and output-latch readback; no physical enable is bound. PC12/PA4 microphone injection remains excluded from speaker testing.
