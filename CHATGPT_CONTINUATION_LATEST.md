@@ -115,6 +115,13 @@ frequency/power calibration evidence, and separate controlled RF bench tests.
 
 ## Most useful next work
 
+The offline supervisor now runs one cooperative cycle with a simulated
+backend. It checks each task's completion time, acknowledges a permitted
+feed and requests isolation when a fault occurs. Local checks passed 238
+Rust tests and ARM compilation. The CI entry above is the previous verified
+run. The next integration needs a trustworthy clock and a reviewed board
+backend. A task that never returns still needs hardware watchdog protection.
+
 Inspect current GitHub head and CI. Continue the independent native RX runtime,
 especially verified timing/watchdog integration, input mapping, audio routing
 and startup/fault handling. Keep any prospective TX hardware inactive until its

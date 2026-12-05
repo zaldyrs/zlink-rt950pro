@@ -105,11 +105,104 @@ impl Supervisor {
     }
 }
 
+/// Operations for a cooperative RX loop. Time and feed outcomes are supplied
+/// by the backend. Isolation is best effort and must tolerate repeated calls.
+pub trait CycleBackend {
+    fn now(&mut self) -> Result<u64, Fault>;
+    fn step(&mut self, task: Task) -> Result<(), Fault>;
+    fn feed(&mut self) -> bool;
+    fn isolate(&mut self);
+}
+
+impl Supervisor {
+    /// Run each configured task once, check its completion time, then service
+    /// a permitted feed synchronously. No board backend is provided.
+    pub fn run_cycle(&mut self, backend: &mut impl CycleBackend) -> Result<(), Fault> {
+        let result = self.run_cycle_inner(backend);
+        if let Err(fault) = result {
+            let latched = *self.fault.get_or_insert(fault);
+            backend.isolate();
+            return Err(latched);
+        }
+        Ok(())
+    }
+
+    fn run_cycle_inner(&mut self, backend: &mut impl CycleBackend) -> Result<(), Fault> {
+        self.check(backend.now()?)?;
+        for task in [Task::Receiver, Task::Input, Task::Display] {
+            if self.required & task.mask() != 0 {
+                backend.step(task)?;
+                self.progress(task, backend.now()?)?;
+            }
+        }
+        match self.poll(backend.now()?) {
+            Decision::Wait => Ok(()),
+            Decision::Inhibit(fault) => Err(fault),
+            Decision::FeedPermitted => {
+                let succeeded = backend.feed();
+                self.acknowledge(backend.now()?, succeeded).map_err(|error| match error {
+                    AckError::Fault(fault) => fault,
+                    AckError::NoPermit => Fault::External,
+                })
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     const RX: u8 = Task::Receiver.mask();
     const UI: u8 = Task::Input.mask() | Task::Display.mask();
+
+    struct FakeCycle {
+        now: u64,
+        step_time: u64,
+        steps: usize,
+        feeds: usize,
+        isolated: bool,
+        feed_succeeds: bool,
+    }
+
+    impl CycleBackend for FakeCycle {
+        fn now(&mut self) -> Result<u64, Fault> { Ok(self.now) }
+        fn step(&mut self, _: Task) -> Result<(), Fault> {
+            self.steps += 1;
+            self.now += self.step_time;
+            Ok(())
+        }
+        fn feed(&mut self) -> bool {
+            self.feeds += 1;
+            self.feed_succeeds
+        }
+        fn isolate(&mut self) { self.isolated = true; }
+    }
+
+    #[test]
+    fn slow_step_isolates_before_later_tasks_or_feed() {
+        let mut s = supervisor();
+        let mut b = FakeCycle { now: 100, step_time: 11, steps: 0, feeds: 0,
+            isolated: false, feed_succeeds: true };
+        assert_eq!(s.run_cycle(&mut b), Err(Fault::TaskStalled(Task::Receiver)));
+        assert!(b.isolated);
+        assert_eq!((b.steps, b.feeds), (1, 0));
+        assert!(s.run_cycle(&mut b).is_err());
+        assert_eq!((b.steps, b.feeds), (1, 0));
+    }
+
+    #[test]
+    fn cycle_feeds_after_progress_and_isolates_on_feed_failure() {
+        let mut s = supervisor();
+        let mut b = FakeCycle { now: 100, step_time: 1, steps: 0, feeds: 0,
+            isolated: false, feed_succeeds: true };
+        assert_eq!(s.run_cycle(&mut b), Ok(()));
+        assert_eq!((b.steps, b.feeds), (3, 1));
+        assert!(!b.isolated);
+        b.feed_succeeds = false;
+        assert_eq!(s.run_cycle(&mut b), Err(Fault::FeedFailed));
+        assert!(b.isolated);
+        assert_eq!((b.steps, b.feeds), (6, 2));
+    }
     fn supervisor() -> Supervisor { Supervisor::new(100, 20, 10, RX | UI).unwrap() }
     fn all(s: &mut Supervisor, now: u64) {
         for task in [Task::Receiver, Task::Input, Task::Display] { s.progress(task, now).unwrap(); }
