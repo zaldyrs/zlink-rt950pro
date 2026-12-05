@@ -25,6 +25,7 @@ pub mod tx_calibration_evidence;
 pub mod si_rx;
 pub mod si_wire;
 pub mod rx_audio;
+pub mod rx_session;
 pub mod rx_profiles;
 pub mod rx_seek;
 pub mod rx_controller;

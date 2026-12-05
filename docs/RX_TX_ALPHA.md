@@ -115,3 +115,17 @@ The target-specific RX selector adapter uses break-before-make, permits only
 reference receive and SI switches, never raises TX/PA or HF/relay selects.
 Four new host tests. Offline retained entry is not invoked from reset.
 Both invalid model tags remain; no physical execution permitted.
+
+## RX session and SI audio control
+
+Added mock session orchestration for tune, volume, signal sampling, squelch,
+source mute, speaker amp, retune and shutdown. Four new tests including SI
+volume/hard mute property validation and session fault injection. SI physical
+candidate now has a finite four-sample routed monitor, hard-muted at zero
+volume, with reset and isolation on exit; no speaker enable. BK exercise
+checks both chips are off before connecting a route; shutdown-unconfirmed
+is returned if power-off cannot be verified. Sample timestamps in the
+mock session assume synchronous fresh backend reads; physical timing and
+watchdog remain unverified. PB8/PE4 speaker stages and accessory/PA15 routing
+need independent board review. All native RF exercises remain unreachable
+from normal reset. Both invalid tags remain. No installable image.

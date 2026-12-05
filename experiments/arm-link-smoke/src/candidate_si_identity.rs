@@ -76,3 +76,35 @@ pub extern "C" fn candidate_si_isolated_tune(hz:u32,am:bool)->u32{
     level(A,1<<6,false);
     result.unwrap_or(1<<31)
 }
+
+/// Bounded routed SI monitoring exercise, with hard mute and volume zero.
+/// No speaker amp enable. Not called by reset; no physical execution.
+/// Return last valid chip response, only after power-down and isolation.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_si_monitor(hz:u32,am:bool)->u32{
+    use zlink_core::{FrequencyHz,rx_plan::{plan,Receiver}};
+    let mode=if am{RxMode::Am}else{RxMode::Wfm};
+    let Some(f)=FrequencyHz::new(hz)else{return 1<<31;};
+    let Ok(p)=plan(f,mode,false)else{return 1<<31;};
+    if p.path().receiver()!=Receiver::Si4732{return 1<<31;}
+    if super::candidate_mmio::candidate_rf_off_mmio()!=0||super::candidate_mmio::candidate_board_prepare()!=0{return 1<<31;}
+    let Ok(lines)=Lines::prepare()else{return 1<<31;};
+    let mut si=Si::new(Wire::new(lines));
+    let result=(||{
+        si.power_up(mode).ok()?;si.hard_mute(true).ok()?;si.volume(0).ok()?;
+        if !super::candidate_rx_route::connect(p.path()){return None;}
+        si.tune(p).ok()?;
+        let mut last=None;
+        for _ in 0..4 {
+            let q=si.quality().ok()?;
+            last=Some(u32::from(q.rssi_dbuv)|(u32::from(q.snr_db)<<8)|(u32::from(q.valid)<<16));
+        }
+        si.power_down().ok()?;last
+    })();
+    level(A,1<<6,false);
+    let a=super::candidate_rx_route::isolate();
+    let b=super::candidate_mmio::candidate_rf_off_mmio()==0;
+    if !a||!b{return 1<<31;}
+    result.unwrap_or(1<<31)
+}

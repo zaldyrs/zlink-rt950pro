@@ -83,8 +83,9 @@ pub extern "C" fn candidate_bk_muted_sample(hz:u32)->u32{
     if super::candidate_mmio::candidate_rf_off_mmio()!=0||super::candidate_mmio::candidate_board_prepare()!=0{return 1<<31;}
     let Ok(w)=Wire::prepare()else{return 1<<31;};
     let mut probe=Probe::new(w);
-    if probe.identify(chip).is_err(){return 1<<31;}
-    let result=if super::candidate_rx_route::connect(p.path()){
+    // Verify BOTH chips off before connecting any receive path.
+    let ready=[Chip::Zero,Chip::One].into_iter().all(|c|probe.identify(c).is_ok()&&probe.stage_idle(c,0x30,0).is_ok());
+    let result=if ready && super::candidate_rx_route::connect(p.path()){
         probe.sample_muted_nfm(chip,t.low,t.high).ok()
     }else{None};
     // Independent board isolation even if serial cleanup failed.

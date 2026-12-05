@@ -57,6 +57,8 @@ pub fn si_command_allowed(c:&[u8])->bool{
         [0x20,0,hi,lo,0]=>(6400..=10800).contains(&u16::from_be_bytes([*hi,*lo])),
         [0x40,0,hi,lo,0,0]=>(149..=30000).contains(&u16::from_be_bytes([*hi,*lo])),
         [0x22|0x42,1]|[0x23|0x43,0]=>true,
+        [0x12,0,0x40,0,0,v]=>*v<=63,
+        [0x12,0,0x40,1,0,0|3]=>true,
         _=>false,
     }
 }
@@ -78,6 +80,10 @@ mod tests{
     }
     #[test]fn si_whitelist_checks_mode_and_range(){
         assert!(si_command_allowed(&[0x01,0x10,5]));
+        assert!(si_command_allowed(&[0x12,0,0x40,0,0,63]));
+        assert!(!si_command_allowed(&[0x12,0,0x40,0,0,64]));
+        assert!(si_command_allowed(&[0x12,0,0x40,1,0,3]));
+        assert!(!si_command_allowed(&[0x12,0,0x40,1,0,1]));
         assert!(si_command_allowed(&[0x20,0,0x26,0xde,0]));
         assert!(si_command_allowed(&[0x40,0,0x1b,0xbc,0,0]));
         for c in [&[0x01,0x31,5][..],&[0x12,0,0,0,0,0],&[0x40,0x40,0x1b,0xbc,0,0],&[0x20,0,0,0,0]]{assert!(!si_command_allowed(c));}

@@ -106,10 +106,11 @@ impl<P:Pins> Probe<P>{
             for _ in 0..2000{self.pins.delay_half();}
             self.read(chip,0x67)
         })();
-        // Always request off, including after a latched error. If the bus
-        // cannot be trusted, caller must independently isolate RF paths.
+        // A latched bus cannot safely send further frames. Report shutdown
+        // unconfirmed, rather than hiding that condition behind the first error.
+        // Caller must independently isolate the board on every return.
         let stop=self.stage_idle(chip,0x30,0);
-        match (result,stop){(Ok(v),Ok(()))=>Ok(v),(Err(e),_)|(_,Err(e))=>Err(e)}
+        match (result,stop){(Ok(v),Ok(()))=>Ok(v),(Err(e),Ok(()))=>Err(e),(_,Err(_))=>Err(Error::Cleanup)}
     }
     pub fn identify(&mut self,chip:Chip)->Result<Align,Error<P::Error>>{
         // Clear any prior alignment even if the new wire transaction fails.
