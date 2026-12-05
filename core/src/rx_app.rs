@@ -108,7 +108,7 @@ impl<B:Backend> App<B>{
 mod tests{
     use super::*;
     use crate::{FrequencyHz,rx_plan::{Plan,RxMode},rx_controller::{Sample,Level}};
-    struct Fake{receiver:Option<Receiver>,amp:bool}
+    struct Fake{receiver:Option<Receiver>,amp:bool,weak:bool}
     impl Backend for Fake{
         type Error=();
         fn amp(&mut self,on:bool)->Result<(),()>{self.amp=on;Ok(())}
@@ -118,20 +118,49 @@ mod tests{
         fn tune_muted(&mut self,p:Plan)->Result<(),()>{if self.amp{return Err(());}self.receiver=Some(p.path().receiver());Ok(())}
         fn sample(&mut self)->Result<Option<Sample>,()>{
             Ok(self.receiver.map(|r|match r{
-                Receiver::Si4732=>Sample{level:Level::SiDbuv(50),snr_db:Some(20),valid:true},
-                _=>Sample{level:Level::BkHalfDbm(-180),snr_db:None,valid:true}
+                Receiver::Si4732=>Sample{level:Level::SiDbuv(if self.weak{10}else{50}),snr_db:Some(20),valid:true},
+                _=>Sample{level:Level::BkHalfDbm(if self.weak{-260}else{-180}),snr_db:None,valid:true}
             }))
         }
     }
     fn profile(hz:u32,mode:RxMode,volume:u8)->RxProfile{
         RxProfile{frequency:FrequencyHz::new(hz).unwrap(),mode,volume}
     }
-    fn app()->App<Fake>{
+    fn app()->App<Fake>{app_with_signal(false)}
+    fn app_with_signal(weak:bool)->App<Fake>{
         let profiles=Profiles::new([profile(145_500_000,RxMode::Nfm,40),profile(433_500_000,RxMode::Nfm,50),
             profile(99_500_000,RxMode::Wfm,60)],false).unwrap();
         let bk=Config{thresholds:Thresholds::Bk{open_half_dbm:-220,close_half_dbm:-230},open_ms:20,hang_ms:30,max_age_ms:100};
         let si=Config{thresholds:Thresholds::Si{open_dbuv:30,close_dbuv:25,min_snr:10},..bk};
-        App::new(profiles,Fake{receiver:None,amp:false},bk,si).unwrap()
+        App::new(profiles,Fake{receiver:None,amp:false,weak},bk,si).unwrap()
+    }
+    #[test]fn triple_watch_cycles_all_profiles_on_weak_signal(){
+        let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+        for t in 0..=600{
+            assert!(!a.watch_tick(&mut w,t).unwrap().audible());
+            let expected=match (t/100)%3{0=>ProfileId::A,1=>ProfileId::B,_=>ProfileId::C};
+            assert_eq!(a.active(),Some(expected));
+            assert_eq!(a.request_transmit(),Err(TransmitInhibited));
+        }
+        a.stop().unwrap();assert_eq!(a.active(),None);
+    }
+    #[test]fn sustained_signal_holds_profile_with_audio(){
+        let mut a=app();a.select(ProfileId::A).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+        for t in 0..=60_000{
+            let d=a.watch_tick(&mut w,t).unwrap();
+            assert_eq!(d.audible(),t>=20);
+            assert_eq!(a.active(),Some(ProfileId::A));
+        }
+        a.stop().unwrap();assert_eq!(a.active(),None);
+    }
+    #[test]fn manual_selection_invalidates_old_watch(){
+        let mut a=app();a.select(ProfileId::A).unwrap();
+        let mut w=crate::multi_watch::Watch::new(crate::multi_watch::Config{dwell_ms:100,hold_ms:200},ProfileId::A,0).unwrap();
+        a.select(ProfileId::B).unwrap();
+        assert_eq!(a.watch_tick(&mut w,1),Err(Error::Watch(crate::multi_watch::Error::UnexpectedProfile)));
+        assert_eq!(a.active(),None);
     }
     #[test]fn switches_three_receivers_and_keeps_tx_inhibited(){
         let mut a=app();
