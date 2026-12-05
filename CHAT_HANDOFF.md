@@ -125,3 +125,9 @@ Recovery package and verified fresh SPI backups are available; RF dummy load,
 RF power monitoring, multimeter/current monitor and current-limited supply
 are not confirmed. Continue offline only; first installation remains blocked.
 See docs/FIRST_DIAGNOSTIC_GATE.md for updated evidence and local verification.
+
+## RX Alpha focus
+
+User requests RX-first development. See docs/RX_ALPHA.md and core RX modules.
+Latest preceding diagnostic CI at 2abb7ff passed. No receiver is connected to
+physical startup. Continue offline; no transmit, flash or private data upload.
