@@ -91,6 +91,13 @@ impl<P:Pins> Probe<P>{
         }
         Ok(())
     }
+    /// Stop both chips independently. Never skip the second chip because
+    /// identification or shutdown of the first failed.
+    pub fn stop_both(&mut self)->Result<(),Error<P::Error>>{
+        let a=self.identify(Chip::Zero).and_then(|_|self.stage_idle(Chip::Zero,0x30,0));
+        let b=self.identify(Chip::One).and_then(|_|self.stage_idle(Chip::One,0x30,0));
+        a.and(b)
+    }
     /// Bounded muted sample exercise. Rechecks exact profile by calling
     /// prepare_muted_nfm; no generic power control exposed. External PA and
     /// TX paths must remain inhibited. This is not a hardware safety claim.
@@ -196,6 +203,22 @@ mod tests{
         assert_eq!(p.sample_muted_nfm(Chip::Zero,1,2),Err(Error::Protocol(rx_wire::Error::Forbidden)));
         assert_eq!(p.pins.at,5*17);
         assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
+    }
+    #[test]fn stop_both_attempts_second_chip_after_first_identity_failure(){
+        let mut f=Fake::default();
+        for word in [0u32,0,0x4829,0x4829,0]{append(&mut f,word<<1);}
+        let mut p=Probe::new(f);
+        assert!(p.stop_both().is_err());
+        assert_eq!(p.pins.at,5*17);
+        assert_eq!(p.pins.selected,None);
+        assert!(!p.pins.driving);
+    }
+    #[test]fn stop_both_verifies_each_power_register(){
+        let mut f=Fake::default();
+        for word in [0x4829u32,0x4829,0,0x4829,0x4829,0]{append(&mut f,word<<1);}
+        let mut p=Probe::new(f);
+        assert_eq!(p.stop_both(),Ok(()));
+        assert_eq!(p.pins.at,6*17);
     }
     #[test]fn inconsistent_alignment_not_accepted(){
         let mut f=Fake::default();append(&mut f,0x4829);append(&mut f,0x4829<<1);
