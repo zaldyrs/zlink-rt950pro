@@ -4,7 +4,7 @@ use crate::{ProfileId, TransmitInhibited, rx_profiles::{Profiles,RxProfile},
     rx_plan::Receiver, rx_audio::{Config,Decision,Gate,Thresholds},
     rx_session::{Backend,Session}};
 #[derive(Clone,Copy,Debug,Eq,PartialEq)]
-pub enum Error<E>{Profile(crate::rx_profiles::Error),Session(crate::rx_session::Error<E>),Config}
+pub enum Error<E>{Profile(crate::rx_profiles::Error),Session(crate::rx_session::Error<E>),Config,Input(crate::navigation::Error)}
 pub struct App<B>{profiles:Profiles,session:Session<B>,bk:Config,si:Config,active:Option<ProfileId>}
 impl<B:Backend> App<B>{
     pub fn new(profiles:Profiles,backend:B,bk:Config,si:Config)->Result<Self,Error<B::Error>>{
@@ -22,6 +22,17 @@ impl<B:Backend> App<B>{
         self.profiles.select(id).map_err(Error::Profile)?;
         self.active=Some(id);
         Ok(())
+    }
+    /// Dispatch one matrix sample through the configurable navigation map.
+    /// Return true only when the communication view needs a selection update.
+    /// Input failure stops reception; a failed stop is reported preferentially.
+    pub fn keypad(&mut self,nav:&mut crate::navigation::Navigation,raw:Option<u16>)
+        ->Result<bool,Error<B::Error>>{
+        match nav.sample(raw){
+            Ok(Some(id)) if self.active!=Some(id)=>{self.select(id)?;Ok(true)}
+            Ok(_)=>Ok(false),
+            Err(e)=>{self.stop()?;Err(Error::Input(e))}
+        }
     }
     /// Change the active profile volume without losing its frequency or mode.
     /// Persist only in volatile profile state after the backend acknowledges.
@@ -105,6 +116,22 @@ mod tests{
         a.stop().unwrap();
         render_rx_app_tile(&a,&mut stopped,31,8).unwrap();
         assert_eq!(idle,stopped);
+    }
+    #[test]fn keypad_selects_profiles_and_stops_on_input_loss(){
+        let mut a=app();
+        let mut nav=crate::navigation::Navigation::new([2,6,10]).unwrap();
+        for _ in 0..3{assert!(!a.keypad(&mut nav,Some(0)).unwrap());}
+        for (bit,id) in [(2,ProfileId::A),(6,ProfileId::B),(10,ProfileId::C)]{
+            for _ in 0..2{assert!(!a.keypad(&mut nav,Some(1<<bit)).unwrap());}
+            assert!(a.keypad(&mut nav,Some(1<<bit)).unwrap());
+            assert_eq!(a.active(),Some(id));
+            for _ in 0..4{assert!(!a.keypad(&mut nav,Some(1<<bit)).unwrap());}
+            for _ in 0..3{assert!(!a.keypad(&mut nav,Some(0)).unwrap());}
+        }
+        assert_eq!(a.keypad(&mut nav,None),Err(Error::Input(crate::navigation::Error::InputFault)));
+        assert_eq!(a.active(),None);
+        for _ in 0..5{assert!(!a.keypad(&mut nav,Some(4)).unwrap());}
+        assert_eq!(a.active(),None);
     }
     #[test]fn fault_clears_active_profile_and_prevents_retune(){
         let mut a=app();a.select(ProfileId::A).unwrap();a.tick(20).unwrap();
