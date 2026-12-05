@@ -1,9 +1,11 @@
 #![no_std]
 #![no_main]
 //! OFFLINE ONLY: reference-address linker and vector-table exercise.
-//! Both model tags are intentionally invalid. No hardware initialization,
+//! Both model tags are intentionally invalid. No executed hardware initialization,
 //! electrical TX inhibit, runtime, radio application or BTF is provided.
 use core::panic::PanicInfo;
+mod candidate_mmio;
+mod candidate_quiesce;
 
 core::arch::global_asm!(
     ".syntax unified",

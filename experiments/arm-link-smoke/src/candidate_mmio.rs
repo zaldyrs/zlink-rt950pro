@@ -1,0 +1,99 @@
+//! Target-specific code for offline ARM compilation/disassembly only.
+//! Never entered by the reference reset vector. No installation permission.
+//! The backend exposes only the register addresses used by the candidate
+//! RF-off sequence; no arbitrary memory or flash-writing interface.
+use zlink_core::reference_gpio::{Registers, reference_rf_off};
+
+const CLOCK: usize = 0x4002_1018;
+const RESET: usize = 0x4002_1010;
+const A: usize = 0x4001_0800;
+const B: usize = 0x4001_0c00;
+const E: usize = 0x4001_1800;
+
+#[derive(Clone, Copy)]
+enum Error { Address, UnsafeValue, Readback }
+
+struct RestrictedRegisters;
+
+fn config_mask(a: usize) -> u32 {
+    match a {
+        A => 0xf << 20,
+        B => 0xff,
+        E => 0xf << 28,
+        _ if a == E + 4 => 0xf << 16 | 0xf << 20 | 0xf << 24,
+        _ => 0,
+    }
+}
+
+fn low_mask(a: usize) -> u32 {
+    match a {
+        _ if a == A + 0x14 => 1 << 5,
+        _ if a == B + 0x14 => 3,
+        _ if a == E + 0x14 => (1 << 7) | (1 << 12) | (1 << 13) | (1 << 14),
+        _ => 0,
+    }
+}
+
+fn allowed_read(a: usize) -> bool {
+    a == CLOCK || a == RESET || config_mask(a) != 0
+}
+
+fn read_register(a: usize) -> u32 {
+    // SAFETY: private caller checks reference aligned peripheral address.
+    // Actual use additionally requires validated target and exclusive access.
+    unsafe { core::ptr::read_volatile(a as *const u32) }
+}
+
+fn write_register(a: usize, v: u32) {
+    // SAFETY: caller checks address and allowed bit changes.
+    unsafe {
+        core::ptr::write_volatile(a as *mut u32, v);
+        core::arch::asm!("dsb sy", options(nostack, preserves_flags));
+    }
+}
+
+impl Registers for RestrictedRegisters {
+    type Error = Error;
+    fn read(&mut self, address: u32) -> Result<u32, Error> {
+        let a = address as usize;
+        if !allowed_read(a) { return Err(Error::Address); }
+        Ok(read_register(a))
+    }
+    fn write(&mut self, address: u32, value: u32) -> Result<(), Error> {
+        let a = address as usize;
+        let clear = low_mask(a);
+        if clear != 0 {
+            if value == 0 || value & !clear != 0 { return Err(Error::UnsafeValue); }
+            write_register(a, value);
+            return Ok(());
+        }
+        if !allowed_read(a) { return Err(Error::Address); }
+        let old = read_register(a);
+        let mask = if a == CLOCK { 0x7c } else if a == RESET { 1 << 29 } else { config_mask(a) };
+        if (old ^ value) & !mask != 0 { return Err(Error::UnsafeValue); }
+        if a == CLOCK || a == RESET {
+            if value & mask != mask { return Err(Error::UnsafeValue); }
+        } else {
+            for shift in (0..32).step_by(4) {
+                let nibble = 0xf << shift;
+                if mask & nibble != 0 && (old ^ value) & nibble != 0 && (value >> shift) & 0xf != 2 {
+                    return Err(Error::UnsafeValue);
+                }
+            }
+        }
+        write_register(a, value);
+        if read_register(a) & mask != value & mask { return Err(Error::Readback); }
+        Ok(())
+    }
+}
+
+/// Retained by the offline linker for inspection. Not called by any vector.
+/// A zero result is register-level acknowledgement only, never RF safety.
+#[unsafe(no_mangle)]
+#[unsafe(link_section = ".offline_candidate")]
+pub extern "C" fn candidate_rf_off_mmio() -> u32 {
+    match reference_rf_off(&mut RestrictedRegisters) {
+        Ok(()) => 0,
+        Err(_) => 1,
+    }
+}

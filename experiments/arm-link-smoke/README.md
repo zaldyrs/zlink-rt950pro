@@ -38,3 +38,8 @@ and cannot establish an electrical safe state. Never flash or package it.
 The existing build/test workflow builds both ELF targets and checks the
 reference layout, including mutation tests of its anti-installation guard.
 No physical startup or RF behavior is established.
+
+The reference ELF additionally retains offline candidate GPIO/CRM MMIO and
+interrupt-quiesce routines, not reachable from the reset or trap vectors.
+They exist for compiler/linker inspection only and must not be executed on
+hardware. Both intentionally invalid tags remain unchanged.

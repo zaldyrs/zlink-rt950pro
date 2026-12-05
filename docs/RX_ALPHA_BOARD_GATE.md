@@ -54,3 +54,17 @@ partial RF-off sequence on a mock register backend only; do not install.
 The panel_transfer module transfers bounded RGB565 tiles via a command/data
 abstraction for a previously initialized ST7789 panel. GPIO strobes,
 reset/init timing, orientation and backlight remain to be implemented.
+
+## Target-specific offline candidates
+
+The reference-layout experiment now retains an independently implemented
+restricted volatile GPIO/CRM backend and an interrupt-quiesce instruction
+sequence for disassembly. Both are unreachable from its actual reset and
+fault vectors, and both invalid model tags remain. The volatile backend only
+permits the RF-off register sequence's reference addresses and checks allowed
+bit changes and readable configuration. It does not read electrical pin levels,
+verify PA output, hold power, or handle reset/fault safely. The quiesce code
+uses the reference 96 external interrupt count; it does not establish stack,
+privilege, VTOR, FPU, runtime data initialization or DMA state. No executable
+physical startup is established. The next gate is reviewing emitted code and
+completing a board-specific startup and power/fault design.

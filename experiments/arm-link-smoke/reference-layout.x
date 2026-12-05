@@ -11,7 +11,7 @@ SECTIONS {
   .offline_vectors ORIGIN(APP) : { KEEP(*(.offline_vectors)) } > APP :metadata
   .invalid_tag_a (ORIGIN(APP) + 0x3e0) : { KEEP(*(.offline_tag_a)) } > APP :metadata
   .invalid_tag_b (ORIGIN(APP) + 0x7e0) : { KEEP(*(.offline_tag_b)) } > APP :metadata
-  .text (ORIGIN(APP) + 0x800) : { *(.text.reference_reset) *(.text .text.*) *(.rodata .rodata.*) } > APP :code
+  .text (ORIGIN(APP) + 0x800) : { *(.text.reference_reset) KEEP(*(.offline_candidate)) *(.text .text.*) *(.rodata .rodata.*) } > APP :code
   /DISCARD/ : { *(.ARM.exidx .ARM.exidx.*) *(.ARM.extab .ARM.extab.*) }
 }
 ASSERT(SIZEOF(.offline_vectors) == 448, "unexpected reference vector count");
