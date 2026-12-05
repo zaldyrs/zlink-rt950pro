@@ -155,3 +155,5 @@ and TX calibration evidence checklist; no real radio operation authorized.
 Experimental use confirmed; pinned baseline RX/TX target jobs passed. First Z-Link presentation overlay and separate CI workflow added. No package or flash.
 
 Baseline fully passed. Overlay RX/TX passed, three UI regressions corrected; blank logo resource and original FFW packing verification added, candidate files stay in CI only. No flash.
+
+Private local build script added for exact pinned source and UI overlay; no public binary uploads. Package check includes compiled binary match and marker-page guard. No device execution.

@@ -7,7 +7,6 @@ import hashlib
 import importlib.util
 import json
 import struct
-import sys
 import zlib
 from pathlib import Path
 
@@ -20,7 +19,7 @@ SLOTS={
 }
 def require(value,reason):
     if not value:raise ValueError(reason)
-def check(upstream,package,kind,build):
+def check(upstream,package,kind,build,decoded):
     spec=importlib.util.spec_from_file_location("upstream_ffw",upstream/"tools/ffw.py")
     ffw=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ffw)
@@ -47,7 +46,21 @@ def check(upstream,package,kind,build):
         require(zlib.crc32(body)==crc,name+": CRC mismatch")
         if magic==b"FLGO":
             require(body==struct.pack("<HH",224,224)+bytes([63,47])*224,"original or unexpected logo resource")
-    report={"kind":kind,"build":build,"baseline":"0.9.10","model":m["model"],"layout":3,
+    btf_spec=importlib.util.spec_from_file_location("upstream_btf",upstream/"tools/btf.py")
+    btf=importlib.util.module_from_spec(btf_spec)
+    btf_spec.loader.exec_module(btf)
+    raw=decoded.read_bytes()
+    transfer=entries["firmware.btf"]
+    image,key=btf.unpack(transfer)
+    require(not btf.check_image(raw),"invalid decoded image")
+    require(key==bytes(1024) and transfer==btf.pack(raw),"BTF does not match compiled binary")
+    require(image==raw+b"\xff"*((-len(raw))%1024),"incorrect transfer padding")
+    require(build.encode() in raw,"experimental ID absent from binary")
+    # Conservative first derivative: do not erase the stock marker page.
+    erase_end=btf.APP_BASE+((len(image)+2047)//2048)*2048
+    require(erase_end<=btf.MARKER_ADDR,"candidate would erase stock marker page")
+    report={"kind":kind,"decoded_sha256":hashlib.sha256(raw).hexdigest(),
+            "decoded_bytes":len(raw),"erase_end_exclusive":hex(erase_end),"build":build,"baseline":"0.9.10","model":m["model"],"layout":3,
             "package_bytes":package.stat().st_size,"package_sha256":hashlib.sha256(package.read_bytes()).hexdigest(),
             "manifest_files":files,"original_logo_absent_from_packaged_logo_part":True,
             "unsigned":True,"flash_authorized":False,"device_tested":False}
@@ -56,5 +69,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("upstream",type=Path);p.add_argument("package",type=Path)
     p.add_argument("kind",choices=["rx","tx"]);p.add_argument("build")
+    p.add_argument('--decoded',type=Path,required=True)
     a=p.parse_args()
-    print(json.dumps(check(a.upstream.resolve(),a.package,a.kind,a.build),indent=2))
+    print(json.dumps(check(a.upstream.resolve(),a.package,a.kind,a.build,a.decoded),indent=2))

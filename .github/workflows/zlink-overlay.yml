@@ -44,7 +44,7 @@ jobs:
       - name: Assign distinct experimental build identity
         if: matrix.check != 'ui'
         run: |
-          id=$(printf '%s' "$GITHUB_SHA:${{ matrix.check }}" | sha256sum | cut -c1-7)
+          id=$(python3 zlink/baseline/build_identity.py "${{ matrix.check }}")
           echo "FERRITE_COMMIT=$id" >> "$GITHUB_ENV"
           echo "Experimental build identity: $id"
       - name: UI regressions
@@ -73,11 +73,13 @@ jobs:
           if [ "${{ matrix.check }}" = tx ]; then
             sh tools/mkbtf.sh tx
             file=target/ferrite-tx.ffw
+            decoded=target/ferrite-tx.bin
           else
             sh tools/mkbtf.sh
             file=target/ferrite.ffw
+            decoded=target/ferrite.bin
           fi
-          python3 ../zlink/baseline/check_experimental_ffw.py . "$file" "${{ matrix.check }}" "$FERRITE_COMMIT" | tee target/zlink-package-review.json
+          python3 ../zlink/baseline/check_experimental_ffw.py . "$file" "${{ matrix.check }}" "$FERRITE_COMMIT" --decoded "$decoded" | tee target/zlink-package-review.json
           echo '### Experimental package review (not installation approval)' >> "$GITHUB_STEP_SUMMARY"
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
           cat target/zlink-package-review.json >> "$GITHUB_STEP_SUMMARY"

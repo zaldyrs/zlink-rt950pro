@@ -116,3 +116,11 @@ checker verifies SHA-256 and protected ranges. Candidate packages remain
 inside ephemeral CI runners, with review manifest and hashes in job summary.
 No firmware upload or release, no signature, no device access. Package
 verification is not flash authorization. New results pending.
+
+## Private local build route
+
+The repository is public. No candidate package upload. See
+[PRIVATE_EXPERIMENTAL_BUILD.md](PRIVATE_EXPERIMENTAL_BUILD.md). Added Linux/WSL2
+private build tool and content-derived RX/TX ID shared by CI and local builds.
+The offline checker now verifies BTF equality with the compiled binary,
+exact padding, model tags and conservative erase extent below marker. No flash.
