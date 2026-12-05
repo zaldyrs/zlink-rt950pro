@@ -98,26 +98,33 @@ impl<P:Pins> Probe<P>{
         let b=self.identify(Chip::One).and_then(|_|self.stage_idle(Chip::One,0x30,0));
         a.and(b)
     }
-    /// Bounded muted sample exercise. Rechecks exact profile by calling
-    /// prepare_muted_nfm; no generic power control exposed. External PA and
-    /// TX paths must remain inhibited. This is not a hardware safety claim.
-    pub fn sample_muted_nfm(&mut self,chip:Chip,low:u16,high:u16)->Result<u16,Error<P::Error>>{
+    /// Run a bounded burst of muted measurements without retuning each time.
+    /// No receiver is left enabled on successful return. The callback must
+    /// not access the RF bus or block; board isolation remains mandatory.
+    pub fn monitor_muted_nfm(&mut self,chip:Chip,low:u16,high:u16,count:u8,
+        mut report:impl FnMut(u16))->Result<(),Error<P::Error>>{
+        if !(1..=16).contains(&count){return Err(Error::Protocol(rx_wire::Error::Forbidden));}
         let result=(||{
             self.prepare_muted_nfm(chip,low,high)?;
             for v in [0x0200,0xbff1] {
                 let frame=rx_wire::bk_rx_write_frame(0x30,v).map_err(Error::Protocol)?;
                 self.write_frame(chip,frame,0x30,v)?;
-                // At least 50us with a future verified >=5us half-period.
                 for _ in 0..10{self.pins.delay_half();}
             }
-            for _ in 0..2000{self.pins.delay_half();}
-            self.read(chip,0x67)
+            for _ in 0..count{
+                for _ in 0..2000{self.pins.delay_half();}
+                report(self.read(chip,0x67)?);
+            }
+            Ok(())
         })();
-        // A latched bus cannot safely send further frames. Report shutdown
-        // unconfirmed, rather than hiding that condition behind the first error.
-        // Caller must independently isolate the board on every return.
         let stop=self.stage_idle(chip,0x30,0);
-        match (result,stop){(Ok(v),Ok(()))=>Ok(v),(Err(e),Ok(()))=>Err(e),(_,Err(_))=>Err(Error::Cleanup)}
+        match (result,stop){(Ok(()),Ok(()))=>Ok(()),(Err(e),Ok(()))=>Err(e),(_,Err(_))=>Err(Error::Cleanup)}
+    }
+    /// Single-sample compatibility wrapper. Report only after shutdown.
+    pub fn sample_muted_nfm(&mut self,chip:Chip,low:u16,high:u16)->Result<u16,Error<P::Error>>{
+        let mut value=0;
+        self.monitor_muted_nfm(chip,low,high,1,|v|value=v)?;
+        Ok(value)
     }
     pub fn identify(&mut self,chip:Chip)->Result<Align,Error<P::Error>>{
         // Clear any prior alignment even if the new wire transaction fails.
@@ -193,6 +200,22 @@ mod tests{
         for word in [0x0200u32,0xbff1,100,0]{append(&mut f,word<<1);}
         let mut p=Probe::new(f);p.identify(Chip::One).unwrap();
         assert_eq!(p.sample_muted_nfm(Chip::One,0x1234,0x56),Ok(100));
+        assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
+    }
+    #[test]fn bounded_monitor_samples_without_reinitialization(){
+        let mut f=Fake::default();
+        for word in [0x4829u32,0x4829,0,0]{append(&mut f,word<<1);}
+        for v in [0x9f1f,0x0318,0x033a,0x03db,0x03df,0x0210,0x6b5a,0x7400,0,0x4008,0x6042,0x1234,0x56]{
+            append(&mut f,0);append(&mut f,v<<1);
+        }
+        for word in [0x0200u32,0xbff1,100,101,102,0]{append(&mut f,word<<1);}
+        let mut p=Probe::new(f);p.identify(Chip::One).unwrap();
+        let mut values=Vec::new();
+        assert!(p.monitor_muted_nfm(Chip::One,0x1234,0x56,0,|_|{}).is_err());
+        assert!(p.monitor_muted_nfm(Chip::One,0x1234,0x56,17,|_|{}).is_err());
+        p.monitor_muted_nfm(Chip::One,0x1234,0x56,3,|v|values.push(v)).unwrap();
+        assert_eq!(values,[100,101,102]);
+        assert_eq!(p.pins.at,(4+26+6)*17);
         assert_eq!(p.pins.selected,None);assert!(!p.pins.driving);
     }
     #[test]fn preparation_failure_still_attempts_power_off(){
