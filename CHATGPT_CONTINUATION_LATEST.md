@@ -29,9 +29,9 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `0075984e09707cfa4bb4c0beac80948c5ca79777`.
-- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47525561126
-  — passed 214 Rust and 40 Python tests, zero failures or skips. Both offline
+- Most recently tested code commit: `38bcf5de939c0a40a399c78d865c8ad0a38265ae`.
+- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47526127647
+  — passed 215 Rust and 40 Python tests, zero failures or skips. Both offline
   ARM variants built and their invalid model tags were verified.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
@@ -119,6 +119,6 @@ external IRQ vectors, actual handler execution or physical fault safety. CI
 reception. No hardware evidence changed.
 
 
-## Verified native watch and pending combined RX regression
+## Verified endurance and pending audio batch
 
-CI 47525561126 passed 214 Rust and 40 Python tests on 0075984, including both new native watch tests. The next batch extends the abstract RX simulation to 100 complete sequential rotations (30,001 polls) and 60 minutes of simulated sustained signal (360,001 polls), rejects stale/reversed watch state before sampling, and requires the native watch symbol in the reference ELF verifier. Follow-up CI pending. These are simulated ticks, not wall-clock radio testing. No physical evidence changed.
+CI 47526127647 passed 215 Rust and 40 Python tests on 38bcf5d, including 100 simulated watch rotations and 60 minutes of simulated sustained signal. Follow-up adds a silent native SI AM/WFM gain cycle exercise (10 cycles per mode in scripted tests), rejects invalid gain requests before I/O, restores zero gain after speaker-bench cleanup, and checks the offline native symbol. CI pending for the new batch. No audible output or physical radio test has been performed. BK audio gain, electrical amplifier mapping, verified hardware clock/watchdog and installable image remain open.

@@ -412,3 +412,31 @@ fn native_timed_watch_rejects_zero_dwell_or_hold_before_io(){
     }
     FIX.with(|f|assert!(f.borrow().events.is_empty()));
 }
+
+#[test]
+fn native_si_gain_cycles_keep_amplifiers_disabled_and_restore_zero(){
+    for am in [false,true]{
+        FIX.with(|f|*f.borrow_mut()=Fixture::default());
+        id_off();id_off();
+        si_read(&[0x80]);si_command(3,&[]);
+        si_command(1,&[0x80,32,0,0,0,0,0,0,0]);
+        si_command(6,&[]);si_command(6,&[]);
+        si_command(if am{6}else{5},&[]);si_command(1,&[0x81]);
+        si_command(2,if am{&[0x80,0,0x1b,0xbc,0,0,0,0]}else{&[0x80,0,0x26,0xde,0,0,0,0]});
+        for _ in 0..10{for _ in 0..4{si_command(6,&[]);}}
+        si_command(1,&[]);
+        assert_eq!(candidate_rx_session::candidate_si_gain_cycle(if am{7_100_000}else{99_500_000},am,10,10),10);
+        FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());assert!(f.si_bits.is_empty());
+            assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),1);
+            assert_eq!(f.events.iter().filter(|&&e|e=="amp_off").count(),12);
+            assert!(f.events.contains(&"isolate"));assert!(f.events.contains(&"si_reset"));});
+    }
+}
+#[test]
+fn native_si_gain_cycle_rejects_invalid_requests_before_io(){
+    FIX.with(|f|*f.borrow_mut()=Fixture::default());
+    for (hz,am,percent,cycles) in [(99_500_000,false,0,1),(99_500_000,false,21,1),(99_500_000,false,10,0),(99_500_000,false,10,17),(145_500_000,false,10,1)]{
+        assert_eq!(candidate_rx_session::candidate_si_gain_cycle(hz,am,percent,cycles),1<<31);
+    }
+    FIX.with(|f|assert!(f.borrow().events.is_empty()));
+}

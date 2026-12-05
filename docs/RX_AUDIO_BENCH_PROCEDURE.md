@@ -31,3 +31,5 @@ interruption or restore missing factory calibration.
 Audio transient limits require a measured baseline. Sequential watch must not
 be described as simultaneous multi-receiver operation. Separate authorization
 and qualification are required before any TX activity.
+
+The offline `candidate_si_gain_cycle` experiment exercises 1–16 muted gain/zero cycles, at 1–20% requested gain, using the native silent board binding. Both amplifiers remain disabled; scripted AM and WFM tests are not acoustic measurements. Do not run the invalid-tagged ELF on the radio.

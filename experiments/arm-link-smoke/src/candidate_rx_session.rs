@@ -236,3 +236,28 @@ pub extern "C" fn candidate_rx_ui_watch(keys:u32,step_hz:u32,polls:u8,clock:u32,
         Ok(move |_|source.sample())
     })
 }
+
+/// Silent SI analog gain exercise through the native board binding.
+/// No unmute, DAC, or amplifier enable. Return completed gain cycles only
+/// after successful receiver shutdown. No electrical or acoustic claim.
+#[unsafe(no_mangle)]
+#[unsafe(link_section=".offline_candidate")]
+pub extern "C" fn candidate_si_gain_cycle(hz:u32,am:bool,percent:u8,cycles:u8)->u32{
+    if !(1..=20).contains(&percent)||!(1..=16).contains(&cycles){return 1<<31;}
+    let mode=if am{RxMode::Am}else{RxMode::Wfm};
+    let Some(f)=FrequencyHz::new(hz)else{return 1<<31;};
+    let Ok(p)=plan(f,mode,false)else{return 1<<31;};
+    if p.path().receiver()!=Receiver::Si4732{return 1<<31;}
+    let Ok(mut board)=MutedBoard::prepare()else{return 1<<31;};
+    let result=(||{
+        board.tune_muted(p).ok()?;
+        for _ in 0..cycles{
+            if !candidate_mmio::speaker_disable_only(){return None;}
+            board.si.bench_gain_muted(percent).ok()?;
+            board.si.bench_gain_muted(0).ok()?;
+        }
+        Some(u32::from(cycles))
+    })();
+    let stopped=board.stop_isolate().is_ok();
+    if stopped{result.unwrap_or(1<<31)}else{1<<31}
+}
