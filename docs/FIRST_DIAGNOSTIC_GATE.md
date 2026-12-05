@@ -1,3 +1,5 @@
+> **Baseline pivot:** independent diagnostic ELF is no longer the intended first installation. See [FERRITE_BASELINE.md](FERRITE_BASELINE.md). Its invalid tags remain; all device-specific backup and physical safety constraints still apply.
+
 # First diagnostic flash — evidence gate
 
 Status: BLOCKED. No installable image or radio action authorized by this file.
@@ -60,3 +62,10 @@ recovery package's previously recorded SHA-256. It opens no radio and prints
 only pass/fail fields, never bytes/digests. Use only fresh verified backup
 files, not failed historical captures. It does not verify package signatures
 or prove restoration; use prior independent signature verification evidence.
+
+## Antenna-connected update
+
+User reports antenna attached and requests RX/TX preparation. Antenna does not
+replace the unconfirmed controlled bench setup. First physical deployment is
+still blocked on electrical and recovery evidence and a specific validated
+image. See RX_TX_ALPHA.md for staged RX/TX acceptance gates.

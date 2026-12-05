@@ -1,0 +1,90 @@
+name: Z-Link experimental presentation overlay
+on:
+  pull_request:
+    paths:
+      - 'baseline/**'
+      - '.github/workflows/zlink-overlay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Overlay ${{ matrix.check }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [ui, rx, tx]
+    env:
+      FERRITE_OFFICIAL: ""
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: zlink
+      - uses: actions/checkout@v4
+        with:
+          repository: FerriteFW/ferrite
+          ref: b5fd2a7baa71a3cea2b58ac99e045617849b8c73
+          persist-credentials: false
+          path: upstream
+      - name: Apply reviewable UI-only overlay
+        run: |
+          python3 zlink/baseline/apply_presentation.py upstream
+          git -C upstream diff --check
+          git -C upstream diff --stat
+      - name: Prerequisites
+        working-directory: upstream
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends binutils-arm-none-eabi pkg-config libx11-dev libxkbcommon-dev libwayland-dev libxcursor-dev libxrandr-dev libxi-dev
+          rustup toolchain install
+      - name: Assign distinct experimental build identity
+        if: matrix.check != 'ui'
+        run: |
+          id=$(python3 zlink/baseline/build_identity.py "${{ matrix.check }}")
+          echo "FERRITE_COMMIT=$id" >> "$GITHUB_ENV"
+          echo "Experimental build identity: $id"
+      - name: UI regressions
+        if: matrix.check == 'ui'
+        working-directory: upstream
+        run: |
+          cargo test --locked -p ferrite-ui
+          cargo test --locked -p ferrite-app
+      - name: Target build and audits
+        if: matrix.check != 'ui'
+        working-directory: upstream
+        run: |
+          if [ "${{ matrix.check }}" = tx ]; then
+            cargo fw --locked --features tx
+          else
+            cargo fw --locked
+          fi
+          python3 tools/slowcheck.py
+          python3 tools/stackcheck.py
+          arm-none-eabi-size target/thumbv7em-none-eabihf/release/ferrite
+          sha256sum target/thumbv7em-none-eabihf/release/ferrite
+      - name: Build and inspect experimental FFW in runner only
+        if: matrix.check != 'ui'
+        working-directory: upstream
+        run: |
+          if [ "${{ matrix.check }}" = tx ]; then
+            sh tools/mkbtf.sh tx
+            file=target/ferrite-tx.ffw
+            decoded=target/ferrite-tx.bin
+          else
+            sh tools/mkbtf.sh
+            file=target/ferrite.ffw
+            decoded=target/ferrite.bin
+          fi
+          python3 ../zlink/baseline/check_experimental_ffw.py . "$file" "${{ matrix.check }}" "$FERRITE_COMMIT" --decoded "$decoded" | tee target/zlink-package-review.json
+          echo '### Experimental package review (not installation approval)' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat target/zlink-package-review.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Scope
+        if: always()
+        run: |
+          echo 'Experimental UI-only derivative. FFW build attempted for offline review only. No signing, firmware upload, publishing, device access or flash.' >> "$GITHUB_STEP_SUMMARY"

@@ -88,6 +88,16 @@ impl<B:Bus>Si<B>{
             .and_then(|_|si_quality(&r,mode==RxMode::Wfm).ok_or(Error::Rejected));
         match result{Ok(q)=>Ok(q),Err(e)=>self.fail(e)}
     }
+    /// Receiver analog output volume (0–63); no external amp control.
+    pub fn volume(&mut self,v:u8)->Result<(),Error<B::Error>>{
+        if !matches!(self.state,State::Powered(_)|State::Tuned(_)){return Err(Error::NotReady);}
+        if v>63{return Err(Error::Rejected);}
+        match self.command(&[0x12,0,0x40,0,0,v],&mut[]){Ok(())=>Ok(()),Err(e)=>self.fail(e)}
+    }
+    pub fn hard_mute(&mut self,on:bool)->Result<(),Error<B::Error>>{
+        if !matches!(self.state,State::Powered(_)|State::Tuned(_)){return Err(Error::NotReady);}
+        match self.command(&[0x12,0,0x40,1,0,if on{3}else{0}],&mut[]){Ok(())=>Ok(()),Err(e)=>self.fail(e)}
+    }
     pub fn power_down(&mut self)->Result<(),Error<B::Error>>{
         if self.state==State::Fault{return Err(Error::Fault);}
         if self.state==State::Off{return Ok(());}
@@ -132,6 +142,15 @@ mod tests{
         let mut s=Si::new(Mock::default());s.power_up(RxMode::Am).unwrap();assert_eq!(s.tune(p(7_100_000,RxMode::Am)),Err(Error::TuneTimeout));
         assert_eq!(s.bus.writes.iter().filter(|c|c[0]==0x14).count(),200);
         assert_eq!(s.quality(),Err(Error::Fault));
+    }
+    #[test]fn volume_and_mute_require_power_and_strict_values(){
+        let mut s=Si::new(Mock{stc:true,..Mock::default()});
+        assert_eq!(s.volume(1),Err(Error::NotReady));
+        s.power_up(RxMode::Am).unwrap();s.hard_mute(true).unwrap();
+        s.volume(31).unwrap();assert_eq!(s.volume(64),Err(Error::Rejected));
+        assert_eq!(s.bus.writes.last().unwrap().as_slice(),[0x12,0,0x40,0,0,31]);
+        s.hard_mute(false).unwrap();
+        assert_eq!(s.bus.writes.last().unwrap().as_slice(),[0x12,0,0x40,1,0,0]);
     }
     #[test]fn mismatched_tune_readback_latches(){
         let mut s=Si::new(Mock{stc:true,bad_freq:true,..Mock::default()});s.power_up(RxMode::Am).unwrap();

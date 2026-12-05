@@ -63,3 +63,22 @@ Both modules use mock buses only, and are not connected to native reset or
 RX controller hardware. A fault latches and attempts best-effort shutdown/reset.
 Seven tests exercise command order, path/mode guards, failures and timeouts.
 No TX, PA enable or physical installation.
+
+## RX operation branch
+
+Added independent audio policy with receiver-specific thresholds, hysteresis,
+open delay, hang, volume and immediate mute on invalid/stale data. Timings
+are caller-supplied sample timestamps, not measured radio latency. Added
+volatile A/B/C RX profile model with distinct WFM; legacy renderer remains
+unchanged. Added one-pass seek and survey execution via the mock RX controller,
+with minimum dwell, hit reporting, cancellation and finite completion. A hit
+leaves the selected receiver active but muted; cancel explicitly isolates it.
+The frequency planner now rejects jumps across the BK frequency gap. No
+physical audio, register interface, BK AM cold-start or TX implementation.
+Seven new tests cover these models; existing scan test extended.
+
+## Staged RX/TX continuation
+
+See [RX_TX_ALPHA.md](RX_TX_ALPHA.md). Restricted wire validation and simulated
+TX interlock added; nine new host tests. RX stays the first hardware milestone.
+No physical transport or TX backend is present; existing TX refusal unchanged.

@@ -1,3 +1,7 @@
+# Current strategy — supersedes independent first-flash path
+
+Use pinned Ferrite v0.9.10 as actual baseline. See [FERRITE_BASELINE.md](docs/FERRITE_BASELINE.md). Independent candidates below are historical research, not planned first installation. No flash or release.
+
 # Z-Link OS RT-950 Pro — handoff for ChatGPT
 
 Status snapshot: 5 December 2026. Project code was at commit `669efe4` when
@@ -131,3 +135,25 @@ See docs/FIRST_DIAGNOSTIC_GATE.md for updated evidence and local verification.
 User requests RX-first development. See docs/RX_ALPHA.md and core RX modules.
 Latest preceding diagnostic CI at 2abb7ff passed. No receiver is connected to
 physical startup. Continue offline; no transmit, flash or private data upload.
+
+## RX operation continuation
+
+PR #1 was merged into main at 5592a94. Further RX operation work is on
+ dev/rx-alpha-operation, with receive-only audio policy, scan execution and
+A/B/C profile models. No physical receiver transport or installation.
+
+## RX/TX staged development
+
+CI for 2292dbc passed (PR #2). User asks to prepare RX and TX, antenna attached.
+Continue offline RX transport and simulated TX interlocks, with RX first and
+manual VHF/UHF FM TX only after independent bench validation. See
+ docs/RX_TX_ALPHA.md. No flashable image or hardware action.
+
+RX/TX foundation b4fef8c CI passed. Added offline BK read-only probe candidate
+and TX calibration evidence checklist; no real radio operation authorized.
+
+Experimental use confirmed; pinned baseline RX/TX target jobs passed. First Z-Link presentation overlay and separate CI workflow added. No package or flash.
+
+Baseline fully passed. Overlay RX/TX passed, three UI regressions corrected; blank logo resource and original FFW packing verification added, candidate files stay in CI only. No flash.
+
+Private local build script added for exact pinned source and UI overlay; no public binary uploads. Package check includes compiled binary match and marker-page guard. No device execution.

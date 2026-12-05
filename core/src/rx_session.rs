@@ -1,0 +1,107 @@
+//! Receive session orchestration; mock backend only. No PTT or TX.
+//! Backend owns board routing and must guarantee bounded operations.
+//! No claim that caller timestamps enforce real hardware watchdog safety.
+use crate::{rx_plan::{Plan,Receiver},rx_audio::{Config,Decision,Gate,Thresholds},rx_controller::Sample};
+#[derive(Clone,Copy,Debug,Eq,PartialEq)]
+pub enum Error<E>{Backend(E),InvalidConfig,Inactive,Fault}
+pub trait Backend {
+    type Error;
+    fn amp(&mut self,on:bool)->Result<(),Self::Error>;
+    fn source_mute(&mut self,on:bool)->Result<(),Self::Error>;
+    fn volume(&mut self,percent:u8)->Result<(),Self::Error>;
+    fn stop_isolate(&mut self)->Result<(),Self::Error>;
+    fn tune_muted(&mut self,plan:Plan)->Result<(),Self::Error>;
+    fn sample(&mut self)->Result<Option<Sample>,Self::Error>;
+}
+pub struct Session<B>{backend:B,gate:Option<Gate>,active:Option<Plan>,audible:bool,volume:u8,fault:bool}
+impl<B:Backend> Session<B>{
+    pub fn new(backend:B)->Self{Self{backend,gate:None,active:None,audible:false,volume:0,fault:false}}
+    fn quiet(&mut self)->Result<(),B::Error>{
+        self.audible=false;
+        let a=self.backend.amp(false);let b=self.backend.source_mute(true);
+        a.and(b)
+    }
+    fn shutdown(&mut self)->Result<(),B::Error>{
+        self.active=None;self.gate=None;
+        let a=self.quiet();let b=self.backend.stop_isolate();a.and(b)
+    }
+    fn fail(&mut self,e:B::Error)->Error<B::Error>{
+        self.fault=true;let _=self.shutdown();Error::Backend(e)
+    }
+    pub fn start(&mut self,p:Plan,cfg:Config,volume:u8)->Result<(),Error<B::Error>>{
+        if self.fault{return Err(Error::Fault);}
+        let compatible=matches!((p.path().receiver(),cfg.thresholds),
+            (Receiver::Si4732,Thresholds::Si{..})|(Receiver::Bk0|Receiver::Bk1,Thresholds::Bk{..}));
+        if !compatible{return Err(Error::InvalidConfig);}
+        let gate=Gate::new(cfg,volume).map_err(|_|Error::InvalidConfig)?;
+        let r=self.shutdown().and_then(|_|self.backend.tune_muted(p)).and_then(|_|self.backend.volume(volume));
+        if let Err(e)=r{return Err(self.fail(e));}
+        self.active=Some(p);self.gate=Some(gate);self.volume=volume;Ok(())
+    }
+    pub fn tick(&mut self,now:u64)->Result<Decision,Error<B::Error>>{
+        if self.fault{return Err(Error::Fault);}
+        if self.active.is_none(){return Err(Error::Inactive);}
+        let s=match self.backend.sample(){Ok(s)=>s,Err(e)=>return Err(self.fail(e))};
+        let Some(g)=self.gate.as_mut()else{return Err(Error::Inactive);};
+        let d=g.update(now,s.map(|s|(now,s)));
+        if d.audible()!=self.audible{
+            let r=if d.audible(){self.backend.source_mute(false).and_then(|_|self.backend.amp(true))}
+                else{self.quiet()};
+            if let Err(e)=r{return Err(self.fail(e));}
+            self.audible=d.audible();
+        }
+        Ok(d)
+    }
+    pub fn set_volume(&mut self,v:u8)->Result<(),Error<B::Error>>{
+        if self.fault{return Err(Error::Fault);}
+        let Some(g)=self.gate.as_mut()else{return Err(Error::Inactive);};
+        g.set_volume(v).map_err(|_|Error::InvalidConfig)?;
+        // Always mute before changing hardware gain. Next valid sample may
+        // reopen; a volume of zero can never leave the amp enabled.
+        if let Err(e)=self.quiet().and_then(|_|self.backend.volume(v)){return Err(self.fail(e));}
+        self.volume=v;Ok(())
+    }
+    pub fn stop(&mut self)->Result<(),Error<B::Error>>{
+        match self.shutdown(){Ok(())=>Ok(()),Err(e)=>Err(self.fail(e))}
+    }
+}
+#[cfg(test)]
+mod tests{
+    extern crate std;
+    use super::*;use std::vec::Vec;
+    use crate::{FrequencyHz,rx_plan::{plan,RxMode},rx_controller::Level};
+    #[derive(Default)]struct Mock{calls:Vec<u8>,missing:bool,fail:u8}
+    impl Mock{fn call(&mut self,n:u8)->Result<(),u8>{self.calls.push(n);if self.fail==n{Err(n)}else{Ok(())}}}
+    impl Backend for Mock{
+        type Error=u8;
+        fn amp(&mut self,on:bool)->Result<(),u8>{self.call(if on{7}else{1})}
+        fn source_mute(&mut self,on:bool)->Result<(),u8>{self.call(if on{2}else{6})}
+        fn volume(&mut self,_:u8)->Result<(),u8>{self.call(5)}
+        fn stop_isolate(&mut self)->Result<(),u8>{self.call(3)}
+        fn tune_muted(&mut self,_:Plan)->Result<(),u8>{self.call(4)}
+        fn sample(&mut self)->Result<Option<Sample>,u8>{self.call(8)?;Ok((!self.missing).then_some(Sample{level:Level::BkHalfDbm(-200),snr_db:None,valid:true}))}
+    }
+    fn p()->Plan{plan(FrequencyHz::new(145_500_000).unwrap(),RxMode::Nfm,false).unwrap()}
+    fn cfg()->Config{Config{thresholds:Thresholds::Bk{open_half_dbm:-220,close_half_dbm:-230},open_ms:20,hang_ms:30,max_age_ms:100}}
+    #[test]fn open_then_fail_closed_on_missing_sample(){
+        let mut s=Session::new(Mock::default());s.start(p(),cfg(),40).unwrap();
+        assert_eq!(s.backend.calls,[1,2,3,4,5]);
+        assert!(!s.tick(0).unwrap().audible());assert!(s.tick(20).unwrap().audible());
+        assert!(s.backend.calls.ends_with(&[6,7]));s.backend.missing=true;
+        assert!(!s.tick(21).unwrap().audible());assert!(s.backend.calls.ends_with(&[1,2]));
+        s.stop().unwrap();assert!(s.backend.calls.ends_with(&[1,2,3]));
+    }
+    #[test]fn retune_and_zero_volume_quiet_first(){
+        let mut s=Session::new(Mock::default());s.start(p(),cfg(),40).unwrap();
+        s.tick(0).unwrap();s.tick(20).unwrap();
+        s.set_volume(0).unwrap();assert!(s.backend.calls.ends_with(&[1,2,5]));
+        assert!(!s.tick(21).unwrap().audible());
+        s.start(p(),cfg(),40).unwrap();assert!(s.backend.calls.ends_with(&[1,2,3,4,5]));
+    }
+    #[test]fn amp_failure_latches_and_attempts_shutdown(){
+        let mut s=Session::new(Mock{fail:7,..Mock::default()});
+        s.start(p(),cfg(),40).unwrap();s.tick(0).unwrap();
+        assert_eq!(s.tick(20),Err(Error::Backend(7)));
+        assert!(s.backend.calls.ends_with(&[1,2,3]));assert_eq!(s.start(p(),cfg(),40),Err(Error::Fault));
+    }
+}
