@@ -17,7 +17,7 @@ impl Lines{
     /// Check the GPIO output latch and mode, not electrical reset voltage.
     fn hold_reset()->bool{
         level(A,1<<6,false);
-        config(A,0xf<<24,2<<24)&&read(A+0x0c)&(1<<6)==0
+        config(A,0xf<<24,2<<24).is_ok()&&read(A+0x0c)&(1<<6)==0
     }
     fn prepare()->Result<Self,()>{
         write(CRM,read(CRM)|(3<<2));
