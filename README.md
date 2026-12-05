@@ -75,4 +75,5 @@ Read the project record before working on a milestone:
 - [Known issues](KNOWN_ISSUES.md)
 - [Roadmap](ROADMAP.md)
 - [Recovery materials inventory](docs/RECOVERY_MATERIALS.md)
+- [Pre-flash readiness](docs/PREFLASH_READINESS.md)
 - [Ferrite recovery and data-preservation audit](docs/FERRITE_RECOVERY_AUDIT.md)

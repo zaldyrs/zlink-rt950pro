@@ -50,6 +50,10 @@ do not guarantee an atomic snapshot or authenticate data; restoration and
 semantic completeness have not been tested. No excluded or failed backup file
 was used, no flash-write request was sent, and the radio connection was closed.
 
+The repository's `tools/verify_partial_snapshot.py` can recheck the expected
+coverage and self-declared hashes and CRCs offline. It neither authenticates
+the file nor verifies the current radio, calibration or a restore.
+
 ### Historical file observations
 
 The user-selected `.fbin` contains a 4 MiB SPI image and passes ZIP CRC plus

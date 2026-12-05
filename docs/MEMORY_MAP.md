@@ -21,3 +21,6 @@ ranges and rejects invalid configuration, protected overlap, out-of-range,
 empty and overflowing requests. This is a host-tested planning primitive: it
 contains no device map, accesses no storage and cannot stop a driver that does
 not enforce it. Reference ranges above are not authorized write permissions.
+The model also validates caller-supplied erase alignment and full-sector spans,
+and rejects page-crossing or oversized program operations. Actual flash geometry,
+driver enforcement and power-loss behavior remain unverified.

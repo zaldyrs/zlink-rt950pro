@@ -5,6 +5,8 @@ stage; no firmware has been imported, built, signed or flashed.
 
 ## Unreleased — backup safety
 
+- Add erase/page geometry checks to the abstract storage guard, a read-only
+  partial snapshot verifier and an evidence-based pre-flash readiness record.
 - Record a fresh, private, read-only partial settings/channel snapshot with CRC
   checks; calibration and a proven restore remain outstanding.
 - Add a host-tested storage-range planning guard and a native-sized simulated

@@ -18,6 +18,58 @@ pub enum GuardError {
     Overflow,
     OutsideAllowed,
     Protected,
+    InvalidGeometry,
+    MisalignedErase,
+    ProgramTooLarge,
+    CrossesProgramPage,
+}
+
+/// Abstract flash geometry supplied by the caller, not a verified device map.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Geometry {
+    erase_size: u32,
+    page_size: u32,
+    max_program: u32,
+}
+
+impl Geometry {
+    pub fn new(erase_size: u32, page_size: u32, max_program: u32) -> Result<Self, GuardError> {
+        if erase_size == 0
+            || page_size == 0
+            || max_program == 0
+            || erase_size % page_size != 0
+            || max_program > page_size
+        {
+            return Err(GuardError::InvalidGeometry);
+        }
+        Ok(Self {
+            erase_size,
+            page_size,
+            max_program,
+        })
+    }
+
+    /// Validate the complete erase extent, not just the first changed byte.
+    pub fn check_erase(&self, guard: &Guard<'_>, start: u32, len: u32) -> Result<(), GuardError> {
+        guard.check(start, len)?;
+        if start % self.erase_size != 0 || len % self.erase_size != 0 {
+            return Err(GuardError::MisalignedErase);
+        }
+        Ok(())
+    }
+
+    /// A single program operation cannot exceed its limit or cross a page.
+    pub fn check_program(&self, guard: &Guard<'_>, start: u32, len: u32) -> Result<(), GuardError> {
+        guard.check(start, len)?;
+        if len > self.max_program {
+            return Err(GuardError::ProgramTooLarge);
+        }
+        // guard.check has already rejected zero length and arithmetic overflow.
+        if start / self.page_size != (start + len - 1) / self.page_size {
+            return Err(GuardError::CrossesProgramPage);
+        }
+        Ok(())
+    }
 }
 
 /// Checks a prospective operation against caller-supplied ranges. A device
@@ -123,5 +175,73 @@ mod tests {
         assert_eq!(guard.check(1, 0), Err(GuardError::EmptySpan));
         assert_eq!(guard.check(u32::MAX - 1, 2), Err(GuardError::Overflow));
         assert_eq!(guard.check(u32::MAX - 1, 1), Ok(()));
+    }
+
+    #[test]
+    fn erase_checks_alignment_and_the_full_protected_extent() {
+        let allowed = [Region {
+            start: 0,
+            end: 0x4000,
+        }];
+        let protected = [Region {
+            start: 0x1000,
+            end: 0x2000,
+        }];
+        let guard = Guard::new(&allowed, &protected).unwrap();
+        let geometry = Geometry::new(0x1000, 0x100, 64).unwrap();
+        assert_eq!(geometry.check_erase(&guard, 0, 0x1000), Ok(()));
+        assert_eq!(
+            geometry.check_erase(&guard, 0, 0x2000),
+            Err(GuardError::Protected)
+        );
+        assert_eq!(
+            geometry.check_erase(&guard, 1, 0x100),
+            Err(GuardError::MisalignedErase)
+        );
+        assert_eq!(
+            geometry.check_erase(&guard, 0x3000, 0x2000),
+            Err(GuardError::OutsideAllowed)
+        );
+        assert_eq!(
+            geometry.check_erase(&guard, 0, 0),
+            Err(GuardError::EmptySpan)
+        );
+    }
+
+    #[test]
+    fn program_respects_page_and_operation_limits() {
+        let allowed = [Region {
+            start: 0,
+            end: 0x4000,
+        }];
+        let protected = [Region {
+            start: 0x1000,
+            end: 0x2000,
+        }];
+        let guard = Guard::new(&allowed, &protected).unwrap();
+        assert_eq!(Geometry::new(0, 256, 64), Err(GuardError::InvalidGeometry));
+        assert_eq!(Geometry::new(4096, 0, 64), Err(GuardError::InvalidGeometry));
+        assert_eq!(
+            Geometry::new(4096, 256, 257),
+            Err(GuardError::InvalidGeometry)
+        );
+        assert_eq!(
+            Geometry::new(4095, 256, 64),
+            Err(GuardError::InvalidGeometry)
+        );
+        let geometry = Geometry::new(4096, 256, 64).unwrap();
+        assert_eq!(geometry.check_program(&guard, 0x00ff, 1), Ok(()));
+        assert_eq!(
+            geometry.check_program(&guard, 0x00ff, 2),
+            Err(GuardError::CrossesProgramPage)
+        );
+        assert_eq!(
+            geometry.check_program(&guard, 0, 65),
+            Err(GuardError::ProgramTooLarge)
+        );
+        assert_eq!(
+            geometry.check_program(&guard, 0x0fff, 2),
+            Err(GuardError::Protected)
+        );
     }
 }
