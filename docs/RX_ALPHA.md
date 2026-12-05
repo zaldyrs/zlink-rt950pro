@@ -42,3 +42,24 @@ clock reversal and backend failure latch a fault and attempt both mute and
 isolation. No audio unmute or TX exists. The timeout depends on bounded
 backend calls and caller-supplied monotonic time; no physical latency proven.
 Four tests exercise the lifecycle and injected failures using mocks.
+
+## Receiver command layers
+
+BK4829: independent mock-backed identity probe, idle power readback, NFM
+frequency and receive-power subset, frequency/power readback and RSSI. The
+NFM path requires caller-supplied evidence that full initialization was
+reviewed; it does not implement cold-start AGC, bandwidth, full mode setup,
+PLL lock detection or AM. No physical backend supplies that evidence.
+
+SI4732: mock-backed reset, FM/AM power-up, revision query, crystal delay,
+CTS polling, STC polling via GET_INT_STATUS, tune-status acknowledgement
+and exact frequency readback, quality sampling and power-down. No SSB
+patch or BFO, no physical I2C or board reset implementation. Poll bounds
+are iteration counts; worst-case duration depends on bounded bus calls.
+Source facts: pinned drivers above and Silicon Labs AN332 command guide
+(https://www.alldatasheet.es/html-pdf/792103/SILABS/AN332/12094/55/AN332.html).
+
+Both modules use mock buses only, and are not connected to native reset or
+RX controller hardware. A fault latches and attempts best-effort shutdown/reset.
+Seven tests exercise command order, path/mode guards, failures and timeouts.
+No TX, PA enable or physical installation.
