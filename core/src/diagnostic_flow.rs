@@ -50,6 +50,14 @@ pub fn run<B: DiagnosticBoard>(board: &mut B, expected: Option<u32>) -> (Outcome
     }
     report.snapshot=board.inputs();
     report.inputs=if report.snapshot.is_some() { Status::Ack } else { Status::Fail };
+    // Recheck the RF-off acknowledgement after the calibration/input
+    // operations, before allowing display work. This is still only a backend
+    // acknowledgement, not a measurement of PA output or electrical safety.
+    if !board.rf_off() {
+        report.rf=Status::Fail;
+        board.fault_inhibit();
+        return (Outcome::PrerequisiteFailed,report);
+    }
     if !board.display(&report) {
         board.fault_inhibit();
         return (Outcome::DisplayFailed,report);
@@ -62,12 +70,15 @@ mod tests {
     use super::*;
     use std::vec::Vec;
     #[derive(Default)]
-    struct Fake { calls:Vec<u8>, fail:u8 }
+    struct Fake { calls:Vec<u8>, fail:u8, fail_second_rf:bool }
     impl Fake {
         fn step(&mut self,n:u8)->bool { self.calls.push(n); self.fail!=n }
     }
     impl DiagnosticBoard for Fake {
-        fn rf_off(&mut self)->bool {self.step(1)}
+        fn rf_off(&mut self)->bool {
+            let second=self.calls.contains(&1);
+            self.step(1) && !(second && self.fail_second_rf)
+        }
         fn prepare(&mut self)->bool {self.step(2)}
         fn calibration(&mut self,_:u32)->bool {self.step(3)}
         fn inputs(&mut self)->Option<u32> {self.step(4).then_some(7)}
@@ -80,11 +91,11 @@ mod tests {
         let (result,r)=run(&mut f,None);
         assert_eq!(result,Outcome::DiagnosticShown);
         assert_eq!(r.calibration,Status::Wait);
-        assert_eq!(f.calls,[1,2,4,5]);
+        assert_eq!(f.calls,[1,2,4,1,5]);
         let mut f=Fake::default();
         let (_,r)=run(&mut f,Some(123));
         assert_eq!(r.calibration,Status::Ack);
-        assert_eq!(f.calls,[1,2,3,4,5]);
+        assert_eq!(f.calls,[1,2,3,4,1,5]);
     }
     #[test]
     fn prerequisites_fail_closed() {
@@ -97,13 +108,21 @@ mod tests {
         }
     }
     #[test]
+    fn lost_rf_off_acknowledgement_blocks_display() {
+        let mut f=Fake{fail_second_rf:true,..Fake::default()};
+        let (result,r)=run(&mut f,Some(123));
+        assert_eq!(result,Outcome::PrerequisiteFailed);
+        assert_eq!(r.rf,Status::Fail);
+        assert_eq!(f.calls,[1,2,3,4,1,6]);
+    }
+    #[test]
     fn cal_and_input_failure_reported_and_display_failure_retries_inhibit() {
         for fail in [3,4,5] {
             let mut f=Fake{fail,..Fake::default()};
             let (result,r)=run(&mut f,Some(123));
             if fail==5 {
                 assert_eq!(result,Outcome::DisplayFailed);
-                assert_eq!(f.calls,[1,2,3,4,5,6]);
+                assert_eq!(f.calls,[1,2,3,4,1,5,6]);
             } else {
                 assert_eq!(result,Outcome::DiagnosticShown);
                 assert_eq!(f.calls,[1,2,3,4,5]);
@@ -118,7 +137,7 @@ mod tests {
 pub fn receiver_status(bk:u32,si:Option<u32>)->[Status;3] {
     if bk & (1<<31)!=0 {return [Status::Fail,Status::Wait,Status::Wait];}
     let flag=|bit|if bk&bit!=0 {Status::Ack}else{Status::Fail};
-    [flag(1),flag(2),match si{None=>Status::Wait,Some(0)=>Status::Ack,Some(_)=>Status::Fail}]
+    [flag(1),flag(2),match (bk,si){(3,Some(0))=>Status::Ack,(3,Some(_))=>Status::Fail,_=>Status::Wait}]
 }
 #[cfg(test)]
 mod receiver_tests {
@@ -127,6 +146,7 @@ mod receiver_tests {
     fn identity_report_distinguishes_unattempted_and_failed() {
         assert_eq!(receiver_status(3,Some(0)),[Status::Ack;3]);
         assert_eq!(receiver_status(1,None),[Status::Ack,Status::Fail,Status::Wait]);
+        assert_eq!(receiver_status(1,Some(0)),[Status::Ack,Status::Fail,Status::Wait]);
         assert_eq!(receiver_status(1<<31,Some(0)),[Status::Fail,Status::Wait,Status::Wait]);
         assert_eq!(receiver_status(3,Some(3)),[Status::Ack,Status::Ack,Status::Fail]);
     }
