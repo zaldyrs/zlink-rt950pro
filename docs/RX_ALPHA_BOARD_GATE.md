@@ -87,3 +87,14 @@ transfer. No full framebuffer. It is unreachable from reset/fault vectors.
 Controller settings, clock upper bound, strobe timing, GPIO readback and
 board electrical behavior require independent review; no panel was operated.
 Both deliberately invalid model tags remain. No flashable BTF is produced.
+
+## Candidate SPI and input logic
+
+The offline ARM ELF retains a bit-banged mode-0 SPI transport with a
+strict read-opcode allowlist, bounded reads and JEDEC probe. It integrates
+calibration capture against a caller-supplied fingerprint; no private data
+is embedded or exported. Timing, alternate-function ownership, fault and
+chip-select behavior require review. The pure input model debounces single
+matrix keys, rejects ambiguous multi-key samples and tracks quadrature cycles.
+No physical keypad scanning or encoder wiring is proven yet. Both invalid
+bootloader tags and unreachable candidate routines remain in place.
