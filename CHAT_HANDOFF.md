@@ -1,3 +1,7 @@
+# Active direction — independent Z-Link OS
+
+See [INDEPENDENT_DIRECTION.md](docs/INDEPENDENT_DIRECTION.md). This supersedes any earlier proposal to reuse Ferrite runtime. No physical flash authorized.
+
 # Z-Link OS RT-950 Pro — handoff for ChatGPT
 
 Status snapshot: 5 December 2026. Project code was at commit `669efe4` when
