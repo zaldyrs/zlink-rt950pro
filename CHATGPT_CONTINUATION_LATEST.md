@@ -29,9 +29,9 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `08cadc2a7c3f2b05d49df37dab8a97f09b00902f`.
-- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47526852759
-  — passed 220 Rust and 40 Python tests, zero failures or skips. Both offline
+- Most recently tested code commit: `841485a39497c962e1d9fc56ae7116ee3125a313`.
+- GitHub push CI: https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47561745790
+  — passed 226 Rust and 40 Python tests, zero failures or skips. Both offline
   ARM variants built and their invalid model tags were verified.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
@@ -119,6 +119,16 @@ external IRQ vectors, actual handler execution or physical fault safety. CI
 reception. No hardware evidence changed.
 
 
-## Verified BK monitoring and pending BK gain batch
+## Verified BK monitoring, gain checks and CI correction
 
-CI 47526852759 passed 220 Rust and 40 Python tests on 08cadc2, including 128 scripted RSSI samples, 768 register checks and 12 mismatch scenarios. Next batch adds restricted REG48 muted gain writes, 20 gain cycles across both chips, mute mismatch and gain readback failure rejection, exhaustive 256-input bench frame validation, invalid-input rejection and ELF symbol verification. New CI pending. Physical output remains disabled; minimum gain is not silence; REG47 mute and amplifier shutdown are separate. A bus fault can prevent chip power-off readback. No physical evidence changed.
+The combined branch includes 128 scripted RSSI samples, 768 register checks,
+12 mismatch scenarios and 20 muted gain cycles across both chips. The BK gain
+exercise is simulated and must keep the amplifier off; minimum gain is not
+silence, and REG47 mute and amplifier shutdown are separate. A bus fault can
+prevent chip power-off readback. There is no physical audio or RF evidence.
+
+CI 47561196064 failed because a test incorrectly treated 99.5 MHz NFM as
+unsupported. The test now uses an unsupported BK HF path and a separate mocked
+regression checks 99.5 MHz NFM routing. CI 47561745790 passed at code commit
+841485a: 226 Rust and 40 Python tests. Both offline ARM variants remain
+non-installable. No radio was contacted or flashed in this iteration.
