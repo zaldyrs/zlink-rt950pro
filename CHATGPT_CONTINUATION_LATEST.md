@@ -125,6 +125,12 @@ frequency/power calibration evidence, and separate controlled RF bench tests.
 GitHub Actions now includes the boot-stop build and linked reset branch
 verification. Local verification accepted the boot-stop ELF and rejected
 the full diagnostic ELF. This is a software check of the linked image.
+The initial workflow passed in GitHub run 47566172388. The verifier now also
+rejects unresolved and indirect branch instructions within its supported
+instruction patterns. Ferrite's startup prepares privileged Thread mode
+before its board hook. That source does not establish the state in which the
+stock bootloader enters the independent Z-Link reset path. Keep this open
+pending device evidence.
 
 The `boot-stop` build option now produces a guarded ARM ELF for offline
 review. Disassembly confirms that reset branches to the debugger-visible

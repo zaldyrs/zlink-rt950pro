@@ -13,7 +13,12 @@ def verify(path):
         ["arm-none-eabi-objdump", "-d", "--disassemble=candidate_native_reset", str(path)],
         text=True,
     )
-    branches = re.findall(r"\s(b[a-z]*)(?:\.[nw])?\s+[0-9a-f]+ <([^>]+)>", reset)
+    # Parse branch instructions even when objdump cannot resolve a symbol.
+    # Otherwise an added indirect branch could disappear from the comparison.
+    branches = re.findall(
+        r"^\s*[0-9a-f]+:\s+(?:[0-9a-f]{4}\s+)+(b|bl|blx|bx|bne|beq|cbz|cbnz)(?:\.[nw])?\s+([^\n]+)",
+        reset, re.MULTILINE,
+    )
     expected = [
         ("bne", "candidate_bad_handoff"),
         ("bne", "candidate_bad_handoff"),
@@ -25,7 +30,11 @@ def verify(path):
         ("b", "candidate_boot_stop"),
         ("b", "candidate_bad_handoff"),
     ]
-    if branches != expected:
+    targets = [
+        (operation, match.group(1) if (match := re.fullmatch(r"[0-9a-f]+ <([^>]+)>", operand.strip())) else None)
+        for operation, operand in branches
+    ]
+    if targets != expected:
         raise ValueError("unexpected linked boot-stop reset control flow")
     stop = subprocess.check_output(
         ["arm-none-eabi-objdump", "-d", "--disassemble=candidate_boot_stop", str(path)],
