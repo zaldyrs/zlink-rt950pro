@@ -87,3 +87,43 @@ fn availability_loss_during_initial_observation_rejects_source(){
         FIX.with(|f|assert_eq!(f.borrow().cycles.len(),1));
     }
 }
+
+
+// Simulated task/feed operations: never touch RF or watchdog registers.
+use zlink_core::runtime_supervisor::{Fault,Supervisor,Task};
+use candidate_cycle_observe::{SupervisedCounter,SupervisedTasks};
+#[derive(Default)]
+struct Tasks { steps: Vec<Task>, feeds: usize, isolated: bool }
+impl SupervisedTasks for Tasks {
+    fn step(&mut self, task:Task)->Result<(),Fault>{self.steps.push(task);Ok(())}
+    fn feed(&mut self)->bool{self.feeds+=1;true}
+    fn isolate(&mut self){self.isolated=true;}
+}
+#[test]
+fn native_counter_drives_simulated_supervisor_across_wrap(){
+    let first=u32::MAX-3999;
+    let cycles:Vec<u32>=(0..=9).map(|n|first.wrapping_add(n*8000)).collect();
+    set(1<<24,1,&cycles);
+    let mut backend=SupervisedCounter::start(Tasks::default(),8_000_000,20_000).unwrap();
+    let mut supervisor=Supervisor::new(0,20,15,Task::Receiver.mask()|Task::Input.mask()|Task::Display.mask()).unwrap();
+    assert_eq!(supervisor.run_cycle(&mut backend),Ok(()));
+    let tasks=backend.into_inner().into_tasks();
+    assert_eq!(tasks.steps,[Task::Receiver,Task::Input,Task::Display]);
+    assert_eq!(tasks.feeds,1);
+    assert!(!tasks.isolated);
+}
+#[test]
+fn native_counter_loss_before_second_task_latches_supervisor_fault(){
+    set(1<<24,1,&[0,8000,16000,24000,32000]);
+    // Initial observation and first three runtime observations succeed;
+    // the next pre-task observation sees disabled trace.
+    FIX.with(|f|f.borrow_mut().demcrs=VecDeque::from([1<<24;8]).into_iter().chain([0,1<<24]).collect());
+    let mut backend=SupervisedCounter::start(Tasks::default(),8_000_000,20_000).unwrap();
+    let mut supervisor=Supervisor::new(0,20,15,Task::Receiver.mask()|Task::Input.mask()).unwrap();
+    assert_eq!(supervisor.run_cycle(&mut backend),Err(Fault::External));
+    assert_eq!(supervisor.run_cycle(&mut backend),Err(Fault::External));
+    let tasks=backend.into_inner().into_tasks();
+    assert_eq!(tasks.steps,[Task::Receiver]);
+    assert_eq!(tasks.feeds,0);
+    assert!(tasks.isolated);
+}
