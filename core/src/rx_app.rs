@@ -200,6 +200,59 @@ impl<B:Backend,T:RxCycleTiming> crate::runtime_supervisor::CycleBackend for Supe
     fn isolate(&mut self){self.receiver.isolate();}
 }
 
+/// Offline input/display boundary. No physical panel or GPIO backend supplied.
+pub trait RxUi {
+    fn input(&mut self)->Result<(u16,bool,bool),crate::runtime_supervisor::Fault>;
+    fn display(&mut self,view:crate::communication_ui::CommView)->Result<(),crate::runtime_supervisor::Fault>;
+    fn blank(&mut self);
+}
+/// Supervised muted RX, keypad, encoder and display exercise.
+pub struct SupervisedUi<B,T,U>{
+    rx:SupervisedRx<B,T>,
+    ui:U,
+    nav:crate::navigation::Navigation,
+    encoder:crate::diagnostic_input::Encoder,
+    step_hz:u32,
+}
+impl<B:Backend,T:RxCycleTiming,U:RxUi> SupervisedUi<B,T,U>{
+    pub fn new(rx:SupervisedRx<B,T>,ui:U,nav:crate::navigation::Navigation,
+        encoder:crate::diagnostic_input::Encoder,step_hz:u32)->Self{
+        Self{rx,ui,nav,encoder,step_hz}
+    }
+}
+impl<B:Backend,T:RxCycleTiming,U:RxUi> crate::runtime_supervisor::CycleBackend for SupervisedUi<B,T,U>{
+    fn now(&mut self)->Result<u64,crate::runtime_supervisor::Fault>{
+        crate::runtime_supervisor::CycleBackend::now(&mut self.rx)
+    }
+    fn step(&mut self,task:crate::runtime_supervisor::Task)->Result<(),crate::runtime_supervisor::Fault>{
+        use crate::runtime_supervisor::{Task,Fault,CycleBackend};
+        if self.rx.receiver.fault{return Err(Fault::External);}
+        match task{
+            Task::Receiver=>self.rx.step(task),
+            Task::Input=>{
+                if self.step_hz==0{return Err(Fault::External);}
+                let (keys,a,b)=self.ui.input()?;
+                if let Some(id)=self.nav.sample(Some(keys)).map_err(|_|Fault::External)?{
+                    if self.rx.active()!=Some(id){self.rx.receiver.select(id)?;}
+                }
+                let direction=self.encoder.sample(a,b);
+                if direction!=0{
+                    let Some(id)=self.rx.active()else{return Err(Fault::External);};
+                    if self.rx.receiver.app.profile(id).volume!=0{return Err(Fault::External);}
+                    self.rx.receiver.app.tune_step(direction,self.step_hz).map_err(|_|Fault::External)?;
+                }
+                Ok(())
+            }
+            Task::Display=>self.ui.display(crate::communication_ui::CommView::capture(&self.rx.receiver.app)),
+        }
+    }
+    fn feed(&mut self)->bool{crate::runtime_supervisor::CycleBackend::feed(&mut self.rx)}
+    fn isolate(&mut self){
+        crate::runtime_supervisor::CycleBackend::isolate(&mut self.rx);
+        self.ui.blank();
+    }
+}
+
 #[cfg(test)]
 mod tests{
     use super::*;
@@ -291,6 +344,34 @@ mod tests{
         let mut s=Supervisor::new(0,20,15,Task::Receiver.mask()|Task::Input.mask()).unwrap();
         assert_eq!(s.run_cycle(&mut rx),Err(Fault::External));
         assert_eq!(rx.active(),None);assert_eq!(rx.timing.feeds,0);
+    }
+    #[derive(Default)]
+    struct UiFake{inputs:usize,frames:usize,blanked:bool,fail_display:bool}
+    impl RxUi for UiFake{
+        fn input(&mut self)->Result<(u16,bool,bool),crate::runtime_supervisor::Fault>{
+            self.inputs+=1;Ok((0,false,false))
+        }
+        fn display(&mut self,_:crate::communication_ui::CommView)->Result<(),crate::runtime_supervisor::Fault>{
+            self.frames+=1;
+            if self.fail_display{Err(crate::runtime_supervisor::Fault::External)}else{Ok(())}
+        }
+        fn blank(&mut self){self.blanked=true;}
+    }
+    #[test]fn supervised_ui_runs_all_tasks_and_blanks_on_display_failure(){
+        use crate::runtime_supervisor::{Supervisor,Task,Fault};
+        let rx=supervised_rx(ProfileId::A,None);
+        let mut ui=SupervisedUi::new(rx,UiFake::default(),
+            crate::navigation::Navigation::new([2,6,10]).unwrap(),
+            crate::diagnostic_input::Encoder::new(false,false),12_500);
+        let mut s=Supervisor::new(0,30,25,Task::Receiver.mask()|Task::Input.mask()|Task::Display.mask()).unwrap();
+        assert_eq!(s.run_cycle(&mut ui),Ok(()));
+        assert_eq!((ui.ui.inputs,ui.ui.frames,ui.rx.timing.feeds),(1,1,1));
+        ui.ui.fail_display=true;
+        assert_eq!(s.run_cycle(&mut ui),Err(Fault::External));
+        assert!(ui.ui.blanked);assert_eq!(ui.rx.active(),None);
+        assert_eq!(ui.rx.timing.feeds,1);
+        assert_eq!(s.run_cycle(&mut ui),Err(Fault::External));
+        assert_eq!((ui.ui.inputs,ui.ui.frames),(2,2));
     }
     #[test]fn triple_watch_cycles_all_profiles_on_weak_signal(){
         let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
