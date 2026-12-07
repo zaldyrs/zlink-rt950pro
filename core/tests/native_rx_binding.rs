@@ -544,3 +544,26 @@ fn native_bk_gain_accepts_nfm_at_fm_broadcast_frequency_in_simulation(){
         assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),1);
         assert!(f.events.contains(&"isolate"));assert!(f.events.contains(&"si_reset"));});
 }
+
+
+#[test]
+fn supervised_native_muted_rx_cycles(){
+    FIX.with(|f|*f.borrow_mut()=Fixture{
+        cycle:(0..15).map(|n|100+n*240_000).collect(),
+        cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+    id_off();id_off();bk_tune_samples(0x03f0,0x00de,2);
+    append(0);id_off();
+    assert_eq!(candidate_rx_session::candidate_supervised_rx_test(240_000_000,500_000,2),2);
+    FIX.with(|f|{
+        let f=f.borrow();
+        assert!(f.bits.is_empty());assert!(f.cycle.is_empty());
+        assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),1);
+        assert!(f.events.contains(&"amp_off"));assert!(f.events.contains(&"isolate"));
+    });
+}
+#[test]
+fn supervised_native_rx_rejects_disabled_counter_before_board_access(){
+    FIX.with(|f|*f.borrow_mut()=Fixture::default());
+    assert_eq!(candidate_rx_session::candidate_supervised_rx_test(240_000_000,500_000,2),1<<31);
+    FIX.with(|f|assert!(f.borrow().events.is_empty()));
+}
