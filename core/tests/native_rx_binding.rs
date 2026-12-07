@@ -567,3 +567,61 @@ fn supervised_native_rx_rejects_disabled_counter_before_board_access(){
     assert_eq!(candidate_rx_session::candidate_supervised_rx_test(240_000_000,500_000,2),1<<31);
     FIX.with(|f|assert!(f.borrow().events.is_empty()));
 }
+
+
+#[test]
+fn supervised_native_si_am_fm(){
+    for mode in [2,3] {
+        FIX.with(|f|*f.borrow_mut()=Fixture{
+            cycle:(0..15).map(|n|100+n*240_000).collect(),
+            cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+        id_off();id_off();id_off();
+        si_read(&[0x80]);si_command(3,&[]);
+        si_command(1,&[0x80,32,0,0,0,0,0,0,0]);
+        si_command(6,&[]);si_command(6,&[]);
+        if mode==2{
+            si_command(5,&[]);si_command(1,&[0x81]);
+            si_command(2,&[0x80,0,0x26,0xde,0,0,0,0]);
+        }else{
+            si_command(6,&[]);si_command(1,&[0x81]);
+            si_command(2,&[0x80,0,0x1b,0xbc,0,0,0,0]);
+        }
+        for _ in 0..2{si_command(2,&[0x80,0,1,0,42,17]);}
+        si_command(1,&[]);
+        assert_eq!(candidate_rx_session::candidate_supervised_rx_mode_test(240_000_000,500_000,2,mode),2);
+        FIX.with(|f|{let f=f.borrow();
+            assert!(f.bits.is_empty());assert!(f.si_bits.is_empty());assert!(f.cycle.is_empty());
+            assert_eq!(f.events.iter().filter(|&&e|e=="connect").count(),1);
+            assert!(f.events.contains(&"amp_off"));assert!(f.events.contains(&"isolate"));
+            assert!(f.events.contains(&"si_reset"));
+        });
+    }
+}
+#[test]
+fn supervised_native_bk_uhf_cycles(){
+    FIX.with(|f|*f.borrow_mut()=Fixture{
+        cycle:(0..15).map(|n|100+n*240_000).collect(),
+        cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+    id_off();id_off();bk_tune_samples(0x77f0,0x0295,2);
+    append(0);id_off();
+    assert_eq!(candidate_rx_session::candidate_supervised_rx_mode_test(240_000_000,500_000,2,1),2);
+    FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());assert!(f.cycle.is_empty());
+        assert!(f.events.contains(&"isolate"));});
+}
+#[test]
+fn supervised_native_rx_counter_fault_before_sample_attempts_cleanup(){
+    for second in [100,1_000_100] {
+        FIX.with(|f|*f.borrow_mut()=Fixture{
+            cycle:VecDeque::from([100,second]),cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+        id_off();id_off();bk_tune_samples(0x03f0,0x00de,0);
+        append(0);id_off();
+        assert_eq!(candidate_rx_session::candidate_supervised_rx_test(240_000_000,500_000,1),1<<31);
+        FIX.with(|f|{let f=f.borrow();
+            assert!(f.bits.is_empty());assert!(f.cycle.is_empty());
+            let connect=f.events.iter().position(|&e|e=="connect").unwrap();
+            assert!(f.events[connect+1..].contains(&"isolate"));
+            assert!(f.events[connect+1..].contains(&"amp_off"));
+            assert!(f.events[connect+1..].contains(&"si_reset"));
+        });
+    }
+}
