@@ -25,6 +25,26 @@ def verify_stackless(disassembly, stage):
             raise ValueError(f"unexpected stack access in {stage}")
 
 
+# GNU objdump emits either one or two halfwords for Thumb instructions.
+# Recognize all condition suffixes, indirect control transfers, and common
+# PC-writing instructions instead of silently ignoring unexpected branches.
+def reset_branches(disassembly):
+    branches = []
+    for line in disassembly.splitlines():
+        match = re.match(r"^\s*[0-9a-f]+:\s+(?:[0-9a-f]{4}\s+)+([a-z][a-z0-9.]*)\s*(.*?)\s*$", line, re.I)
+        if not match:
+            continue
+        mnemonic, operand = match.groups()
+        mnemonic = mnemonic.lower().split(".")[0]
+        operand = operand.split("@")[0].strip()
+        if re.fullmatch(r"b(?:l|lx|x|eq|ne|cs|hs|cc|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?|cbz|cbnz|tbb|tbh|bxj|eret", mnemonic):
+            branches.append((mnemonic, operand))
+        elif (mnemonic.startswith(("it", "svc", "bkpt", "udf", "hvc", "smc"))
+              or re.search(r"\b(?:pc|r15)\b", operand, re.I)
+              and (mnemonic.startswith(("pop", "ldm")) or re.match(r"(?:pc|r15)\s*,", operand, re.I))):
+            raise ValueError("unexpected control transfer in boot-stop reset")
+    return branches
+
 def verify(path):
     inspect(path.read_bytes())
     reset = disassemble(path, "candidate_native_reset")
@@ -40,12 +60,7 @@ def verify(path):
         if f"<{symbol}>:" not in body:
             raise ValueError(f"missing disassembly for {symbol}")
         verify_stackless(body, symbol)
-    # Parse branch instructions even when objdump cannot resolve a symbol.
-    # Otherwise an added indirect branch could disappear from the comparison.
-    branches = re.findall(
-        r"^\s*[0-9a-f]+:\s+(?:[0-9a-f]{4}\s+)+(b|bl|blx|bx|bne|beq|cbz|cbnz)(?:\.[nw])?\s+([^\n]+)",
-        reset, re.MULTILINE,
-    )
+    branches = reset_branches(reset)
     expected = [
         ("bne", "candidate_bad_handoff"),
         ("bne", "candidate_bad_handoff"),
