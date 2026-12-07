@@ -316,6 +316,10 @@ pub extern "C" fn candidate_bk_gain_cycle(hz:u32,percent:u8,cycles:u8)->u32{
 /// observer and cooperative supervisor. No installable entry or WDT writes.
 #[cfg(test)]
 pub(crate) fn candidate_supervised_rx_test(clock:u32,max_gap:u32,count:u8)->u32{
+    candidate_supervised_rx_mode_test(clock,max_gap,count,0)
+}
+#[cfg(test)]
+pub(crate) fn candidate_supervised_rx_mode_test(clock:u32,max_gap:u32,count:u8,mode:u8)->u32{
     use zlink_core::{ProfileId,rx_app::{App,BoundedRxTask,SupervisedRx,RxCycleTiming},
         rx_profiles::{Profiles,RxProfile},runtime_supervisor::{Supervisor,Task,Fault,CycleBackend}};
     struct Timing{source:super::candidate_cycle_observe::CycleSource,feeds:u32}
@@ -323,11 +327,11 @@ pub(crate) fn candidate_supervised_rx_test(clock:u32,max_gap:u32,count:u8)->u32{
         fn now(&mut self)->Result<u64,Fault>{self.source.sample().map_err(|_|Fault::External)}
         fn feed(&mut self)->bool{self.feeds+=1;true}
     }
-    if !(1..=16).contains(&count){return 1<<31;}
+    if !(1..=16).contains(&count)||mode>3{return 1<<31;}
     let Ok(source)=super::candidate_cycle_observe::CycleSource::new(clock,max_gap)else{return 1<<31;};
     let make=|hz,mode|FrequencyHz::new(hz).map(|frequency|RxProfile{frequency,mode,volume:0});
     let (Some(a),Some(b),Some(c))=(make(145_500_000,RxMode::Nfm),
-        make(433_500_000,RxMode::Nfm),make(99_500_000,RxMode::Wfm))else{return 1<<31;};
+        make(433_500_000,RxMode::Nfm),if mode==3{make(7_100_000,RxMode::Am)}else{make(99_500_000,RxMode::Wfm)})else{return 1<<31;};
     let Ok(profiles)=Profiles::new([a,b,c],false)else{return 1<<31;};
     let bk=Config{thresholds:Thresholds::Bk{open_half_dbm:-220,close_half_dbm:-230},
         open_ms:1,hang_ms:1,max_age_ms:2};
@@ -335,7 +339,8 @@ pub(crate) fn candidate_supervised_rx_test(clock:u32,max_gap:u32,count:u8)->u32{
     let Ok(board)=MutedBoard::prepare()else{return 1<<31;};
     let Ok(app)=App::new(profiles,board,bk,si)else{return 1<<31;};
     let mut task=BoundedRxTask::new(app);
-    if task.select(ProfileId::A).is_err(){return 1<<31;}
+    let id=match mode{0=>ProfileId::A,1=>ProfileId::B,_=>ProfileId::C};
+    if task.select(id).is_err(){return 1<<31;}
     let mut rx=SupervisedRx::new(task,Timing{source,feeds:0});
     let mut supervisor=Supervisor::new(0,20,15,Task::Receiver.mask()).unwrap();
     let mut completed=0;
