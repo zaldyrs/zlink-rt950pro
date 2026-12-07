@@ -16,7 +16,7 @@ fn set(demcr:u32,ctrl:u32,cycles:&[u32]){FIX.with(|f|*f.borrow_mut()=Fixture{dem
 fn reads_only_trace_control_and_counter_and_converts_cycles(){
     set(1<<24,1,&[100,8_100,16_100]);
     assert_eq!(candidate_cycle_observe::candidate_cycle_observe(8_000_000,20_000,2),2);
-    FIX.with(|f|assert_eq!(f.borrow().reads,[0xe000_edfc,0xe000_1000,0xe000_1004,0xe000_edfc,0xe000_1000,0xe000_1004,0xe000_edfc,0xe000_1000,0xe000_1004]));
+    FIX.with(|f|assert_eq!(f.borrow().reads,[0xe000_edfc,0xe000_1000,0xe000_1004,0xe000_edfc,0xe000_1000].repeat(3)));
 }
 #[test]
 fn disabled_missing_and_stalled_counters_fail(){
@@ -37,7 +37,7 @@ fn too_large_gap_and_invalid_bounds_are_rejected(){
 #[test]
 fn counter_disable_after_start_latches_fault_and_does_not_resume(){
     set(1<<24,1,&[100,8_100]);
-    FIX.with(|f|f.borrow_mut().ctrls=VecDeque::from([1,0,1]));
+    FIX.with(|f|f.borrow_mut().ctrls=VecDeque::from([1,1,0,1]));
     let mut source=candidate_cycle_observe::CycleSource::new(8_000_000,20_000).unwrap();
     assert_eq!(source.sample(),Err(()));
     assert_eq!(source.sample(),Err(()));
@@ -47,8 +47,43 @@ fn counter_disable_after_start_latches_fault_and_does_not_resume(){
 #[test]
 fn trace_disable_after_start_latches_without_reading_counter(){
     set(1<<24,1,&[100,8_100]);
-    FIX.with(|f|f.borrow_mut().demcrs=VecDeque::from([1<<24,0,1<<24]));
+    FIX.with(|f|f.borrow_mut().demcrs=VecDeque::from([1<<24,1<<24,0,1<<24]));
     let mut source=candidate_cycle_observe::CycleSource::new(8_000_000,20_000).unwrap();
     assert_eq!(source.sample(),Err(()));assert_eq!(source.sample(),Err(()));
     FIX.with(|f|{let f=f.borrow();assert_eq!(f.cycles.len(),1);assert_eq!(f.demcrs.len(),1);});
+}
+
+
+#[test]
+fn availability_loss_after_counter_read_latches_and_never_resumes(){
+    for trace_loss in [true,false] {
+        set(1<<24,1,&[100,8_100,16_100]);
+        FIX.with(|f| {
+            let mut f=f.borrow_mut();
+            if trace_loss {
+                f.demcrs=VecDeque::from([1<<24,1<<24,1<<24,0,1<<24]);
+            } else {
+                f.ctrls=VecDeque::from([1,1,1,0,1]);
+            }
+        });
+        let mut source=candidate_cycle_observe::CycleSource::new(8_000_000,20_000).unwrap();
+        assert_eq!(source.sample(),Err(()));
+        let reads=FIX.with(|f|f.borrow().reads.len());
+        assert_eq!(source.sample(),Err(()));
+        FIX.with(|f|{
+            let f=f.borrow();
+            assert_eq!(f.reads.len(),reads);
+            assert_eq!(f.cycles.len(),1);
+        });
+    }
+}
+
+#[test]
+fn availability_loss_during_initial_observation_rejects_source(){
+    for bad_ctrl in [0,1|(1<<25)] {
+        set(1<<24,1,&[100,8_100]);
+        FIX.with(|f|f.borrow_mut().ctrls=VecDeque::from([1,bad_ctrl]));
+        assert!(candidate_cycle_observe::CycleSource::new(8_000_000,20_000).is_err());
+        FIX.with(|f|assert_eq!(f.borrow().cycles.len(),1));
+    }
 }
