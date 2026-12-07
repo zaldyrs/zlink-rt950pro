@@ -33,6 +33,52 @@ impl RawCycleSource{
     }
 }
 
+/// Abstract task operations for an offline supervised counter exercise.
+/// This interface supplies no hardware watchdog or receiver implementation.
+#[cfg(test)]
+pub(crate) trait SupervisedTasks {
+    fn step(&mut self, task: zlink_core::runtime_supervisor::Task) -> Result<(), zlink_core::runtime_supervisor::Fault>;
+    fn feed(&mut self) -> bool;
+    fn isolate(&mut self);
+}
+
+#[cfg(test)]
+pub(crate) struct SupervisedCounter<T> {
+    raw: RawCycleSource,
+    tasks: T,
+}
+
+#[cfg(test)]
+impl<T: SupervisedTasks> SupervisedCounter<T> {
+    pub(crate) fn start(tasks:T,hz:u32,max_gap:u32)
+        -> Result<zlink_core::runtime_supervisor::CounterCycle<Self>,zlink_core::runtime_supervisor::Fault>
+    {
+        use zlink_core::runtime_supervisor::{CounterCycle,Fault};
+        let mut backend=Self{raw:RawCycleSource::new(),tasks};
+        let first=match backend.raw.sample(){
+            Ok(first)=>first,
+            Err(_)=>{backend.tasks.isolate();return Err(Fault::External);}
+        };
+        // Validate before moving the backend into the adapter, so failed
+        // configuration can still request isolation.
+        if CycleElapsed::new(hz,max_gap,first).is_err(){
+            backend.tasks.isolate();return Err(Fault::External);
+        }
+        CounterCycle::new(backend,hz,max_gap,first).map_err(|_|Fault::External)
+    }
+    pub(crate) fn into_tasks(self)->T{self.tasks}
+}
+
+#[cfg(test)]
+impl<T:SupervisedTasks> zlink_core::runtime_supervisor::CounterBackend for SupervisedCounter<T>{
+    fn counter(&mut self)->Result<u32,zlink_core::runtime_supervisor::Fault>{
+        self.raw.sample().map_err(|_|zlink_core::runtime_supervisor::Fault::External)
+    }
+    fn step(&mut self,task:zlink_core::runtime_supervisor::Task)->Result<(),zlink_core::runtime_supervisor::Fault>{self.tasks.step(task)}
+    fn feed(&mut self)->bool{self.tasks.feed()}
+    fn isolate(&mut self){self.tasks.isolate();}
+}
+
 /// Read-only source. The exact frequency and the maximum permitted observation
 /// gap are caller assumptions; neither is established by this type.
 pub(crate) struct CycleSource{raw:RawCycleSource,elapsed:CycleElapsed,fault:bool}
