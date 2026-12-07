@@ -289,3 +289,8 @@ Push CI [47839736468](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/478
 ## Watchdog verified; clock handoff hardening pending — 2026-12-07
 
 [CI 47840358055](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47840358055) passed for `3ef83c113a0c407b2f038e432226ee072a8ebc7f`, now the latest verified code baseline. Commit `d4780403d6d0c97d963bd1eabc38518e97125ce5` rejects a zero polling budget before register access and rechecks oscillator enable/ready bits after source switch, with two mock regressions. CI run was not yet listed at the first check; verify before promoting. This is not calibrated timing or electrical evidence. No radio access, flash, watchdog activation or TX occurred. Next: check CI and review clock/supervisor integration and startup preconditions; physical gates remain open.
+
+
+## Clock guard verified; counter/supervisor integration pending — 2026-12-07
+
+CI runs [47840680695](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47840680695) and [47840663246](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47840663246) passed for `d4780403d6d0c97d963bd1eabc38518e97125ce5`, the latest verified code baseline. Commit `08eeb36546bdd58a4dc27985af5e2e7631c17877` adds the offline CounterCycle adapter between CycleElapsed and Supervisor with mock tests for wrap, stall and excess gap. No native backend is supplied. Frequency and independent observation bounds are caller assumptions, not measured; counter failures map to latched external faults. Check CI before promoting. Next review timing/backend ownership and startup ordering; no flash, RF, watchdog or calibration changes on hardware.
