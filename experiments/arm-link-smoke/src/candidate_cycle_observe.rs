@@ -9,21 +9,34 @@ fn read(a:usize)->u32{unsafe{core::ptr::read_volatile(a as *const u32)}}
 #[cfg(test)]
 fn read(a:usize)->u32{super::fake_cycle::read(a)}
 
+/// Shared read-only counter boundary for elapsed-time consumers. A loss of
+/// trace or counter availability is latched; no register writes occur.
+struct RawCycleSource{fault:bool}
+impl RawCycleSource{
+    fn new()->Self{Self{fault:false}}
+    fn sample(&mut self)->Result<u32,()>{
+        if self.fault{return Err(());}
+        let trace=read(DEMCR);let ctrl=read(DWT_CTRL);
+        if trace&(1<<24)==0 || ctrl&1==0 || ctrl&(1<<25)!=0{
+            self.fault=true;return Err(());
+        }
+        Ok(read(DWT_CYCCNT))
+    }
+}
+
 /// Read-only source. The exact frequency and the maximum permitted observation
 /// gap are caller assumptions; neither is established by this type.
-pub(crate) struct CycleSource{elapsed:CycleElapsed,fault:bool}
+pub(crate) struct CycleSource{raw:RawCycleSource,elapsed:CycleElapsed,fault:bool}
 impl CycleSource{
     pub(crate) fn new(hz:u32,max_gap:u32)->Result<Self,()>{
-        if read(DEMCR)&(1<<24)==0{return Err(());}
-        let ctrl=read(DWT_CTRL);
-        if ctrl&1==0 || ctrl&(1<<25)!=0{return Err(());}
-        Ok(Self{elapsed:CycleElapsed::new(hz,max_gap,read(DWT_CYCCNT)).map_err(|_|())?,fault:false})
+        let mut raw=RawCycleSource::new();
+        let first=raw.sample()?;
+        Ok(Self{raw,elapsed:CycleElapsed::new(hz,max_gap,first).map_err(|_|())?,fault:false})
     }
     pub(crate) fn sample(&mut self)->Result<u64,()>{
         if self.fault{return Err(());}
-        let trace=read(DEMCR);let ctrl=read(DWT_CTRL);
-        if trace&(1<<24)==0 || ctrl&1==0 || ctrl&(1<<25)!=0{self.fault=true;return Err(());}
-        match self.elapsed.sample(read(DWT_CYCCNT)){Ok(ms)=>Ok(ms),Err(_)=>{self.fault=true;Err(())}}
+        let count=match self.raw.sample(){Ok(count)=>count,Err(_)=>{self.fault=true;return Err(());}};
+        match self.elapsed.sample(count){Ok(ms)=>Ok(ms),Err(_)=>{self.fault=true;Err(())}}
     }
 }
 
