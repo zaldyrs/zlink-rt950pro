@@ -274,3 +274,8 @@ invalid load permissions, alignment, overlapping loads, and mismatched
 section-to-segment file/address mappings. Seven synthetic rejection cases pass.
 This does not prove the target bootloader or handler execution, watchdog, RF or
 physical hardware behavior. The six pre-flash gate groups remain open.
+
+
+## Pending verification — 2026-12-07
+
+Code commit `9195888a0629f0b751a0b9d42c2904309cb0a809` hardens the offline cooperative runtime supervisor: checks supplied time immediately before each task and rejects entry with an outstanding feed permit, latching an external fault and requesting backend isolation. Two regression tests cover a time jump before the second task and an outstanding permit. [Push CI run 47839736468](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47839736468) was in progress when recorded; no new local build or hardware test was performed. Do not promote this commit to the verified baseline until CI results are checked. The prior tested baseline remains `8fb0132`. Next: inspect CI, correct any failures, then review timing and native startup integration. No flash, watchdog register access, RF transmission or calibration changes authorized. Reset-ordering and physical bench gates remain open.
