@@ -15,12 +15,21 @@ struct RawCycleSource{fault:bool}
 impl RawCycleSource{
     fn new()->Self{Self{fault:false}}
     fn sample(&mut self)->Result<u32,()>{
+        self.sample_with(read)
+    }
+    fn sample_with(&mut self,mut read_reg:impl FnMut(usize)->u32)->Result<u32,()>{
         if self.fault{return Err(());}
-        let trace=read(DEMCR);let ctrl=read(DWT_CTRL);
+        let trace=read_reg(DEMCR);let ctrl=read_reg(DWT_CTRL);
         if trace&(1<<24)==0 || ctrl&1==0 || ctrl&(1<<25)!=0{
             self.fault=true;return Err(());
         }
-        Ok(read(DWT_CYCCNT))
+        let count=read_reg(DWT_CYCCNT);
+        // Reject a detectable loss of availability during the observation.
+        let trace=read_reg(DEMCR);let ctrl=read_reg(DWT_CTRL);
+        if trace&(1<<24)==0 || ctrl&1==0 || ctrl&(1<<25)!=0{
+            self.fault=true;return Err(());
+        }
+        Ok(count)
     }
 }
 
