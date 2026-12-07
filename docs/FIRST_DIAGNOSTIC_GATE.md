@@ -131,3 +131,50 @@ execute permission, malformed alignment and overlapping file or address ranges.
 Mutation tests reproduced four prior missed cases, then passed after the fix.
 These checks verify ELF structure only, not the target bootloader's behavior,
 physical execution, stack usage, RF safety or a flashable firmware package.
+
+
+## Consolidated readiness checkpoint — 2026-12-08 (Jakarta)
+
+**Decision: NO-GO for physical flash. Offline evidence complete for the
+listed checks only; not a candidate approval.**
+
+Verified code baseline: `74607320104c40b935e53abe06cd38fdf550f4bb`.
+Both [CI 47932370563](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47932370563)
+and [CI 47932358971](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47932358971)
+completed successfully. The first run's individual job steps were inspected:
+host Rust tests, Python regressions, independent boundary check, ARM check
+and release build, linked reference ELF, RX-only/TX-policy-simulation flavor
+checks, guarded boot-stop build/disassembly/extraction and qualification-report
+generation all succeeded. The qualification-report artifact exists (ID
+16109473309); its contents and exact test totals were not independently read.
+
+| Evidence | Result | Limitation |
+| --- | --- | --- |
+| Guarded boot-stop linked control flow | CI PASS | Static checks, not actual MCU execution |
+| Pre-MSP stackless checks | CI PASS | No maximum stack-depth or exception-frame proof |
+| ELF sections, vector bounds, invalid tags | CI PASS | Reference addresses only |
+| Decoded transfer/erase extent and BTF checks | CI PASS | Synthetic/reference checks; no exact installable artifact |
+| Supervised muted BK VHF/UHF and SI AM/WFM | CI PASS | Host-only simulated buses and clock; not part of boot-stop |
+| Calibration and SPI backups | Historical verification | Private local files not re-read in this review |
+| Official signed fallback restoration | Historical verification | Not recovery from non-booting Z-Link |
+| Bootloader communication | Historical valid reply | Independent entry after failed app not demonstrated |
+| RF, current and stop-state monitoring | Unconfirmed | Requires appropriate monitored bench |
+| Actual watchdog, inherited MCU state | Unknown | No hardware measurements in CI |
+| Specific firmware authorization | Absent | No installable image proposed |
+
+### Remaining work, in priority order
+
+1. Offline: review bounded stack use of the minimal boot-stop call graph,
+   including fault paths; retain invalid tags and exclude RX/UI/audio.
+2. Offline: retain commit-bound build and verification evidence, identify
+   unresolved device assumptions, and prepare a specific package review
+   without producing or authorizing an installable image.
+3. Bench/recovery: confirm appropriate RF dummy load, RF/current monitoring,
+   and a way to distinguish completion/fault stop; establish non-destructive
+   bootloader entry and a recovery procedure independent of application boot.
+4. Only after preconditions: review the exact diagnostic artifact and transfer
+   plan, then obtain separate explicit approval. Measure actual startup,
+   watchdog and RF/current behavior during a controlled first diagnostic.
+
+No serial access, radio writes, option changes, calibration changes, TX,
+or modifications to Ferrite were performed for this checkpoint.
