@@ -4,9 +4,9 @@ use std::{cell::RefCell, collections::VecDeque};
 use zlink_core::bk_rx::Chip;
 
 #[derive(Default)]
-struct Fixture { bits:VecDeque<bool>, si_bits:VecDeque<bool>, input:VecDeque<u32>, cycle:VecDeque<u32>, cycle_demcr:u32, cycle_ctrl:u32, events:Vec<&'static str>, fail_connect:bool, fail_connect_at:Option<usize>, fail_once:Option<&'static str>, fail_bk_at:Option<usize>, bk_reads:usize }
+struct Fixture { bits:VecDeque<bool>, si_bits:VecDeque<bool>, input:VecDeque<u32>, cycle:VecDeque<u32>, cycle_demcr:u32, cycle_ctrl:u32, events:Vec<&'static str>, fail_connect:bool, fail_connect_at:Option<usize>, fail_once:Option<&'static str>, fail_after_connect:Option<&'static str>, fail_bk_at:Option<usize>, bk_reads:usize }
 thread_local! {static FIX:RefCell<Fixture>=RefCell::new(Fixture::default());}
-fn operation(e:&'static str)->bool{FIX.with(|f|{let mut f=f.borrow_mut();f.events.push(e);if f.fail_once==Some(e){f.fail_once=None;false}else{true}})}
+fn operation(e:&'static str)->bool{FIX.with(|f|{let mut f=f.borrow_mut();f.events.push(e);if f.fail_once==Some(e){f.fail_once=None;false}else if f.fail_after_connect==Some(e)&&f.events.contains(&"connect"){f.fail_after_connect=None;false}else{true}})}
 fn append(v:u16){FIX.with(|f|{let word=u32::from(v)<<1;for i in (0..17).rev(){f.borrow_mut().bits.push_back(word&(1<<i)!=0);}});}
 fn id_off(){for word in [0x4829,0x4829,0,0x4829,0x4829,0]{append(word);}}
 
@@ -622,6 +622,27 @@ fn supervised_native_rx_counter_fault_before_sample_attempts_cleanup(){
             assert!(f.events[connect+1..].contains(&"isolate"));
             assert!(f.events[connect+1..].contains(&"amp_off"));
             assert!(f.events[connect+1..].contains(&"si_reset"));
+        });
+    }
+}
+
+
+#[test]
+fn supervised_native_rx_shutdown_failure_is_not_reported_as_success(){
+    for fault in ["isolate","rf_off","si_reset"]{
+        FIX.with(|f|*f.borrow_mut()=Fixture{
+            cycle:(0..8).map(|n|100+n*240_000).collect(),
+            cycle_demcr:1<<24,cycle_ctrl:1,fail_after_connect:Some(fault),..Fixture::default()});
+        id_off();id_off();bk_tune_samples(0x03f0,0x00de,1);
+        append(0);id_off();
+        assert_eq!(candidate_rx_session::candidate_supervised_rx_test(240_000_000,500_000,1),1<<31,"{fault}");
+        FIX.with(|f|{let f=f.borrow();
+            assert!(f.fail_after_connect.is_none());
+            assert!(f.cycle.is_empty());
+            let connect=f.events.iter().position(|&e|e=="connect").unwrap();
+            let tail=&f.events[connect+1..];
+            assert!(tail.contains(&"amp_off"));assert!(tail.contains(&"isolate"));
+            assert!(tail.contains(&"rf_off"));assert!(tail.contains(&"si_reset"));
         });
     }
 }
