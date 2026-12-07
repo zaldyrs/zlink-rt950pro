@@ -129,8 +129,10 @@ impl Supervisor {
 
     fn run_cycle_inner(&mut self, backend: &mut impl CycleBackend) -> Result<(), Fault> {
         self.check(backend.now()?)?;
+        if self.pending { return Err(Fault::External); }
         for task in [Task::Receiver, Task::Input, Task::Display] {
             if self.required & task.mask() != 0 {
+                self.check(backend.now()?)?;
                 backend.step(task)?;
                 self.progress(task, backend.now()?)?;
             }
@@ -176,6 +178,41 @@ mod tests {
             self.feed_succeeds
         }
         fn isolate(&mut self) { self.isolated = true; }
+    }
+
+    #[test]
+    fn outstanding_permit_prevents_new_cooperative_work() {
+        let mut s = supervisor();
+        all(&mut s, 101);
+        assert_eq!(s.poll(101), Decision::FeedPermitted);
+        let mut b = FakeCycle { now: 102, step_time: 1, steps: 0, feeds: 0,
+            isolated: false, feed_succeeds: true };
+        assert_eq!(s.run_cycle(&mut b), Err(Fault::External));
+        assert!(b.isolated);
+        assert_eq!((b.steps, b.feeds), (0, 0));
+        assert_eq!(s.poll(103), Decision::Inhibit(Fault::External));
+    }
+
+    #[test]
+    fn deadline_is_checked_before_starting_each_task() {
+        struct ClockJump { reads: usize, steps: usize, isolated: bool }
+        impl CycleBackend for ClockJump {
+            fn now(&mut self) -> Result<u64, Fault> {
+                self.reads += 1;
+                Ok(if self.reads >= 4 { 111 } else { 100 })
+            }
+            fn step(&mut self, _: Task) -> Result<(), Fault> {
+                self.steps += 1;
+                Ok(())
+            }
+            fn feed(&mut self) -> bool { panic!("unexpected feed") }
+            fn isolate(&mut self) { self.isolated = true; }
+        }
+        let mut s = supervisor();
+        let mut b = ClockJump { reads: 0, steps: 0, isolated: false };
+        assert_eq!(s.run_cycle(&mut b), Err(Fault::TaskStalled(Task::Receiver)));
+        assert_eq!(b.steps, 1);
+        assert!(b.isolated);
     }
 
     #[test]
