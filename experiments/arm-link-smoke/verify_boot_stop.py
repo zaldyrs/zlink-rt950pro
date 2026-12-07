@@ -15,14 +15,21 @@ def disassemble(path, symbol):
 
 
 def verify_stackless(disassembly, stage):
+    count = 0
     for line in disassembly.splitlines():
-        fields = line.split("\t")
-        if len(fields) < 3 or not re.fullmatch(r"[0-9a-f]+:", fields[0].strip()):
+        match = re.match(r"^\s*[0-9a-f]+:\s+(?:[0-9a-f]{4}\s+)+([a-z][a-z0-9.]*)\s*(.*?)\s*$", line, re.I)
+        if not match:
             continue
-        mnemonic = fields[2].split(".")[0].lower()
-        operands = "".join(fields[3:]).split("@")[0].lower()
-        if mnemonic in {"push", "pop", "vpush", "vpop"} or re.search(r"\b(?:sp|r13)\b", operands):
-            raise ValueError(f"unexpected stack access in {stage}")
+        mnemonic, operands = match.groups()
+        mnemonic = mnemonic.lower().split(".")[0]
+        operands = operands.split("@")[0].lower()
+        count += 1
+        if (mnemonic in {"push", "pop", "vpush", "vpop", "rfe", "srs"}
+                or re.search(r"\b(?:sp|r13|msp|psp|msplim|psplim)\b", operands)
+                or mnemonic.startswith(("svc", "bkpt", "udf", "hvc", "smc"))):
+            raise ValueError(f"unexpected stack access or exception instruction in {stage}")
+    if not count:
+        raise ValueError(f"no parsed instructions in {stage}")
 
 
 # GNU objdump emits either one or two halfwords for Thumb instructions.
