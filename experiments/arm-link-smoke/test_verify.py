@@ -107,6 +107,41 @@ class ReferenceLayoutTests(unittest.TestCase):
             with self.subTest(field=field),self.assertRaises(ValueError):self.inspect(bad)
 
 
+class BootStopBranchTests(unittest.TestCase):
+    def test_recognizes_direct_indirect_and_conditional_branches(self):
+        from verify_boot_stop import reset_branches
+        cases = [
+            ("bne.n", "8003100 <candidate_fault_stop>", "bne"),
+            ("bhi.n", "8003100 <candidate_fault_stop>", "bhi"),
+            ("bl", "8003200 <candidate_dma_isolate>", "bl"),
+            ("blx", "r3", "blx"),
+            ("bx", "lr", "bx"),
+            ("cbz", "r0, 8003100", "cbz"),
+            ("tbb", "[r0, r1]", "tbb"),
+        ]
+        for mnemonic, operand, normalized in cases:
+            with self.subTest(mnemonic=mnemonic):
+                self.assertEqual(reset_branches(f" 8003000:\t1234 \t{mnemonic} \t{operand}"), [(normalized, operand)])
+
+    def test_rejects_other_control_transfers(self):
+        from verify_boot_stop import reset_branches
+        for mnemonic, operand in [
+            ("mov", "pc, r0"), ("ldr.w", "pc, [r0]"),
+            ("pop", "{r4, pc}"), ("ldmia", "r0!, {r4, pc}"),
+            ("it", "ne"), ("svc", "0"), ("udf", "0"),
+        ]:
+            with self.subTest(mnemonic=mnemonic), self.assertRaises(ValueError):
+                reset_branches(f" 8003000:\t1234 \t{mnemonic} \t{operand}")
+
+    def test_normal_reset_instructions_are_not_branches(self):
+        from verify_boot_stop import reset_branches
+        self.assertEqual(reset_branches(
+            " 8003000:  4801       ldr r0, [pc, #4]\n"
+            " 8003002:  f380 8808  msr MSP, r0\n"
+            " 8003006:  f3bf 8f6f  isb sy"
+        ), [])
+
+
 from test_preflight_decoded import DecodedPreflightTests
 from test_preflight_btf import BtfPreflightTests
 from test_extract_guarded import GuardedExtractionTests
