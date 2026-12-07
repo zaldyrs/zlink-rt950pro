@@ -170,6 +170,36 @@ impl<B: Backend> BoundedRxTask<B> {
     }
 }
 
+/// Offline timing and feed boundary for a receiver-only supervised cycle.
+/// A successful feed is a caller report, not proof of hardware watchdog service.
+pub trait RxCycleTiming {
+    fn now(&mut self) -> Result<u64, crate::runtime_supervisor::Fault>;
+    fn feed(&mut self) -> bool;
+}
+
+/// Connect the bounded receiver task to the existing cooperative supervisor.
+/// Input and display are intentionally unsupported at this stage.
+pub struct SupervisedRx<B,T> {
+    receiver: BoundedRxTask<B>,
+    timing: T,
+}
+impl<B:Backend,T:RxCycleTiming> SupervisedRx<B,T> {
+    pub fn new(receiver:BoundedRxTask<B>,timing:T)->Self{Self{receiver,timing}}
+    pub fn active(&self)->Option<ProfileId>{self.receiver.active()}
+}
+impl<B:Backend,T:RxCycleTiming> crate::runtime_supervisor::CycleBackend for SupervisedRx<B,T>{
+    fn now(&mut self)->Result<u64,crate::runtime_supervisor::Fault>{self.timing.now()}
+    fn step(&mut self,task:crate::runtime_supervisor::Task)->Result<(),crate::runtime_supervisor::Fault>{
+        use crate::runtime_supervisor::{Task,Fault};
+        if task!=Task::Receiver{return Err(Fault::External);}
+        let now=self.timing.now()?;
+        let timing=&mut self.timing;
+        self.receiver.step(now,||timing.now().ok())
+    }
+    fn feed(&mut self)->bool{self.timing.feed()}
+    fn isolate(&mut self){self.receiver.isolate();}
+}
+
 #[cfg(test)]
 mod tests{
     use super::*;
@@ -220,6 +250,47 @@ mod tests{
         assert_eq!(task.active(),None);
         assert!(task.select(ProfileId::A).is_err());
         assert!(task.step(3,||panic!("latched task sampled")).is_err());
+    }
+    struct RxTiming{now:u64,reads:usize,fail_at:Option<usize>,feeds:usize}
+    impl RxCycleTiming for RxTiming{
+        fn now(&mut self)->Result<u64,crate::runtime_supervisor::Fault>{
+            self.reads+=1;
+            if self.fail_at==Some(self.reads){return Err(crate::runtime_supervisor::Fault::External);}
+            self.now+=1;Ok(self.now)
+        }
+        fn feed(&mut self)->bool{self.feeds+=1;true}
+    }
+    fn supervised_rx(id:ProfileId,fail_at:Option<usize>)->SupervisedRx<Fake,RxTiming>{
+        let mut a=app();a.select(id).unwrap();a.set_volume(0).unwrap();
+        let mut task=BoundedRxTask::new(a);task.select(id).unwrap();
+        SupervisedRx::new(task,RxTiming{now:0,reads:0,fail_at,feeds:0})
+    }
+    #[test]fn supervised_muted_receiver_runs_bk_and_si_cycles(){
+        use crate::runtime_supervisor::{Supervisor,Task};
+        for id in [ProfileId::A,ProfileId::B,ProfileId::C]{
+            let mut rx=supervised_rx(id,None);
+            let mut s=Supervisor::new(0,20,15,Task::Receiver.mask()).unwrap();
+            for _ in 0..3{assert_eq!(s.run_cycle(&mut rx),Ok(()));}
+            assert_eq!(rx.active(),Some(id));assert_eq!(rx.timing.feeds,3);
+        }
+    }
+    #[test]fn supervised_receiver_clock_fault_prevents_feed_and_restart(){
+        use crate::runtime_supervisor::{Supervisor,Task,Fault};
+        for fail_at in [1,2,3,4,5,6]{
+            let mut rx=supervised_rx(ProfileId::A,Some(fail_at));
+            let mut s=Supervisor::new(0,20,15,Task::Receiver.mask()).unwrap();
+            assert_eq!(s.run_cycle(&mut rx),Err(Fault::External));
+            assert_eq!(rx.active(),None);assert_eq!(rx.timing.feeds,0);
+            assert_eq!(s.run_cycle(&mut rx),Err(Fault::External));
+            assert_eq!(rx.timing.feeds,0);
+        }
+    }
+    #[test]fn supervised_receiver_rejects_unsupported_task(){
+        use crate::runtime_supervisor::{Supervisor,Task,Fault};
+        let mut rx=supervised_rx(ProfileId::C,None);
+        let mut s=Supervisor::new(0,20,15,Task::Receiver.mask()|Task::Input.mask()).unwrap();
+        assert_eq!(s.run_cycle(&mut rx),Err(Fault::External));
+        assert_eq!(rx.active(),None);assert_eq!(rx.timing.feeds,0);
     }
     #[test]fn triple_watch_cycles_all_profiles_on_weak_signal(){
         let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
