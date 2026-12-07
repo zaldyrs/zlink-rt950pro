@@ -549,7 +549,7 @@ fn native_bk_gain_accepts_nfm_at_fm_broadcast_frequency_in_simulation(){
 #[test]
 fn supervised_native_muted_rx_cycles(){
     FIX.with(|f|*f.borrow_mut()=Fixture{
-        cycle:(0..15).map(|n|100+n*240_000).collect(),
+        cycle:(0..18).map(|n|100+n*240_000).collect(),
         cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
     id_off();id_off();bk_tune_samples(0x03f0,0x00de,2);
     append(0);id_off();
@@ -573,7 +573,7 @@ fn supervised_native_rx_rejects_disabled_counter_before_board_access(){
 fn supervised_native_si_am_fm(){
     for mode in [2,3] {
         FIX.with(|f|*f.borrow_mut()=Fixture{
-            cycle:(0..15).map(|n|100+n*240_000).collect(),
+            cycle:(0..18).map(|n|100+n*240_000).collect(),
             cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
         id_off();id_off();id_off();
         si_read(&[0x80]);si_command(3,&[]);
@@ -600,7 +600,7 @@ fn supervised_native_si_am_fm(){
 #[test]
 fn supervised_native_bk_uhf_cycles(){
     FIX.with(|f|*f.borrow_mut()=Fixture{
-        cycle:(0..15).map(|n|100+n*240_000).collect(),
+        cycle:(0..18).map(|n|100+n*240_000).collect(),
         cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
     id_off();id_off();bk_tune_samples(0x77f0,0x0295,2);
     append(0);id_off();
@@ -612,7 +612,7 @@ fn supervised_native_bk_uhf_cycles(){
 fn supervised_native_rx_counter_fault_before_sample_attempts_cleanup(){
     for second in [100,1_000_100] {
         FIX.with(|f|*f.borrow_mut()=Fixture{
-            cycle:VecDeque::from([100,second]),cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+            cycle:VecDeque::from([100,240_100,480_100,720_100,if second==100{720_100}else{1_720_100}]),cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
         id_off();id_off();bk_tune_samples(0x03f0,0x00de,0);
         append(0);id_off();
         assert_eq!(candidate_rx_session::candidate_supervised_rx_test(240_000_000,500_000,1),1<<31);
@@ -631,7 +631,7 @@ fn supervised_native_rx_counter_fault_before_sample_attempts_cleanup(){
 fn supervised_native_rx_shutdown_failure_is_not_reported_as_success(){
     for fault in ["isolate","rf_off","si_reset"]{
         FIX.with(|f|*f.borrow_mut()=Fixture{
-            cycle:(0..8).map(|n|100+n*240_000).collect(),
+            cycle:(0..11).map(|n|100+n*240_000).collect(),
             cycle_demcr:1<<24,cycle_ctrl:1,fail_after_connect:Some(fault),..Fixture::default()});
         id_off();id_off();bk_tune_samples(0x03f0,0x00de,1);
         append(0);id_off();
@@ -645,4 +645,32 @@ fn supervised_native_rx_shutdown_failure_is_not_reported_as_success(){
             assert!(tail.contains(&"rf_off"));assert!(tail.contains(&"si_reset"));
         });
     }
+}
+
+
+#[test]
+fn supervised_native_startup_rejects_stall_before_board_access(){
+    FIX.with(|f|*f.borrow_mut()=Fixture{cycle:VecDeque::from([100,100]),
+        cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+    assert_eq!(candidate_rx_session::candidate_supervised_rx_test(240_000_000,500_000,1),1<<31);
+    FIX.with(|f|{let f=f.borrow();assert!(f.events.is_empty());assert!(f.cycle.is_empty());});
+}
+#[test]
+fn supervised_native_startup_rejects_gap_after_prepare_before_tuning(){
+    FIX.with(|f|*f.borrow_mut()=Fixture{cycle:VecDeque::from([100,240_100,1_240_100]),
+        cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+    id_off();id_off();
+    assert_eq!(candidate_rx_session::candidate_supervised_rx_test(240_000_000,500_000,1),1<<31);
+    FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());
+        assert!(!f.events.contains(&"connect"));assert!(f.events.contains(&"isolate"));});
+}
+#[test]
+fn supervised_native_startup_rejects_gap_after_tune(){
+    FIX.with(|f|*f.borrow_mut()=Fixture{cycle:VecDeque::from([100,240_100,480_100,1_480_100]),
+        cycle_demcr:1<<24,cycle_ctrl:1,..Fixture::default()});
+    id_off();id_off();bk_tune_samples(0x03f0,0x00de,0);append(0);id_off();
+    assert_eq!(candidate_rx_session::candidate_supervised_rx_test(240_000_000,500_000,1),1<<31);
+    FIX.with(|f|{let f=f.borrow();assert!(f.bits.is_empty());
+        let connect=f.events.iter().position(|&e|e=="connect").unwrap();
+        assert!(f.events[connect+1..].contains(&"isolate"));});
 }
