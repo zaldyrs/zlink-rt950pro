@@ -164,6 +164,32 @@ class StacklessTests(unittest.TestCase):
                          " 8003002:  4770  bx lr", "test")
 
 
+class StacklessLeafTests(unittest.TestCase):
+    def test_local_branch_and_return(self):
+        from verify_boot_stop import verify_stackless_leaf
+        verify_stackless_leaf(
+            " 8003000:  1234  bne.n 8003000 <helper>\n"
+            " 8003002:  4770  bx lr", "helper", True)
+        verify_stackless_leaf(
+            " 8003000:  e7fe  b.n 8003000 <stop>", "stop", False)
+
+    def test_reject_nonlocal_calls_and_returns(self):
+        from verify_boot_stop import verify_stackless_leaf
+        for instruction in ("bl 8003000 <helper>", "b.n 8004000 <other>",
+                            "bx r0", "blx r3", "bhi.n 8003000 <helper>"):
+            with self.subTest(instruction=instruction), self.assertRaises(ValueError):
+                verify_stackless_leaf(
+                    f" 8003000:  1234  {instruction}\n"
+                    " 8003002:  4770  bx lr", "helper", True)
+        with self.assertRaises(ValueError):
+            verify_stackless_leaf(" 8003000:  4770  bx lr", "stop", False)
+        with self.assertRaises(ValueError):
+            verify_stackless_leaf(" 8003000:  e7fe  b.n 8003000 <helper>", "helper", True)
+        with self.assertRaises(ValueError):
+            verify_stackless_leaf(" 8003000:  4770  bx lr\n"
+                                  " 8003002:  4770  bx lr", "helper", True)
+
+
 from test_preflight_decoded import DecodedPreflightTests
 from test_preflight_btf import BtfPreflightTests
 from test_extract_guarded import GuardedExtractionTests
