@@ -255,6 +255,7 @@ impl<B:Backend,T:RxCycleTiming,U:RxUi> crate::runtime_supervisor::CycleBackend f
 
 #[cfg(test)]
 mod tests{
+    extern crate std;
     use super::*;
     use crate::{FrequencyHz,rx_plan::{Plan,RxMode},rx_controller::{Sample,Level}};
     struct Fake{receiver:Option<Receiver>,amp:bool,weak:bool}
@@ -346,10 +347,11 @@ mod tests{
         assert_eq!(rx.active(),None);assert_eq!(rx.timing.feeds,0);
     }
     #[derive(Default)]
-    struct UiFake{inputs:usize,frames:usize,blanked:bool,fail_display:bool}
+    struct UiFake{inputs:usize,frames:usize,blanked:bool,fail_display:bool,fail_input:bool,script:std::collections::VecDeque<(u16,bool,bool)>}
     impl RxUi for UiFake{
         fn input(&mut self)->Result<(u16,bool,bool),crate::runtime_supervisor::Fault>{
-            self.inputs+=1;Ok((0,false,false))
+            self.inputs+=1;if self.fail_input{return Err(crate::runtime_supervisor::Fault::External);}
+            Ok(self.script.pop_front().unwrap_or((0,false,false)))
         }
         fn display(&mut self,_:crate::communication_ui::CommView)->Result<(),crate::runtime_supervisor::Fault>{
             self.frames+=1;
@@ -372,6 +374,39 @@ mod tests{
         assert_eq!(ui.rx.timing.feeds,1);
         assert_eq!(s.run_cycle(&mut ui),Err(Fault::External));
         assert_eq!((ui.ui.inputs,ui.ui.frames),(2,2));
+    }
+    #[test]fn supervised_ui_selects_profile_and_tunes_one_detent(){
+        use crate::runtime_supervisor::{Supervisor,Task};
+        let mut rx=supervised_rx(ProfileId::A,None);
+        rx.receiver.app.select(ProfileId::B).unwrap();
+        rx.receiver.app.set_volume(0).unwrap();
+        rx.receiver.select(ProfileId::A).unwrap();
+        let script=[(0,false,false),(0,false,false),(0,false,false),
+            (1<<6,false,false),(1<<6,false,false),(1<<6,false,false),
+            (0,false,true),(0,true,true),(0,true,false),(0,false,false)];
+        let mut ui=SupervisedUi::new(rx,UiFake{script:script.into_iter().collect(),..UiFake::default()},
+            crate::navigation::Navigation::new([2,6,10]).unwrap(),
+            crate::diagnostic_input::Encoder::new(false,false),12_500);
+        let mut s=Supervisor::new(0,30,25,Task::Receiver.mask()|Task::Input.mask()|Task::Display.mask()).unwrap();
+        for _ in 0..6{assert_eq!(s.run_cycle(&mut ui),Ok(()));}
+        assert_eq!(ui.rx.active(),Some(ProfileId::B));
+        for _ in 0..4{assert_eq!(s.run_cycle(&mut ui),Ok(()));}
+        assert_eq!(ui.rx.receiver.app.profile(ProfileId::B).frequency.get(),433_512_500);
+        assert_eq!(ui.rx.timing.feeds,10);
+        assert!(!ui.ui.blanked);
+    }
+    #[test]fn supervised_ui_input_fault_prevents_display_and_feed(){
+        use crate::runtime_supervisor::{Supervisor,Task,Fault};
+        let rx=supervised_rx(ProfileId::A,None);
+        let mut ui=SupervisedUi::new(rx,UiFake{fail_input:true,..UiFake::default()},
+            crate::navigation::Navigation::new([2,6,10]).unwrap(),
+            crate::diagnostic_input::Encoder::new(false,false),12_500);
+        let mut s=Supervisor::new(0,30,25,Task::Receiver.mask()|Task::Input.mask()|Task::Display.mask()).unwrap();
+        assert_eq!(s.run_cycle(&mut ui),Err(Fault::External));
+        assert_eq!((ui.ui.inputs,ui.ui.frames,ui.rx.timing.feeds),(1,0,0));
+        assert!(ui.ui.blanked);assert_eq!(ui.rx.active(),None);
+        assert_eq!(s.run_cycle(&mut ui),Err(Fault::External));
+        assert_eq!(ui.ui.inputs,1);
     }
     #[test]fn triple_watch_cycles_all_profiles_on_weak_signal(){
         let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
