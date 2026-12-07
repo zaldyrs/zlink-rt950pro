@@ -151,11 +151,85 @@ impl Supervisor {
     }
 }
 
+/// Offline adapter boundary. A caller must establish the counter frequency,
+/// ownership, and an independent bound on the time between observations.
+/// No physical backend is supplied here.
+pub trait CounterBackend {
+    fn counter(&mut self) -> Result<u32, Fault>;
+    fn step(&mut self, task: Task) -> Result<(), Fault>;
+    fn feed(&mut self) -> bool;
+    fn isolate(&mut self);
+}
+
+/// Translate advancing cycle observations to elapsed milliseconds for the
+/// supervisor. Counter faults are treated as external faults; the supervisor
+/// latches them and requests isolation. This cannot detect missing full wraps.
+pub struct CounterCycle<B> {
+    backend: B,
+    elapsed: crate::cycle_elapsed::CycleElapsed,
+}
+
+impl<B: CounterBackend> CounterCycle<B> {
+    /// The first counter observation and frequency are caller-supplied.
+    /// Initialize the paired Supervisor at elapsed time zero.
+    pub fn new(backend: B, hz: u32, max_gap: u32, first: u32)
+        -> Result<Self, crate::cycle_elapsed::Error>
+    {
+        Ok(Self { backend, elapsed: crate::cycle_elapsed::CycleElapsed::new(hz, max_gap, first)? })
+    }
+    pub fn into_inner(self) -> B { self.backend }
+}
+
+impl<B: CounterBackend> CycleBackend for CounterCycle<B> {
+    fn now(&mut self) -> Result<u64, Fault> {
+        let raw = self.backend.counter()?;
+        self.elapsed.sample(raw).map_err(|_| Fault::External)
+    }
+    fn step(&mut self, task: Task) -> Result<(), Fault> { self.backend.step(task) }
+    fn feed(&mut self) -> bool { self.backend.feed() }
+    fn isolate(&mut self) { self.backend.isolate(); }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     const RX: u8 = Task::Receiver.mask();
     const UI: u8 = Task::Input.mask() | Task::Display.mask();
+
+    struct FakeCounter { raw: u32, advance: u32, steps: usize, feeds: usize, isolated: bool }
+    impl CounterBackend for FakeCounter {
+        fn counter(&mut self) -> Result<u32, Fault> {
+            self.raw = self.raw.wrapping_add(self.advance);
+            Ok(self.raw)
+        }
+        fn step(&mut self, _: Task) -> Result<(), Fault> { self.steps += 1; Ok(()) }
+        fn feed(&mut self) -> bool { self.feeds += 1; true }
+        fn isolate(&mut self) { self.isolated = true; }
+    }
+
+    #[test]
+    fn counter_adapter_runs_supervised_cycle_across_wrap() {
+        let first = u32::MAX - 499;
+        let b = FakeCounter { raw: first, advance: 1000, steps: 0, feeds: 0, isolated: false };
+        let mut c = CounterCycle::new(b, 1_000_000, 5000, first).unwrap();
+        let mut s = Supervisor::new(0, 20, 10, RX | UI).unwrap();
+        assert_eq!(s.run_cycle(&mut c), Ok(()));
+        let b = c.into_inner();
+        assert_eq!((b.steps, b.feeds, b.isolated), (3, 1, false));
+    }
+
+    #[test]
+    fn counter_adapter_latches_stall_or_excess_gap_before_work() {
+        for advance in [0, 5001] {
+            let b = FakeCounter { raw: 0, advance, steps: 0, feeds: 0, isolated: false };
+            let mut c = CounterCycle::new(b, 1_000_000, 5000, 0).unwrap();
+            let mut s = Supervisor::new(0, 20, 10, RX).unwrap();
+            assert_eq!(s.run_cycle(&mut c), Err(Fault::External));
+            assert_eq!(s.run_cycle(&mut c), Err(Fault::External));
+            let b = c.into_inner();
+            assert_eq!((b.steps, b.feeds, b.isolated), (0, 0, true));
+        }
+    }
 
     struct FakeCycle {
         now: u64,
