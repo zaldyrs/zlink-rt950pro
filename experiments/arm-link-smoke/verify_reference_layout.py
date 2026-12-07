@@ -61,12 +61,12 @@ def inspect(data):
     code = payload(b".text", APP+0x800)
     require(sections[b".text"][2] & 4, "code section not executable")
     require(vectors[0] == SP and vectors[1] == entry, "stack/reset mismatch")
-    require(entry & 1 and APP+0x800 <= entry & ~1 < APP+0x800+len(code), "reset outside code")
+    require(entry & 1 and APP+0x800 <= (entry & ~1) and (entry & ~1)+2 <= APP+0x800+len(code), "reset outside code")
     for i, vector in enumerate(vectors[2:], 2):
         if i in (7,8,9,10,13):
             require(vector == 0, "reserved vector nonzero")
         else:
-            require(vector & 1 and APP+0x800 <= vector & ~1 < APP+0x800+len(code), "invalid trap pointer")
+            require(vector & 1 and APP+0x800 <= (vector & ~1) and (vector & ~1)+2 <= APP+0x800+len(code), "invalid trap pointer")
     # Check actual vector targets against defined ELF function symbols.
     syms = sections.get(b".symtab")
     require(syms is not None and syms[9] == 16 and syms[5] % 16 == 0 and syms[6] < shcount, "missing symbol table")
