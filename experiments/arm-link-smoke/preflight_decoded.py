@@ -18,6 +18,8 @@ CORE_RESERVED = (7, 8, 9, 10, 13)
 
 def reference_erase_end(transfer_bytes):
     """Exclusive end under the reference page-erase model."""
+    if type(transfer_bytes) is not int or not 0 < transfer_bytes <= LIMIT or transfer_bytes % BLOCK:
+        raise ValueError("invalid transfer extent")
     end = BASE + ((transfer_bytes + PAGE - 1) // PAGE) * PAGE
     if BASE % PAGE or end > MARKER:
         raise ValueError("erase extent overlaps protected region")
