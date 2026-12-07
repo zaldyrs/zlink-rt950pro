@@ -52,6 +52,23 @@ def reset_branches(disassembly):
             raise ValueError("unexpected control transfer in boot-stop reset")
     return branches
 
+def verify_stackless_leaf(disassembly, stage, returns):
+    """Check explicit stackless leaf control transfers; not exception safety."""
+    verify_stackless(disassembly, stage)
+    branches = reset_branches(disassembly)
+    returns_seen = 0
+    addresses = set(re.findall(r"^\s*([0-9a-f]+):", disassembly, re.M | re.I))
+    for operation, operand in branches:
+        if operation == "bx" and operand.lower() == "lr" and returns:
+            returns_seen += 1
+            continue
+        target = re.fullmatch(r"([0-9a-f]+)(?: <[^>]+>)?", operand, re.I)
+        if operation not in {"b", "beq", "bne"} or not target or target.group(1) not in addresses:
+            raise ValueError(f"unexpected nonlocal control transfer in {stage}")
+    if returns_seen != int(returns):
+        raise ValueError(f"unexpected return count in {stage}")
+
+
 def verify(path):
     inspect(path.read_bytes())
     reset = disassemble(path, "candidate_native_reset")
@@ -66,7 +83,7 @@ def verify(path):
         body = disassemble(path, symbol)
         if f"<{symbol}>:" not in body:
             raise ValueError(f"missing disassembly for {symbol}")
-        verify_stackless(body, symbol)
+        verify_stackless_leaf(body, symbol, returns=symbol == "candidate_dma_isolate")
     branches = reset_branches(reset)
     expected = [
         ("bne", "candidate_bad_handoff"),
