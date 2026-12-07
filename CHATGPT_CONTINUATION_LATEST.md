@@ -304,3 +304,8 @@ CI [47841067060](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47841067
 ## Native counter boundary verified; observation recheck pending — 2026-12-07
 
 CI [47841327944](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47841327944) and [47841314236](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47841314236) passed for `1072d588216bf68256665c32e13fa066c2247a63`, latest verified code baseline. Commit `bbec121861fa2ffba48f61501a5871ab72b840e8` rechecks DWT/trace availability after the raw observation and latches detectable loss; factors the read callback for future fault injection. This cannot detect transient changes between checks or missing wraps. No new dedicated regression test yet; check CI and add targeted fault injection using the existing host harness before native supervisor connection. No hardware actions or new physical evidence. Startup, timing ownership and bench gates remain open.
+
+
+## Native observation regression correction — 2026-12-07
+
+CI runs 47841940019 and 47841926547 failed for `bbec121861fa2ffba48f61501a5871ab72b840e8`; job metadata identifies the Rust workspace test step. Source inspection found stale native counter fixtures expecting three reads per observation rather than five. Commit `bd5bdb50c51ff283251a35d020ab79189f914c5a` updates expected read ordering and scripted pre-read faults, and adds tests for post-read availability loss, latched failure and initial observation rejection. CI for the correction must be checked before promotion; no local execution or hardware tests were performed. Latest verified code remains `1072d588`. Next verify CI and proceed to offline native supervisor integration only if passing. No flash, RF transmission, watchdog activation or calibration changes.
