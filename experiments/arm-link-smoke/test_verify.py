@@ -190,6 +190,40 @@ class StacklessLeafTests(unittest.TestCase):
                                   " 8003002:  4770  bx lr", "helper", True)
 
 
+class StackEvidenceTests(unittest.TestCase):
+    def test_nested_calls_sum_conservative_allocations(self):
+        from stack_evidence import analyze
+        functions = {
+            0x100: ("root", [(0x100, "push", "{r4, lr}"), (0x102, "sub", "sp, #16"),
+                             (0x104, "bl", "200 <child>"), (0x108, "add", "sp, #16"),
+                             (0x10a, "pop", "{r4, pc}")]),
+            0x200: ("child", [(0x200, "push", "{r4, r5, r6, lr}"),
+                              (0x202, "vpush", "{d8-d9}"), (0x206, "vpop", "{d8-d9}"),
+                              (0x20a, "pop", "{r4, r5, r6, pc}")]),
+        }
+        bound, graph = analyze(functions, 0x100)
+        self.assertEqual(bound, 56)
+        self.assertEqual(graph[-1]["callees"], ["child"])
+
+    def test_unknown_dynamic_stack_and_indirect_calls_are_unresolved(self):
+        from stack_evidence import analyze
+        for op, args in [("sub", "sp, r0"), ("mov", "sp, r4"), ("blx", "r3"),
+                         ("str", "r0, [sp, #-4]!"), ("bl", "200 <missing>")]:
+            with self.subTest(op=op, args=args), self.assertRaises(ValueError):
+                analyze({0x100: ("root", [(0x100, op, args)])}, 0x100)
+
+    def test_recursive_or_repeated_allocation_rejected(self):
+        from stack_evidence import analyze
+        for rows in [[(0x100, "bl", "100 <root>")],
+                     [(0x100, "push", "{lr}"), (0x102, "b", "100 <root>")]]:
+            with self.assertRaises(ValueError):
+                analyze({0x100: ("root", rows)}, 0x100)
+
+    def test_exception_frame_reference(self):
+        from stack_evidence import EXCEPTION_FRAME_BYTES
+        self.assertEqual(EXCEPTION_FRAME_BYTES, 32 + 72 + 4)
+
+
 from test_preflight_decoded import DecodedPreflightTests
 from test_preflight_btf import BtfPreflightTests
 from test_extract_guarded import GuardedExtractionTests
