@@ -142,6 +142,28 @@ class BootStopBranchTests(unittest.TestCase):
         ), [])
 
 
+class StacklessTests(unittest.TestCase):
+    def test_stack_pointer_aliases_and_exception_instructions_rejected(self):
+        from verify_boot_stop import verify_stackless
+        for mnemonic, operands in [
+            ("mrs", "r0, MSP"), ("msr", "PSP, r0"),
+            ("ldr.w", "r0, [r13, #4]"), ("stmdb", "sp!, {r4}"),
+            ("push", "{r4}"), ("svc", "0"), ("udf", "0"),
+        ]:
+            with self.subTest(mnemonic=mnemonic, operands=operands), self.assertRaises(ValueError):
+                verify_stackless(f" 8003000:  1234  {mnemonic} {operands}", "test")
+
+    def test_empty_or_unparsed_input_rejected(self):
+        from verify_boot_stop import verify_stackless
+        with self.assertRaises(ValueError):
+            verify_stackless("no instructions", "test")
+
+    def test_normal_stackless_instructions_accepted(self):
+        from verify_boot_stop import verify_stackless
+        verify_stackless(" 8003000:  4801  ldr r0, [pc, #4]\n"
+                         " 8003002:  4770  bx lr", "test")
+
+
 from test_preflight_decoded import DecodedPreflightTests
 from test_preflight_btf import BtfPreflightTests
 from test_extract_guarded import GuardedExtractionTests
