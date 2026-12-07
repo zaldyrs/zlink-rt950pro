@@ -130,6 +130,46 @@ impl<B:Backend> App<B>{
     }
     pub const fn request_transmit(&self)->Result<(),TransmitInhibited>{Err(TransmitInhibited)}
 }
+/// Offline bounded receiver task. Owns the application so a fault cannot
+/// be bypassed by selecting another profile through this wrapper.
+/// No native board, clock, watchdog or continuous loop is supplied.
+pub struct BoundedRxTask<B> {
+    app: App<B>,
+    fault: bool,
+}
+impl<B: Backend> BoundedRxTask<B> {
+    pub fn new(app: App<B>) -> Self { Self { app, fault: false } }
+    pub fn active(&self) -> Option<ProfileId> { self.app.active() }
+    pub fn select(&mut self, id: ProfileId) -> Result<(), crate::runtime_supervisor::Fault> {
+        if self.fault { return Err(crate::runtime_supervisor::Fault::External); }
+        if self.app.profile(id).volume != 0 || self.app.select(id).is_err() {
+            self.isolate();
+            return Err(crate::runtime_supervisor::Fault::External);
+        }
+        Ok(())
+    }
+    /// Run one timed receiver sample; any failure or audible decision in
+    /// this muted exercise latches the wrapper and attempts shutdown.
+    /// Callers must configure zero volume before selecting a profile.
+    pub fn step(&mut self, now: u64, after_read: impl FnOnce()->Option<u64>)
+        -> Result<(), crate::runtime_supervisor::Fault>
+    {
+        use crate::runtime_supervisor::Fault;
+        if self.fault { return Err(Fault::External); }
+        if !matches!(self.app.active(),Some(id) if self.app.profile(id).volume == 0) {
+            self.isolate(); return Err(Fault::External);
+        }
+        match self.app.tick_timed(now,after_read) {
+            Ok(d) if !d.audible() => Ok(()),
+            _ => { self.isolate(); Err(Fault::External) }
+        }
+    }
+    pub fn isolate(&mut self) {
+        self.fault=true;
+        let _=self.app.stop();
+    }
+}
+
 #[cfg(test)]
 mod tests{
     use super::*;
@@ -159,6 +199,27 @@ mod tests{
         let bk=Config{thresholds:Thresholds::Bk{open_half_dbm:-220,close_half_dbm:-230},open_ms:20,hang_ms:30,max_age_ms:100};
         let si=Config{thresholds:Thresholds::Si{open_dbuv:30,close_dbuv:25,min_snr:10},..bk};
         App::new(profiles,Fake{receiver:None,amp:false,weak},bk,si).unwrap()
+    }
+    #[test]fn bounded_rx_refuses_nonzero_volume_and_latches(){
+        let mut task=BoundedRxTask::new(app());
+        assert_eq!(task.select(ProfileId::A),Err(crate::runtime_supervisor::Fault::External));
+        assert_eq!(task.active(),None);
+        assert!(task.select(ProfileId::C).is_err());
+    }
+    #[test]fn bounded_rx_samples_muted_profiles_and_latches_clock_failure(){
+        let mut a=app();
+        for id in [ProfileId::A,ProfileId::C] {
+            a.select(id).unwrap();a.set_volume(0).unwrap();
+        }
+        let mut task=BoundedRxTask::new(a);
+        for id in [ProfileId::A,ProfileId::C] {
+            task.select(id).unwrap();
+            assert_eq!(task.step(0,||Some(1)),Ok(()));
+        }
+        assert!(task.step(2,||None).is_err());
+        assert_eq!(task.active(),None);
+        assert!(task.select(ProfileId::A).is_err());
+        assert!(task.step(3,||panic!("latched task sampled")).is_err());
     }
     #[test]fn triple_watch_cycles_all_profiles_on_weak_signal(){
         let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
