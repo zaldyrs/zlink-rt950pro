@@ -1,7 +1,7 @@
 import hashlib
 import struct
 import unittest
-from preflight_decoded import inspect, BASE, LIMIT, MARKER, CORE_REQUIRED, CORE_RESERVED
+from preflight_decoded import inspect, BASE, LIMIT, MARKER, CORE_REQUIRED, CORE_RESERVED, reference_erase_end, BLOCK, PAGE
 
 class DecodedPreflightTests(unittest.TestCase):
     def fixture(self, size=0x901):
@@ -52,3 +52,15 @@ class DecodedPreflightTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.verify(bytes(b))
         struct.pack_into("<I",b,2*4,(BASE+len(b)-3)|1)
         self.assertTrue(self.verify(bytes(b))["core_exception_vectors_checked"])
+
+    def test_reference_erase_extent_rejects_invalid_sizes(self):
+        for size in (0, -BLOCK, 1, BLOCK+1, LIMIT+BLOCK, True, 1024.0, None):
+            with self.subTest(size=size), self.assertRaises(ValueError):
+                reference_erase_end(size)
+
+    def test_reference_erase_extent_rounds_only_valid_blocks(self):
+        for size, expected in ((BLOCK, BASE+PAGE), (2*BLOCK, BASE+PAGE),
+                               (3*BLOCK, BASE+2*PAGE), (LIMIT-BLOCK, MARKER),
+                               (LIMIT, MARKER)):
+            with self.subTest(size=size):
+                self.assertEqual(reference_erase_end(size), expected)
