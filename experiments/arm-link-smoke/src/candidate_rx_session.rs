@@ -321,7 +321,7 @@ pub(crate) fn candidate_supervised_rx_test(clock:u32,max_gap:u32,count:u8)->u32{
 #[cfg(test)]
 pub(crate) fn candidate_supervised_rx_mode_test(clock:u32,max_gap:u32,count:u8,mode:u8)->u32{
     use zlink_core::{ProfileId,rx_app::{App,BoundedRxTask,SupervisedRx,RxCycleTiming},
-        rx_profiles::{Profiles,RxProfile},runtime_supervisor::{Supervisor,Task,Fault,CycleBackend}};
+        rx_profiles::{Profiles,RxProfile},runtime_supervisor::{Supervisor,Task,Fault}};
     struct Timing{source:super::candidate_cycle_observe::CycleSource,feeds:u32}
     impl RxCycleTiming for Timing{
         fn now(&mut self)->Result<u64,Fault>{self.source.sample().map_err(|_|Fault::External)}
@@ -348,8 +348,7 @@ pub(crate) fn candidate_supervised_rx_mode_test(clock:u32,max_gap:u32,count:u8,m
         if supervisor.run_cycle(&mut rx).is_err(){return 1<<31;}
         completed+=1;
     }
-    // The wrapper's isolation is best effort, so this result counts only
-    // simulated supervisor cycles, not successful physical shutdown.
-    rx.isolate();
-    completed
+    // Count completed cycles only when software shutdown also succeeds.
+    // This is not evidence of physical isolation.
+    if rx.shutdown().is_ok(){completed}else{1<<31}
 }
