@@ -334,3 +334,8 @@ CI [47844516800](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47844516
 ## Supervised UI regression coverage — 2026-12-07
 
 CI [47844817476](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47844817476) passed for `c9bc4d5c734330ce4252d11f546c481e3977dca8`; companion run 47844830205 was still in progress when checked. Commit `cb2e0c7f82aab5a00ec8041931591ac0d7469dab` adds scripted keypad profile selection, encoder detent, and input-failure shutdown regression tests. Verify combined CI before promotion. No native hardware backend or reset connection, no RF, flash or watchdog activation. Next inspect CI and review native startup and bounded runtime integration, preserving physical bench and recovery gates.
+
+
+## UI regressions verified; supervised native BK exercise pending — 2026-12-07
+
+CI [47845058410](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47845058410) and [47845046123](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47845046123) passed for `cb2e0c7f82aab5a00ec8041931591ac0d7469dab`, latest verified code baseline. Commits `f5bee03d3f5d858112443956d7b109efbaf55298` and `989bf1ef5478ee9f87d9e33586152f100fc0707c` add a host-only supervised native muted BK receiver exercise and scripted bus/counter tests, including disabled counter rejection before board access. Watchdog feed is simulated; cleanup is best effort. Check combined CI before promotion. Next extend native supervised SI and timing fault tests, then review startup preconditions. No target reset connection, hardware operation, flash, or RF transmission. Physical safety and recovery gates remain open.
