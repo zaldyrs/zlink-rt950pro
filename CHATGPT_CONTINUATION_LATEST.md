@@ -284,3 +284,8 @@ Code commit `9195888a0629f0b751a0b9d42c2904309cb0a809` hardens the offline coope
 ## Supervisor verified; watchdog observation correction pending — 2026-12-07
 
 Push CI [47839736468](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47839736468) completed successfully for `9195888a0629f0b751a0b9d42c2904309cb0a809`, now the latest verified code baseline. New code commit `3ef83c113a0c407b2f038e432226ee072a8ebc7f` rejects invalid option data in offline watchdog full-reload interval estimates and adds invalid option and reversed frequency range assertions. [CI 47840358055](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47840358055) was queued at recording. Check its result before promoting. No hardware tests, watchdog activation, option writes or RF operations occurred. Startup ordering, actual clock and watchdog ownership, bench and recovery gates remain open. Next review clock handoff and validate observations without inventing board evidence.
+
+
+## Watchdog verified; clock handoff hardening pending — 2026-12-07
+
+[CI 47840358055](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47840358055) passed for `3ef83c113a0c407b2f038e432226ee072a8ebc7f`, now the latest verified code baseline. Commit `d4780403d6d0c97d963bd1eabc38518e97125ce5` rejects a zero polling budget before register access and rechecks oscillator enable/ready bits after source switch, with two mock regressions. CI run was not yet listed at the first check; verify before promoting. This is not calibrated timing or electrical evidence. No radio access, flash, watchdog activation or TX occurred. Next: check CI and review clock/supervisor integration and startup preconditions; physical gates remain open.
