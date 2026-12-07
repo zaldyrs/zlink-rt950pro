@@ -328,7 +328,7 @@ pub(crate) fn candidate_supervised_rx_mode_test(clock:u32,max_gap:u32,count:u8,m
         fn feed(&mut self)->bool{self.feeds+=1;true}
     }
     if !(1..=16).contains(&count)||mode>3{return 1<<31;}
-    let Ok(source)=super::candidate_cycle_observe::CycleSource::new(clock,max_gap)else{return 1<<31;};
+    let Ok(mut source)=super::candidate_cycle_observe::CycleSource::new(clock,max_gap)else{return 1<<31;};
     let make=|hz,mode|FrequencyHz::new(hz).map(|frequency|RxProfile{frequency,mode,volume:0});
     let (Some(a),Some(b),Some(c))=(make(145_500_000,RxMode::Nfm),
         make(433_500_000,RxMode::Nfm),if mode==3{make(7_100_000,RxMode::Am)}else{make(99_500_000,RxMode::Wfm)})else{return 1<<31;};
@@ -336,13 +336,18 @@ pub(crate) fn candidate_supervised_rx_mode_test(clock:u32,max_gap:u32,count:u8,m
     let bk=Config{thresholds:Thresholds::Bk{open_half_dbm:-220,close_half_dbm:-230},
         open_ms:1,hang_ms:1,max_age_ms:2};
     let si=Config{thresholds:Thresholds::Si{open_dbuv:30,close_dbuv:25,min_snr:10},..bk};
-    let Ok(board)=MutedBoard::prepare()else{return 1<<31;};
+    // Require a progressing counter before touching the board, then check
+    // preparation latency before tuning. These are host-only observations.
+    if source.sample().is_err(){return 1<<31;}
+    let Ok(mut board)=MutedBoard::prepare()else{return 1<<31;};
+    if source.sample().is_err(){let _=board.stop_isolate();return 1<<31;}
     let Ok(app)=App::new(profiles,board,bk,si)else{return 1<<31;};
     let mut task=BoundedRxTask::new(app);
     let id=match mode{0=>ProfileId::A,1=>ProfileId::B,_=>ProfileId::C};
     if task.select(id).is_err(){return 1<<31;}
+    let start=match source.sample(){Ok(now)=>now,Err(_)=>{let _=task.shutdown();return 1<<31;}};
     let mut rx=SupervisedRx::new(task,Timing{source,feeds:0});
-    let mut supervisor=Supervisor::new(0,20,15,Task::Receiver.mask()).unwrap();
+    let mut supervisor=Supervisor::new(start,20,15,Task::Receiver.mask()).unwrap();
     let mut completed=0;
     for _ in 0..count{
         if supervisor.run_cycle(&mut rx).is_err(){return 1<<31;}
