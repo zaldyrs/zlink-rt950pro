@@ -79,11 +79,11 @@ def verify(path):
     verify_stackless(before_stack, "reset before MSP initialization")
     if "<candidate_dma_isolate>" not in before_stack or "<candidate_quiesce>" in before_stack or "<candidate_rf_off_mmio>" in before_stack:
         raise ValueError("unexpected call placement before MSP initialization")
-    for symbol in ("candidate_dma_isolate", "candidate_fault_stop"):
+    for symbol in ("candidate_dma_isolate", "candidate_fault_stop", "candidate_quiesce"):
         body = disassemble(path, symbol)
         if f"<{symbol}>:" not in body:
             raise ValueError(f"missing disassembly for {symbol}")
-        verify_stackless_leaf(body, symbol, returns=symbol == "candidate_dma_isolate")
+        verify_stackless_leaf(body, symbol, returns=symbol != "candidate_fault_stop")
     branches = reset_branches(reset)
     expected = [
         ("bne", "candidate_bad_handoff"),
