@@ -164,9 +164,14 @@ impl<B: Backend> BoundedRxTask<B> {
             _ => { self.isolate(); Err(Fault::External) }
         }
     }
-    pub fn isolate(&mut self) {
+    /// Latch the task and report the backend shutdown outcome. Success
+    /// is a software acknowledgement, not proof of electrical isolation.
+    pub fn shutdown(&mut self)->Result<(),Error<B::Error>>{
         self.fault=true;
-        let _=self.app.stop();
+        self.app.stop()
+    }
+    pub fn isolate(&mut self) {
+        let _=self.shutdown();
     }
 }
 
@@ -186,6 +191,7 @@ pub struct SupervisedRx<B,T> {
 impl<B:Backend,T:RxCycleTiming> SupervisedRx<B,T> {
     pub fn new(receiver:BoundedRxTask<B>,timing:T)->Self{Self{receiver,timing}}
     pub fn active(&self)->Option<ProfileId>{self.receiver.active()}
+    pub fn shutdown(&mut self)->Result<(),Error<B::Error>>{self.receiver.shutdown()}
 }
 impl<B:Backend,T:RxCycleTiming> crate::runtime_supervisor::CycleBackend for SupervisedRx<B,T>{
     fn now(&mut self)->Result<u64,crate::runtime_supervisor::Fault>{self.timing.now()}
@@ -407,6 +413,16 @@ mod tests{
         assert!(ui.ui.blanked);assert_eq!(ui.rx.active(),None);
         assert_eq!(s.run_cycle(&mut ui),Err(Fault::External));
         assert_eq!(ui.ui.inputs,1);
+    }
+    #[test]fn explicit_supervised_shutdown_latches_receiver(){
+        use crate::runtime_supervisor::{Supervisor,Task,Fault};
+        let mut rx=supervised_rx(ProfileId::A,None);
+        let mut s=Supervisor::new(0,20,15,Task::Receiver.mask()).unwrap();
+        assert_eq!(s.run_cycle(&mut rx),Ok(()));
+        assert_eq!(rx.shutdown(),Ok(()));
+        assert_eq!(rx.active(),None);
+        assert_eq!(s.run_cycle(&mut rx),Err(Fault::External));
+        assert_eq!(rx.timing.feeds,1);
     }
     #[test]fn triple_watch_cycles_all_profiles_on_weak_signal(){
         let mut a=app_with_signal(true);a.select(ProfileId::A).unwrap();
