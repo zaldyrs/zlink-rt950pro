@@ -329,3 +329,8 @@ CI [47844022688](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47844022
 ## Supervised RX verified; supervised UI adapter pending — 2026-12-07
 
 CI [47844516800](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47844516800) and [47844497856](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47844497856) passed for `068bce7abaca13dc467f3f708a18445aa77ff397`, latest verified code baseline. Commit `c9bc4d5c734330ce4252d11f546c481e3977dca8` introduces an offline SupervisedUi adapter for input, encoder, and CommView display using existing navigation, muted RX task and supervisor. One regression covers task dispatch and display-fault shutdown/blanking. Dedicated key selection, encoder detent and input-fault integration tests are still needed. Verify CI before promotion. No physical backend, native reset wiring, watchdog activation or RF action; startup ordering, timing ownership and bench gates remain open. Next check CI, extend UI fault/selection tests and review native integration.
+
+
+## Supervised UI regression coverage — 2026-12-07
+
+CI [47844817476](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47844817476) passed for `c9bc4d5c734330ce4252d11f546c481e3977dca8`; companion run 47844830205 was still in progress when checked. Commit `cb2e0c7f82aab5a00ec8041931591ac0d7469dab` adds scripted keypad profile selection, encoder detent, and input-failure shutdown regression tests. Verify combined CI before promotion. No native hardware backend or reset connection, no RF, flash or watchdog activation. Next inspect CI and review native startup and bounded runtime integration, preserving physical bench and recovery gates.
