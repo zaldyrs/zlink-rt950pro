@@ -178,3 +178,40 @@ generation all succeeded. The qualification-report artifact exists (ID
 
 No serial access, radio writes, option changes, calibration changes, TX,
 or modifications to Ferrite were performed for this checkpoint.
+
+
+## Compiled stack evidence group — 2026-12-08 (Jakarta)
+
+Previous verified baseline: `15a1e7775d6628937e5a111dc8c2437dfece3687`.
+[CI 47933831506](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47933831506)
+and [CI 47933811891](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47933811891)
+passed, including stackless DMA, fault stop and interrupt-quiescence checks.
+
+The RF-inhibit source graph is candidate_rf_off_mmio -> reference_rf_off ->
+update/low -> RestrictedRegisters read/write -> volatile register access.
+Compiler inlining may change the linked graph. The new stack_evidence.py
+uses the actual guarded ELF disassembly, traverses direct linked callees,
+sums recognized static allocations conservatively and reports unresolved
+forms rather than inventing a number. It is an initial model, not a complete
+instruction-level proof: conditional instructions, stack balance, register
+aliasing, fallthrough, asynchronous exceptions, actual RAM ownership and
+inherited hardware state require further review. A bounded_under_model
+result is not an independently certified maximum.
+
+Reference single Cortex-M4F extended exception frame: 32-byte basic frame +
+72-byte FP extension + up to 4-byte alignment = 108 bytes. This is not a
+nested exception bound or evidence that the device uses this frame. The
+pre-MSP exception path remains particularly unresolved.
+
+CI now runs the stack evidence generator on the existing invalid-tagged
+boot-stop ELF and retains diagnostic-stack-evidence.json alongside the
+qualification report. The evidence includes commit and ELF SHA-256, linked
+graph or unresolved reason, single-frame allowance and explicit no-go.
+An unresolved analysis can still produce a report; green CI alone does not
+establish a numeric stack bound. Inspect the actual report before promoting
+any stack claim. New combined CI and its compiled report are pending at
+this checkpoint.
+
+No target assembly changes, installable package, hardware access, watchdog
+activation, TX, option/calibration writes or Ferrite modifications. The first
+diagnostic flash gate remains BLOCKED.
