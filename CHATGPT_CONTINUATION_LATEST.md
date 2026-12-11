@@ -463,3 +463,7 @@ Operator output confirms historical SPI A/B each 4 MiB and SHA-256 equality, mar
 ## Corrected offline recovery verification — 2026-12-12
 
 Operator output confirms both historical layout header SHA-256 values match original capture report; raw 4096-byte calibration sector CRC matches recorded original calibration CRC. Previous failure was a comparison of different CRC domains, not demonstrated corruption. Local reference and recovery public-key payloads match; missing key restored locally. Signed Ferrite 0.9.10 TX recovery build b5fd2a7 passed FFW check and offline flash dry-run with historical SPI backup and marker. No radio writes. Local key consistency is not independent trust-anchor authentication. Current radio backup applicability, independent nonbooting recovery, RF/current bench, watchdog/handoff, exact installable independent diagnostic and explicit authorization remain outstanding. Release NO-GO. Private hashes and identifiers omitted.
+
+## Operator hardware readiness — 2026-12-12
+
+Current operator declaration: multimeter or battery current monitor confirmed; rated 50-ohm dummy load, RF power meter, current-limited PSU, debugger or verified diagnostic observation, and independent side-button bootloader recovery not confirmed. This supersedes earlier readiness assumptions. Continue offline independent development and prepare read-only recovery qualification; no flash, TX, erase or reboot authorization. Release NO-GO.
