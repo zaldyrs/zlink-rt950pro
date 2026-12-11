@@ -455,3 +455,7 @@ Next operator action: disconnect TYT, connect RT-950 Pro, and run the read-only 
 ## Live read-only preflight — 2026-12-12
 
 Operator supplied successful CH340 enumeration (COM15, 1A86:7523), serial open at 115200 and Ferrite Link hello/info/status responses. Firmware reports v0.9.10 TX, protocol 1, payload 240, 9 channels, 3 zones, 2 presets, settings 425 bytes, region 8; status not keyed, remote PTT inactive, crossband disabled. Private identifiers omitted. No write or reboot performed. Backup applicability, independent recovery, monitored RF/current bench, watchdog and exact installable diagnostic remain pending. Release NO-GO.
+
+## Offline recovery revalidation — 2026-12-12
+
+Operator output confirms historical SPI A/B each 4 MiB and SHA-256 equality, marker length 16 and layout header length 4096. Header CRC comparison against previously assumed expected value failed; reconcile original capture report and independent copies locally, without changing expected values merely to pass. Recovery FFW signature check and offline flash dry-run blocked by missing trusted minisign.pub. Interactive PowerShell continued after exceptions, so printed PASS banners are invalid. No radio writes performed. Release NO-GO; private backup hashes and identifiers omitted.
