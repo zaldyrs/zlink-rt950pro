@@ -91,7 +91,7 @@ def analyze(functions, root):
         addresses = {a for a, _, _ in rows}
         saves, edges, back, aliases = [], set(), [], []
         for i, (a, op, args) in enumerate(rows):
-            alias = re.fullmatch(r"(r\\d+|fp|ip|lr),\\s*sp(?:,\\s*#(?:0x[0-9a-f]+|\\d+))?", args)
+            alias = re.fullmatch(r"(r\d+|fp|ip|lr),\s*sp(?:,\s*#(?:0x[0-9a-f]+|\d+))?", args)
             if op in ("mov", "add") and alias:
                 aliases.append((a, alias[1]))
             n = allocation(op, args)
@@ -113,7 +113,7 @@ def analyze(functions, root):
                                        "ldmia", "ldmfd", "msr", "cps", "cpsid", "cpsie",
                                        "tbb", "tbh", "bx", "bl", "blx", "bxj")
                             or BRANCH.fullmatch(bop) or bop in ("cbz", "cbnz")
-                            or re.search(r"\\b(?:sp|r13|msp|psp|pc|r15)\\b", barg)):
+                            or re.search(r"\b(?:sp|r13|msp|psp|pc|r15)\b", barg)):
                         raise ValueError("untracked conditional stack/control operation in " + name)
                 continue
             if op in ("msr", "cps", "cpsid", "cpsie"):
@@ -146,7 +146,7 @@ def analyze(functions, root):
             for pos, other_op, other_args in rows:
                 if pos == source:
                     continue
-                if not re.search(rf"\\b{re.escape(reg)}\\b", other_args):
+                if not re.search(rf"\b{re.escape(reg)}\b", other_args):
                     continue
                 if other_op in ("push", "pop", "vpush", "vpop"):
                     continue
