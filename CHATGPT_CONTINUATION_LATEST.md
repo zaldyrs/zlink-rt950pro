@@ -1,6 +1,6 @@
 # Z-Link OS RT-950 Pro — latest normal-chat handoff
 
-Updated: 2026-12-06 (Asia/Jakarta).
+Updated: 2026-12-11 (Asia/Jakarta).
 
 This is the current handoff for continuing in ordinary ChatGPT. Git history
 preserves older revisions of this file. At the end of each future development
@@ -29,10 +29,12 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `8fb0132`.
-- [GitHub push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47570159388)
-  passed the independent-core workflow with the startup stack checks. The guarded ARM
-  diagnostic also passed local disassembly and package checks.
+- Most recently tested code commit before this iteration: `8adf220ac678417082f52ab36c04dda74441a033`.
+- [GitHub push CI 48792949417](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48792949417)
+  and [PR CI 48792956849](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48792956849)
+  passed. These are offline software/ARM checks, not radio tests.
+- A subsequent stack-analyzer regression change may be newer than this baseline;
+  check its own CI before promoting it.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
   does not itself prove that later code was tested.
@@ -389,3 +391,36 @@ Both CI runs [47934824482](https://github.com/zaldyrs/zlink-rt950pro/actions/run
 ## User-confirmed bench preparation — 2026-12-08 Jakarta
 
 Operator confirms USB programming connection, official Ferrite recovery firmware, fresh verified SPI/calibration backups, current monitoring or current-limited supply, debugger or verified diagnostic observation, and recovery independent of application boot. These are operator declarations, not independently reproduced bench results. Rated 50-ohm dummy load and RF power meter remain unconfirmed. Record actual recovery mechanism, current monitoring setup and debugger observation before release. Non-destructive preflight only; no reboot, erase, write, model-tag modification or TX authorized. Latest verified software baseline 2ce2574. Guarded diagnostic remains non-installable; release NO-GO pending RF bench and outstanding stack/handoff review and exact image approval.
+
+## Guarded stack model follow-up — 2026-12-11 (Jakarta)
+
+Review of the real guarded ELF disassembly in CI revealed a compiler-generated
+`add r7, sp, #12` frame-pointer setup and register-only Thumb IT blocks.
+An initial fail-closed parser change exposed these as unresolved rather than
+silently trusting the previous 48-byte number. The parser now checks that any
+SP-derived alias has **no uses** outside saving/restoring its register, and
+that all predicated IT instructions contain no stack/control operation.
+Negative below-SP accesses, CPU special-register writes and predicated
+push/pop are rejected as unmodelled. Synthetic regression tests cover those
+rejections and safe unused frame aliases.
+
+Code commit `8adf220a` passed push CI 48792949417 and PR CI 48792956849:
+215 core Rust tests, 9 native tests, 42 ARM experiment host tests,
+1 additional library test, and 51 Python experiment tests (plus the other
+Python checks). Linked stack evidence again reported
+`bounded_under_model`: 48 bytes (32-byte root + 16-byte callee);
+a single illustrative 108-byte extended exception frame yields 156 bytes.
+This is **not** a proved maximum: alias liveness is conservative and limited,
+full path-sensitive stack balance, nested exceptions, pre-MSP safety, RAM
+ownership, hardware handoff, watchdog and physical RF levels remain unresolved.
+
+The follow-up predicated-transfer regression changes have not yet been
+promoted; check the CI on the new commit. No diagnostic image is installable,
+model tags are still deliberately invalid, and no radio, private backup or
+Ferrite source was modified. First diagnostic flash remains **NO-GO**.
+
+Physical blockers remain independent non-booting-app recovery verification,
+rated 50-ohm dummy load, calibrated RF power measurement, actual monitoring
+of startup/fault states, precise MCU/watchdog handoff, reviewed exact package
+and explicit authorization. The current COM13 TYT USB endpoint is not the
+Radtel CH340 VID:PID 1A86:7523; do not infer a Radtel port from COM number.

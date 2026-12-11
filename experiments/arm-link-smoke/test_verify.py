@@ -230,6 +230,9 @@ class StackEvidenceTests(unittest.TestCase):
             [("it", "eq")],
             [("msr", "control, r0")],
             [("cpsie", "i")],
+            [("pusheq", "{r4}")],
+            [("popne", "{r4, pc}")],
+            [("stmdbne", "sp!, {r4}")],
         ]
         for instructions in cases:
             rows = [(0x100 + 2 * i, op, args) for i, (op, args) in enumerate(instructions)]

@@ -220,3 +220,16 @@ diagnostic flash gate remains BLOCKED.
 ## Five-step stack evidence closure and diagnostic flash preflight — 2026-12-08 Jakarta
 
 Both CI runs [47934824482](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47934824482) and [47934811254](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/47934811254) passed for `2ce2574fc1baf405c41d4361d29f5f39ab3f5300`. Actual job 147032524769 logs inspected: static_status bounded_under_model, root allocation 32 B, linked RestrictedRegisters::write allocation 16 B, cumulative model bound 48 B; one extended exception allowance 108 B, combined 156 B. This is not a proof of stack balance, nested exception bound, pre-MSP exception safety, physical RAM ownership or electrical safety. ELF SHA256 41bbcde013992199ceb14035174592120ea5ee8c9f1e3f4b14fefac7b01619bc. Guarded extraction 3796 B, hypothetical padded size 4096 B / four 1 KiB blocks, application 0x08003000 through exclusive 0x08004000 under reference geometry, below marker 0x080f0000. Decoded SHA256 fa2cbd6cca238b5ec7098c24bca1aa5c47cf1fc23ddbfc817b21c072170807d4. Invalid tags preserved; no installable artifact. All five offline evidence tasks now have actual results under the stated model. No-go remains: independent review of stack model and board/handoff, non-booting recovery, appropriate monitored RF/current bench and stop-state observation, actual watchdog state, exact installable artifact preflight and specific authorization. User requests progress toward flashing; this is not exact-image approval. Next actionable step: confirm bench and recovery prerequisites; no flash or TX, no model-tag changes, no private backup or Ferrite modifications.
+
+## Guarded stack evidence review — 2026-12-11 (Jakarta)
+
+Two CI runs for source `8adf220a` passed (push 48792949417,
+PR 48792956849). The ARM disassembly contains an unused register-based
+frame-pointer alias (`add r7, sp, #12`) and register-only Thumb IT blocks;
+the strengthened offline analyzer recognizes those narrowly, while rejecting
+alias dereference, below-SP access, predicated stack save/restore and
+unmodelled CPU state changes. The linked graph still reports 48 bytes under
+this limited static allocation model, with an illustrative 108-byte single
+extended exception allowance. This does **not** close exception nesting,
+stack balance, bootloader handoff, watchdog, or the electrical RF safety gate.
+The diagnostic and web flasher remain non-installable/disabled.

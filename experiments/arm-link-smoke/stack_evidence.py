@@ -36,6 +36,10 @@ def parse(text):
 
 
 def allocation(op, args):
+    # Conditionalized stack instructions cannot be counted as one unconditional
+    # allocation. Their path-dependent balance is outside this static model.
+    if re.fullmatch(r"(?:v?push|v?pop|stmdb|stmfd|ldmia|ldmfd)(?:eq|ne|cs|hs|cc|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le)", op):
+        raise ValueError("untracked predicated stack transfer: " + op)
     # Register-list count: objdump normally expands ranges; support both.
     if op in ("push", "vpush") or (op in ("stmdb", "stmfd") and args.startswith("sp!")):
         regs = re.search(r"\{([^}]+)\}", args)
