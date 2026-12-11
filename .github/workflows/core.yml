@@ -43,6 +43,8 @@ jobs:
           elf=target/boot-stop/thumbv7em-none-eabihf/release/zlink-reference-layout
           python3 -B experiments/arm-link-smoke/verify_boot_stop.py "$elf"
           python3 -B experiments/arm-link-smoke/stack_evidence.py "$elf" --sha "$GITHUB_SHA" --output diagnostic-stack-evidence.json
+          # Offline audit trail for unexpected compiler frame-pointer aliases.
+          arm-none-eabi-objdump -d --disassemble=candidate_rf_off_mmio "$elf"
           python3 -B experiments/arm-link-smoke/extract_guarded.py "$elf"
           python3 -B experiments/arm-link-smoke/verify_tx_policy_flavor.py "$elf" --expect absent
       - name: Generate machine-readable software qualification
