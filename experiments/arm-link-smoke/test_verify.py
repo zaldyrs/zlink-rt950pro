@@ -219,6 +219,34 @@ class StackEvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 analyze({0x100: ("root", rows)}, 0x100)
 
+    def test_untracked_frame_alias_and_cpu_state_do_not_receive_a_bound(self):
+        from stack_evidence import analyze
+        cases = [
+            ("mov", "r7, sp"),
+            ("add", "r7, sp, #4"),
+            ("str", "r0, [sp, #-4]"),
+            ("it", "eq"),
+            ("itt", "eq"),
+            ("msr", "control, r0"),
+            ("cpsie", "i"),
+        ]
+        for op, args in cases:
+            with self.subTest(op=op, args=args), self.assertRaises(ValueError):
+                analyze({0x100: ("root", [(0x100, op, args)])}, 0x100)
+
+    def test_conventional_frame_load_and_explicit_return_still_supported(self):
+        from stack_evidence import analyze
+        functions = {0x100: ("root", [
+            (0x100, "push", "{r4, lr}"),
+            (0x102, "sub", "sp, #16"),
+            (0x104, "str", "r0, [sp, #4]"),
+            (0x106, "ldr", "r0, [sp, #4]"),
+            (0x108, "add", "sp, #16"),
+            (0x10a, "pop", "{r4, pc}"),
+        ])}
+        bound, _ = analyze(functions, 0x100)
+        self.assertEqual(bound, 24)
+
     def test_exception_frame_reference(self):
         from stack_evidence import EXCEPTION_FRAME_BYTES
         self.assertEqual(EXCEPTION_FRAME_BYTES, 32 + 72 + 4)

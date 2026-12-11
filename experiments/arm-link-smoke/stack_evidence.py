@@ -67,7 +67,9 @@ def allocation(op, args):
     # a frame address. Reject dynamic adjustment, aliases and unknown forms.
     if re.search(r"\b(?:sp|r13|msp|psp|msplim|psplim)\b", args):
         if re.fullmatch(r"(?:r\d+|fp|ip|lr),\s*sp(?:,\s*#(?:0x[0-9a-f]+|\d+))?", args) and op in ("mov", "add"):
-            return 0
+            # Subsequent indirect frame access through the alias is not tracked.
+            # Report unresolved rather than publishing an incomplete bound.
+            raise ValueError("untracked stack-pointer alias: " + op + " " + args)
         if op in ("ldr", "str", "ldrb", "strb", "ldrh", "strh", "ldrd", "strd", "vldr", "vstr") and re.search(r"\[sp(?:,\s*#[+-]?(?:0x[0-9a-f]+|\d+))?\]$", args) and not args.startswith("sp,"):
             return 0
         raise ValueError("unknown stack use: " + op + " " + args)
@@ -92,6 +94,11 @@ def analyze(functions, root):
             n = allocation(op, args)
             if n:
                 saves.append((a, n))
+            # Conditional IT blocks and special-register writes are not
+            # represented by this straight-line allocation/call-graph model.
+            # Treat them as unresolved instead of publishing a false bound.
+            if op.startswith("it") or op in ("msr", "cps", "cpsid", "cpsie"):
+                raise ValueError("unmodelled execution or CPU state change in " + name)
             if op.startswith(("svc", "bkpt", "udf", "hvc", "smc")) or op in ("tbb", "tbh", "bxj", "eret", "rfe"):
                 raise ValueError("unsupported control transfer in " + name)
             if op == "bx":
