@@ -70,7 +70,7 @@ def allocation(op, args):
             # Subsequent indirect frame access through the alias is not tracked.
             # Report unresolved rather than publishing an incomplete bound.
             raise ValueError("untracked stack-pointer alias: " + op + " " + args)
-        if op in ("ldr", "str", "ldrb", "strb", "ldrh", "strh", "ldrd", "strd", "vldr", "vstr") and re.search(r"\[sp(?:,\s*#[+-]?(?:0x[0-9a-f]+|\d+))?\]$", args) and not args.startswith("sp,"):
+        if op in ("ldr", "str", "ldrb", "strb", "ldrh", "strh", "ldrd", "strd", "vldr", "vstr") and re.search(r"\[sp(?:,\s*#\+?(?:0x[0-9a-f]+|\d+))?\]$", args) and not args.startswith("sp,"):
             return 0
         raise ValueError("unknown stack use: " + op + " " + args)
     return 0
