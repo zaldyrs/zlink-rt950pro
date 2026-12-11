@@ -222,17 +222,32 @@ class StackEvidenceTests(unittest.TestCase):
     def test_untracked_frame_alias_and_cpu_state_do_not_receive_a_bound(self):
         from stack_evidence import analyze
         cases = [
-            ("mov", "r7, sp"),
-            ("add", "r7, sp, #4"),
-            ("str", "r0, [sp, #-4]"),
-            ("it", "eq"),
-            ("itt", "eq"),
-            ("msr", "control, r0"),
-            ("cpsie", "i"),
+            [("add", "r7, sp, #4"), ("ldr", "r0, [r7, #0]")],
+            [("mov", "r7, sp"), ("str", "r1, [r7, #4]")],
+            [("str", "r0, [sp, #-4]")],
+            [("it", "eq"), ("pusheq", "{r4}")],
+            [("itt", "ne"), ("movne", "r0, r1"), ("bl", "200 <child>")],
+            [("it", "eq")],
+            [("msr", "control, r0")],
+            [("cpsie", "i")],
         ]
-        for op, args in cases:
-            with self.subTest(op=op, args=args), self.assertRaises(ValueError):
-                analyze({0x100: ("root", [(0x100, op, args)])}, 0x100)
+        for instructions in cases:
+            rows = [(0x100 + 2 * i, op, args) for i, (op, args) in enumerate(instructions)]
+            with self.subTest(instructions=instructions), self.assertRaises(ValueError):
+                analyze({0x100: ("root", rows)}, 0x100)
+
+    def test_unused_frame_alias_and_register_only_it_blocks_are_counted(self):
+        from stack_evidence import analyze
+        rows = [
+            (0x100, "push", "{r4, r7, lr}"),
+            (0x102, "add", "r7, sp, #8"),
+            (0x104, "itt", "ne"),
+            (0x106, "movne", "r0, r1"),
+            (0x108, "cmpne", "r0, r2"),
+            (0x10a, "pop", "{r4, r7, pc}"),
+        ]
+        bound, _ = analyze({0x100: ("root", rows)}, 0x100)
+        self.assertEqual(bound, 12)
 
     def test_conventional_frame_load_and_explicit_return_still_supported(self):
         from stack_evidence import analyze

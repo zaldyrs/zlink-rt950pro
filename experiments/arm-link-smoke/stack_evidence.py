@@ -67,9 +67,9 @@ def allocation(op, args):
     # a frame address. Reject dynamic adjustment, aliases and unknown forms.
     if re.search(r"\b(?:sp|r13|msp|psp|msplim|psplim)\b", args):
         if re.fullmatch(r"(?:r\d+|fp|ip|lr),\s*sp(?:,\s*#(?:0x[0-9a-f]+|\d+))?", args) and op in ("mov", "add"):
-            # Subsequent indirect frame access through the alias is not tracked.
-            # Report unresolved rather than publishing an incomplete bound.
-            raise ValueError("untracked stack-pointer alias: " + op + " " + args)
+            # The analyzer validates that this alias is never used for
+            # another instruction; accounting here alone would be unsafe.
+            return 0
         if op in ("ldr", "str", "ldrb", "strb", "ldrh", "strh", "ldrd", "strd", "vldr", "vstr") and re.search(r"\[sp(?:,\s*#\+?(?:0x[0-9a-f]+|\d+))?\]$", args) and not args.startswith("sp,"):
             return 0
         raise ValueError("unknown stack use: " + op + " " + args)
@@ -89,16 +89,35 @@ def analyze(functions, root):
         visiting.add(addr)
         name, rows = functions[addr]
         addresses = {a for a, _, _ in rows}
-        saves, edges, back = [], set(), []
-        for a, op, args in rows:
+        saves, edges, back, aliases = [], set(), [], []
+        for i, (a, op, args) in enumerate(rows):
+            alias = re.fullmatch(r"(r\\d+|fp|ip|lr),\\s*sp(?:,\\s*#(?:0x[0-9a-f]+|\\d+))?", args)
+            if op in ("mov", "add") and alias:
+                aliases.append((a, alias[1]))
             n = allocation(op, args)
             if n:
                 saves.append((a, n))
-            # Conditional IT blocks and special-register writes are not
-            # represented by this straight-line allocation/call-graph model.
-            # Treat them as unresolved instead of publishing a false bound.
-            if op.startswith("it") or op in ("msr", "cps", "cpsid", "cpsie"):
-                raise ValueError("unmodelled execution or CPU state change in " + name)
+            # IT blocks are safe for stack accounting only when all
+            # predicated instructions are register-only or non-SP memory
+            # operations, without calls, branches or CPU state changes.
+            if op.startswith("it"):
+                if not re.fullmatch(r"it[te]{0,3}", op):
+                    raise ValueError("unknown conditional block in " + name)
+                count = len(op) - 1
+                block = rows[i + 1:i + 1 + count]
+                if len(block) != count:
+                    raise ValueError("truncated conditional block in " + name)
+                for _, bop, barg in block:
+                    if (bop.startswith(("it", "svc", "bkpt", "udf", "hvc", "smc"))
+                            or bop in ("push", "pop", "vpush", "vpop", "stmdb", "stmfd",
+                                       "ldmia", "ldmfd", "msr", "cps", "cpsid", "cpsie",
+                                       "tbb", "tbh", "bx", "bl", "blx", "bxj")
+                            or BRANCH.fullmatch(bop) or bop in ("cbz", "cbnz")
+                            or re.search(r"\\b(?:sp|r13|msp|psp|pc|r15)\\b", barg)):
+                        raise ValueError("untracked conditional stack/control operation in " + name)
+                continue
+            if op in ("msr", "cps", "cpsid", "cpsie"):
+                raise ValueError("unmodelled CPU state change in " + name)
             if op.startswith(("svc", "bkpt", "udf", "hvc", "smc")) or op in ("tbb", "tbh", "bxj", "eret", "rfe"):
                 raise ValueError("unsupported control transfer in " + name)
             if op == "bx":
@@ -119,6 +138,21 @@ def analyze(functions, root):
                 raise ValueError("unrecognized PC write in " + name)
             elif re.search(r"\b(?:pc|r15)\b", args) and op.startswith("ldm") and not args.startswith("sp!"):
                 raise ValueError("unrecognized PC load in " + name)
+        # Common optimized prologues establish an unused frame pointer
+        # (e.g. add r7, sp, #12). Allow this only if no instruction reads the
+        # alias outside saving/restoring the register. This is deliberately
+        # more restrictive than tracking arbitrary SP-derived pointers.
+        for source, reg in aliases:
+            for pos, other_op, other_args in rows:
+                if pos == source:
+                    continue
+                if not re.search(rf"\\b{re.escape(reg)}\\b", other_args):
+                    continue
+                if other_op in ("push", "pop", "vpush", "vpop"):
+                    continue
+                if other_op in ("stmdb", "stmfd", "ldmia", "ldmfd") and other_args.startswith("sp!"):
+                    continue
+                raise ValueError("stack-pointer alias is used in " + name)
         if any(lo <= pos <= hi for lo, hi in back for pos, _ in saves):
             raise ValueError("allocation inside backward branch in " + name)
         # Summing every static allocation is deliberately conservative across
