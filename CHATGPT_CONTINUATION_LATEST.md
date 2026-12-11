@@ -445,3 +445,9 @@ measurement verified, monitored current/stop state, hardware watchdog/MCU
 handoff observations, independent review and explicit artifact-specific
 authorization. Until then, no flashing or TX. Continue other offline RX/UI
 work only if it preserves the boot-stop isolation and verified safeguards.
+
+## Pre-flash operator checkpoint — 2026-12-12 (Asia/Jakarta)
+
+Operator requested that the latest results be committed before flashing. No installation authorization was given. Verified software baseline remains a37d3030c830b013c2beec513b2cb49058dd863f (push CI 48793218447 and PR CI 48793227046 passed; 267 Rust and 51 Python ARM experiment tests passed). No new hardware results or firmware build are claimed. Release remains NO-GO; the guarded diagnostic is intentionally non-installable.
+
+Next operator action: disconnect TYT, connect RT-950 Pro, and run the read-only Windows command `py -m serial.tools.list_ports -v`. Record the actual CH340 VID:PID 1A86:7523 and COM port; the previous COM13 TYT identification is not valid for Radtel. USB bridge identity alone is not proof of radio identity. Reconfirm radio identity, backup applicability, independent recovery, monitored current and watchdog/stop observations, rated dummy load and RF measurement before exact artifact review and explicit installation approval. No flash, erase, TX, model-tag change, or calibration write authorized. Preserve the independent firmware and approved UI.
