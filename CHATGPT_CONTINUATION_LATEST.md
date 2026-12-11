@@ -29,12 +29,14 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit before this iteration: `8adf220ac678417082f52ab36c04dda74441a033`.
+- Most recently tested code commit: `a37d3030c830b013c2beec513b2cb49058dd863f`.
 - [GitHub push CI 48792949417](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48792949417)
   and [PR CI 48792956849](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48792956849)
   passed. These are offline software/ARM checks, not radio tests.
-- A subsequent stack-analyzer regression change may be newer than this baseline;
-  check its own CI before promoting it.
+- Newer combined push CI [48793218447](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48793218447)
+  and PR CI [48793227046](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48793227046)
+  passed at `a37d3030`. Strict stack regressions and ARM linkage passed.
+- Documentation-only commits after `a37d3030` do not alter the verified software baseline.
 - This handoff can be committed after the tested code commit; check the branch
   head and newer CI before making further changes. A documentation-only commit
   does not itself prove that later code was tested.
@@ -424,3 +426,22 @@ rated 50-ohm dummy load, calibrated RF power measurement, actual monitoring
 of startup/fault states, precise MCU/watchdog handoff, reviewed exact package
 and explicit authorization. The current COM13 TYT USB endpoint is not the
 Radtel CH340 VID:PID 1A86:7523; do not infer a Radtel port from COM number.
+
+## Finalized guarded stack follow-up — 2026-12-11
+
+Commit `a37d3030c830b013c2beec513b2cb49058dd863f` adds regression
+coverage rejecting condition-suffixed push/pop/block transfers and records
+the stack-audit findings. Push CI 48793218447 and PR CI 48793227046 both
+passed. The push job logged 215+9+42+1 Rust tests (267 total across distinct
+binaries) and 51 Python experiment tests, all with zero failures; other
+Python regression checks also passed. The reference ARM ELF stayed deliberately
+non-installable. Linked RF-inhibit static bound was 48 bytes under the model,
+or 156 bytes with one illustrative extended exception frame; full physical
+stack safety remains unproved. The operator has not been asked to flash.
+
+**Next dependency:** a genuine RT-950 Pro CH340 connection, independent
+non-booting-app recovery demonstrated, rated 50-ohm dummy load and RF power
+measurement verified, monitored current/stop state, hardware watchdog/MCU
+handoff observations, independent review and explicit artifact-specific
+authorization. Until then, no flashing or TX. Continue other offline RX/UI
+work only if it preserves the boot-stop isolation and verified safeguards.
