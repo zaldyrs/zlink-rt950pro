@@ -467,3 +467,7 @@ Operator output confirms both historical layout header SHA-256 values match orig
 ## Operator hardware readiness — 2026-12-12
 
 Current operator declaration: multimeter or battery current monitor confirmed; rated 50-ohm dummy load, RF power meter, current-limited PSU, debugger or verified diagnostic observation, and independent side-button bootloader recovery not confirmed. This supersedes earlier readiness assumptions. Continue offline independent development and prepare read-only recovery qualification; no flash, TX, erase or reboot authorization. Release NO-GO.
+
+## Radio-only receiver baseline — 2026-12-12
+
+Operator COM15 UI/status/log snapshots under installed Ferrite TX firmware: APRS beacon schedule initially present, later normal NFM mode with other slots off. Terminal `bk 0 dump` rejected: line commands not in this build; BK1 not attempted. No register-level validation. WFM 100.100 MHz reported 27 dBuV/SNR 1, CPU 12%; VHF 145.825 and UHF 436.400 MHz NFM idle S1, CPU 33%; SI4732 HF 15.580 MHz AM S0/SNR0 CPU 11%, MW 999 kHz AM S0/SNR0 CPU 9%. MCU reported 120 MHz throughout; clipping counter unchanged at 6088 across these five snapshots. No keyed TX reported at snapshots; HF tx=0 and broadcast No TX. These establish mode/frequency/UI reporting only, not RF sensitivity, audible reception, individual BK chip identity or independent driver validation. No flash performed. Continue physical audio/control observations and offline independent development; release NO-GO. Private identifiers omitted.
