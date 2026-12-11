@@ -108,7 +108,8 @@ def analyze(functions, root):
                 if len(block) != count:
                     raise ValueError("truncated conditional block in " + name)
                 for _, bop, barg in block:
-                    if (bop.startswith(("it", "svc", "bkpt", "udf", "hvc", "smc"))
+                    if (bop.startswith(("it", "svc", "bkpt", "udf", "hvc", "smc",
+                                        "push", "pop", "vpush", "vpop", "stm", "ldm"))
                             or bop in ("push", "pop", "vpush", "vpop", "stmdb", "stmfd",
                                        "ldmia", "ldmfd", "msr", "cps", "cpsid", "cpsie",
                                        "tbb", "tbh", "bx", "bl", "blx", "bxj")
