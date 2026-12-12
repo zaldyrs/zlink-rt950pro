@@ -35,3 +35,72 @@ class PortTests(unittest.TestCase):
                 check.probe(api)
         self.assertEqual(err.exception.winerror, 5)
         api.CloseHandle.assert_not_called()
+
+
+class IdentityTests(unittest.TestCase):
+    uid = bytes(range(12))
+
+    def port(self, uid, locked=False, stale=False, wrong_version=False):
+        port = Mock()
+        buf = bytearray()
+        version = b"\x060.9.10"
+        def send(data):
+            request = check.unpack(data[1:-1])
+            kind, seq = request[:2]
+            self.assertIn(kind, (1,2))
+            if kind == 1:
+                self.assertEqual(request[2:11], bytes([1])+bytes(8))
+                payload = bytes([1,240,int(not locked)]) + version + b"\x01\x00"
+            else:
+                self.assertEqual(len(request),2)
+                payload = (b"\x01x" if wrong_version else version)+bytes(8)+b"\x03ABC\x01"+uid
+            if stale:
+                seq ^= 1
+            buf.extend(check.wire(bytes([kind|128,seq,0])+payload))
+            return len(data)
+        def read(n):
+            result = bytes(buf[:3])
+            del buf[:3]
+            return result
+        port.write.side_effect = send
+        port.read.side_effect = read
+        return port
+
+    def test_uid_format_and_invalid_values(self):
+        self.assertEqual(check.expected_uid("000G4 0R40M 30E20 9185G"), self.uid)
+        for value in ("", "0"*20, "I"*20, "Z"*20, "Y"*19+"1"):
+            with self.assertRaises(ValueError):
+                check.expected_uid(value)
+
+    def test_match_and_mismatch(self):
+        for uid, match in [(self.uid,True), (self.uid[::-1],False)]:
+            port = self.port(uid)
+            self.assertEqual(check.identify(port,self.uid), match)
+            self.assertEqual(port.write.call_count, 2)
+
+    def test_no_info_if_locked(self):
+        port = self.port(self.uid, locked=True)
+        with self.assertRaisesRegex(ValueError,"locked"):
+            check.identify(port,self.uid)
+        self.assertEqual(port.write.call_count,1)
+
+    def test_reject_invalid_identity(self):
+        for uid in (b"", bytes(12), b"\xff"*12, self.uid[:-1]):
+            with self.assertRaises(ValueError):
+                check.identify(self.port(uid),self.uid)
+        with self.assertRaises(ValueError):
+            check.identify(self.port(self.uid,wrong_version=True),self.uid)
+
+    def test_reject_stale_or_corrupt(self):
+        for stale in (True,False):
+            port = self.port(self.uid,stale=True)
+            if not stale:
+                port.read.side_effect = None
+                port.read.return_value = b"\x03\x81\x11\x00"
+            with patch.object(check.time, "monotonic", side_effect=[0]*20+[3]):
+                with self.assertRaisesRegex(ValueError, "No matching" if stale else "Invalid serial"):
+                    check.identify(port,self.uid)
+
+    def test_crc_vector(self):
+        self.assertEqual(check.binascii.crc_hqx(b"123456789",65535),0x29b1)
+        self.assertIsNone(check.unpack(b"\x05bad"))

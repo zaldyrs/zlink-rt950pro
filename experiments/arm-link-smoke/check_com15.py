@@ -1,4 +1,9 @@
-"""Local Windows Alpha 01 check. No firmware commands, data transfer or networking."""
+"""Guarded BTF check. --identify sends only Ferrite Link HELLO and INFO."""
+import binascii
+import getpass
+import hmac
+import secrets
+import time
 import argparse
 import ctypes
 import hashlib
@@ -54,26 +59,152 @@ def windows_api():
     return api
 
 
+
+# Independently implemented Ferrite Link v1 subset. Only HELLO and INFO.
+DIGITS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+
+
+def expected_uid(value):
+    compact = "".join(value.upper().split()).replace("-", "")
+    if len(compact) != 20 or any(c not in DIGITS for c in compact):
+        raise ValueError("Enter the 20-character Ferrite About unique ID locally")
+    number = 0
+    for c in compact:
+        number = number * 32 + DIGITS.index(c)
+    if number & 15 or number >> 4 in (0, (1 << 96)-1):
+        raise ValueError("Invalid About unique ID")
+    return (number >> 4).to_bytes(12, "big")
+
+
+def wire(body):
+    raw = body + binascii.crc_hqx(body, 65535).to_bytes(2, "little")
+    if len(raw) > 253:
+        raise ValueError("Frame too long")
+    pieces = (bytes([len(group)+1]) + group for group in raw.split(b"\0"))
+    return b"\0" + b"".join(pieces) + b"\0"
+
+
+def unpack(data):
+    pos, raw = 0, bytearray()
+    while pos < len(data):
+        length = data[pos]
+        if not length or pos + length > len(data):
+            return None
+        raw.extend(data[pos+1:pos+length])
+        pos += length
+        if pos < len(data) and length < 255:
+            raw.append(0)
+    if len(raw) < 4 or binascii.crc_hqx(raw[:-2],65535) != int.from_bytes(raw[-2:],"little"):
+        return None
+    return bytes(raw[:-2])
+
+
+def query(port, kind, seq):
+    payload = {1: bytes([1])+bytes(8)+b"ZLink-ID", 2: b""}[kind]
+    request = wire(bytes([kind, seq])+payload)
+    if port.write(request) != len(request):
+        raise ValueError("Incomplete serial request")
+    end = time.monotonic()+2
+    buf = bytearray()
+    damaged = False
+    while time.monotonic() < end:
+        buf.extend(port.read(64))
+        while 0 in buf:
+            fragment, _, buf = buf.partition(b"\0")
+            if not fragment:
+                continue
+            answer = unpack(fragment)
+            if answer is None or len(answer) < 3:
+                damaged = True
+                continue
+            if answer[:2] != bytes([kind | 128, seq]):
+                continue
+            if answer[2]:
+                raise ValueError("Ferrite rejected the identity query")
+            return answer[3:]
+        if len(buf) > 512:
+            raise ValueError("Unexpected serial stream")
+    raise ValueError("Invalid serial frames" if damaged else "No matching Ferrite response")
+
+
+def field(data):
+    if not data or data[0] >= len(data):
+        raise ValueError("Truncated Ferrite response")
+    stop = 1 + data[0]
+    return data[1:stop], data[stop:]
+
+
+def identify(port, expected):
+    seq = secrets.randbelow(253)+1
+    hello = query(port, 1, seq)
+    if len(hello) < 4 or hello[0] != 1:
+        raise ValueError("Unexpected Ferrite protocol")
+    if not hello[2]:
+        raise ValueError("Radio locked. Unlock locally and retry")
+    version, flags = field(hello[3:])
+    if not version or not flags:
+        raise ValueError("Missing firmware identification")
+    reported, info = field(query(port, 2, seq+1))
+    if reported != version or len(info) < 9:
+        raise ValueError("Inconsistent HELLO and INFO")
+    _, tail = field(info[8:])  # Skip the private callsign.
+    if len(tail) < 13 or tail[0] != flags[0]:
+        raise ValueError("Missing UID or inconsistent firmware build")
+    actual = tail[1:13]
+    if actual in (bytes(12), b"\xff"*12):
+        raise ValueError("No usable radio UID")
+    return hmac.compare_digest(actual, expected)
+
+
+def live_identity():
+    import serial
+    if not sys.stdin.isatty():
+        raise ValueError("Use interactive PowerShell to enter the private ID")
+    expected = expected_uid(getpass.getpass("Ferrite About unique ID (hidden): "))
+    port = serial.Serial(port=None, baudrate=115200, timeout=0.05, write_timeout=1,
+                         rtscts=False, dsrdtr=False, xonxoff=False)
+    port.dtr = port.rts = False
+    port.port = "COM15"
+    port.open()
+    try:
+        return identify(port, expected)
+    finally:
+        port.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--btf", type=Path)
-    parser.add_argument("--check-port", action="store_true",
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument("--identify", action="store_true",
+                         help="Normal Ferrite mode only. Compare INFO with the device About ID.")
+    options.add_argument("--check-port", action="store_true",
                         help="Briefly open COM15 for reading. Drivers may toggle control lines.")
     args = parser.parse_args()
     result = dict(package_match=False, local_port="not opened", device_identity_verified=False,
+                  identity_status="not_checked",
                   physical_startup="NOT TESTED", flash_authorized=False, installation="BLOCKED")
     try:
         verify_file(args.btf or find_package())
         result["package_match"] = True
-        if args.check_port:
+        if args.check_port or args.identify:
             if os.name != "nt":
                 raise ValueError("Use native Windows Python on the computer with COM15")
             from serial.tools.list_ports import comports
             require_adapter(comports())
             result["local_port"] = "open or close not verified"
-            probe(windows_api())
-            result["local_port"] = "COM15 CH340 opened read-only and closed"
-    except (OSError, ImportError, ValueError) as exc:
+            if args.identify:
+                result["identity_status"] = "unconfirmed"
+                matched = live_identity()
+                result["local_port"] = "COM15 Ferrite Link closed"
+                result["identity_status"] = "uid_match" if matched else "uid_mismatch"
+                result["device_identity_verified"] = matched
+                if not matched:
+                    raise ValueError("Radio UID differs from the entered About ID")
+            else:
+                probe(windows_api())
+                result["local_port"] = "COM15 CH340 opened read-only and closed"
+    except (OSError, ImportError, ValueError, EOFError) as exc:
         if isinstance(exc, OSError):
             result["error"] = "Windows error " + str(getattr(exc, "winerror", exc.errno))
         else:
