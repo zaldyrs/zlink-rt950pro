@@ -7,6 +7,21 @@ preserves older revisions of this file. At the end of each future development
 iteration, update this handoff with the latest *verified* code commit, CI and
 hardware evidence. If only a draft is produced, label it as a draft.
 
+## Windows USB record replay | 13 December 2026
+
+PASS for offline decoding. The operator ran `py -B capture_cable.py --replay synthetic.bin`
+in the extracted USB archive. The reported early_gpio_ack matches the packaged
+32-byte Rust host mock. Independent archive inspection confirmed the CRC32,
+CRM value 0, UART divisor 521 and four zero watchdog fields. The built-in
+Python self-test deliberately uses a different fixture (4, 1, 4095, 0).
+Neither fixture describes the connected radio. Remaining time is unknown.
+
+This completes the Windows replay check. No repeat needed. File replay did
+not open COM15. Live UART, final stop and physical startup remain NOT TESTED.
+The next evidence must come from hardware or independently verified handoff
+records. Ferrite does not emit this frame. Keep the guarded BTF offline.
+No flash authorized.
+
 ## Guarded USB BTF | 13 December 2026 Jakarta
 
 Code `44e15a90446f315da67989dabccbd55c04979512` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49021260465)
