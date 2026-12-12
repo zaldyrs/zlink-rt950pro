@@ -90,6 +90,8 @@ def inspect(data):
             "native_reset", "dma_isolate", "quiesce", "fault_stop", "boot_stop",
             "rf_off_mmio", "board_prepare", "clock_handoff", "watchdog_observe",
             "native_diagnostic")}
+        if b"zlink_cable_observe" in values:
+            required.add(b"candidate_cable_observe")
         actual = {s for s in values if s.startswith(b"candidate_")}
         require(required <= actual, "missing Alpha symbols: "+repr(required-actual))
         require(actual <= required | {b"candidate_bad_handoff"}, "extra Alpha symbols: "+repr(actual-required))

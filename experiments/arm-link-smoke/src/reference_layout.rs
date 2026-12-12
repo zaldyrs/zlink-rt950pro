@@ -5,6 +5,10 @@
 //! offline inspection, not hardware execution. Never package or flash.
 use core::panic::PanicInfo;
 mod candidate_mmio;
+#[cfg(feature="cable-observe")]
+mod cable_observe;
+#[cfg(feature="cable-observe")]
+core::arch::global_asm!(".global zlink_cable_observe", ".equ zlink_cable_observe, 1");
 #[cfg(not(feature="boot-stop"))]
 mod candidate_lcd;
 #[cfg(not(any(feature="boot-stop",feature="alpha01")))]

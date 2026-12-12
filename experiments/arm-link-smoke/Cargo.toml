@@ -9,6 +9,7 @@ build = "build.rs"
 
 [features]
 alpha01 = []
+cable-observe = ["alpha01"]
 tx-policy-sim = []
 boot-stop = []
 

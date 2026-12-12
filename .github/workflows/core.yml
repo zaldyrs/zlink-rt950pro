@@ -60,8 +60,21 @@ jobs:
           python3 -B "$dir/alpha01.py" "$elf" "$GITHUB_SHA" | tee alpha01.json
           # Capture every linked callee for offline stack review, including compiler builtins.
           arm-none-eabi-objdump -d -j .text "$elf" > alpha01-disassembly.txt
+      - name: Check isolated cable observer without exporting firmware
+        run: |
+          dir=experiments/arm-link-smoke
+          rustc --edition=2024 --test "$dir/src/cable_observe.rs" -o "$RUNNER_TEMP/cable-test"
+          ZLINK_TEST_CAPTURE="$RUNNER_TEMP/cable.bin" "$RUNNER_TEMP/cable-test" | tee -a "$RUNNER_TEMP/rust-tests.log"
+          python3 -B -m unittest discover -s "$dir" -p 'test_cable.py' 2>&1 | tee "$RUNNER_TEMP/cable-tests.log"
+          python3 -B "$dir/decode_cable.py" "$RUNNER_TEMP/cable.bin"
+          cargo build --manifest-path "$dir/Cargo.toml" --bin zlink-reference-layout --release --locked --offline --target thumbv7em-none-eabihf --features cable-observe --target-dir target/cable
+          elf=target/cable/thumbv7em-none-eabihf/release/zlink-reference-layout
+          python3 -B "$dir/extract_guarded.py" "$elf" | tee cable-evidence.json
+          arm-none-eabi-objdump -d --disassemble=candidate_native_reset "$elf" > cable-reset.txt
+          grep -E 'bl.*<candidate_cable_observe>' cable-reset.txt
+          arm-none-eabi-objdump -d --disassemble=candidate_cable_observe "$elf" >> cable-reset.txt
       - name: Generate machine-readable software qualification
-        run: python3 -B tools/qualification_report.py --rust "$RUNNER_TEMP/rust-tests.log" --python "$RUNNER_TEMP/partial-tests.log" --python "$RUNNER_TEMP/calibration-tests.log" --python "$RUNNER_TEMP/elf-tests.log" --python "$RUNNER_TEMP/report-tests.log" --python "$RUNNER_TEMP/alpha-tests.log" --sha "$GITHUB_SHA" --output qualification.json
+        run: python3 -B tools/qualification_report.py --rust "$RUNNER_TEMP/rust-tests.log" --python "$RUNNER_TEMP/partial-tests.log" --python "$RUNNER_TEMP/calibration-tests.log" --python "$RUNNER_TEMP/elf-tests.log" --python "$RUNNER_TEMP/report-tests.log" --python "$RUNNER_TEMP/alpha-tests.log" --python "$RUNNER_TEMP/cable-tests.log" --sha "$GITHUB_SHA" --output qualification.json
       - run: cat qualification.json
       - uses: actions/upload-artifact@v4
         with:
@@ -72,6 +85,8 @@ jobs:
             native-diagnostic-evidence.json
             alpha01.json
             alpha01-disassembly.txt
+            cable-evidence.json
+            cable-reset.txt
       - name: Verify offline BTF export
         run: |
           elf=target/alpha01/thumbv7em-none-eabihf/release/zlink-reference-layout

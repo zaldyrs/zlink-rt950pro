@@ -52,6 +52,10 @@ core::arch::global_asm!(
     ".if {boot_stop}",
     "b candidate_boot_stop",
     ".else",
+    // Optional offline experiment before board preparation takes PC10.
+    ".if {cable}",
+    "bl candidate_cable_observe",
+    ".endif",
     "bl candidate_board_prepare",
     "cmp r0, #0",
     "bne candidate_fault_stop",
@@ -219,5 +223,6 @@ core::arch::global_asm!(
     "1: b 1b",
     ".size candidate_fault_stop, . - candidate_fault_stop",
     ".ltorg",
+    cable = const cfg!(feature = "cable-observe") as u8,
     boot_stop = const cfg!(feature = "boot-stop") as u8,
 );
