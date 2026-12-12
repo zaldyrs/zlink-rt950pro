@@ -190,3 +190,14 @@ class GuardedExportTests(unittest.TestCase):
         from export_guarded_alpha01 import check_bytes
         with self.assertRaisesRegex(ValueError, "digest mismatch"):
             check_bytes(bytes(23552))
+
+
+class CableStackTests(unittest.TestCase):
+    def test_relocated_fault_stop_in_nested_call(self):
+        from alpha_depth import depth
+        code = {0: ("bl", "4", 2), 2: ("bx", "lr", 4),
+                4: ("push", "{r7, lr}", 6), 6: ("b", "a", 8),
+                10: ("cpsid", "i", 12)}
+        self.assertEqual(depth(code, 0, {}, set(), fault_pc=10), (8, False))
+        with self.assertRaises(ValueError):
+            depth(code, 0, {}, set(), fault_pc=12)

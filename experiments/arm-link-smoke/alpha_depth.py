@@ -23,7 +23,7 @@ def instructions(asm):
     return out
 
 
-def depth(ins, root, memo, active):
+def depth(ins, root, memo, active, *, fault_pc=0x080038f6):
     if root in active:
         raise ValueError("recursive call")
     if root in memo:
@@ -42,7 +42,7 @@ def depth(ins, root, memo, active):
             raise ValueError(f"missing instruction {pc:x}")
         op, args, nxt = ins[pc]
         # Verified separately as a stackless nonreturning leaf.
-        if pc == 0x080038f6 and (op, args) == ("cpsid", "i"):
+        if pc == fault_pc and (op, args) == ("cpsid", "i"):
             continue
         if op == "bx" and args == "lr":
             returns = True
@@ -57,7 +57,7 @@ def depth(ins, root, memo, active):
             if op == "bl":
                 if used % 8:
                     raise ValueError(f"misaligned call {pc:x}")
-                child, resumes = depth(ins, dest, memo, active)
+                child, resumes = depth(ins, dest, memo, active, fault_pc=fault_pc)
                 peak = max(peak, used + child)
                 if not resumes:
                     continue
