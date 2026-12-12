@@ -1,5 +1,6 @@
 """In-memory guarded BTF rehearsal. Never export bytes or change model tags."""
 import hashlib
+import alpha_depth
 from startup_preflight import check_startup, compare
 import json
 import subprocess
@@ -70,6 +71,7 @@ def audit(path, sha):
             result[name] = "unresolved: " + str(exc)
     result["single_exception_extra"] = EXCEPTION_FRAME_BYTES
     result['startup_preflight'] = compare(result)
+    result["direct_sp_model"] = alpha_depth.report(asm)
     return result
 
 if __name__ == "__main__":

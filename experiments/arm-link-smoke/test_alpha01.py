@@ -49,3 +49,29 @@ class StartupTests(unittest.TestCase):
                     "release", "physical_startup"):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 compare({**record, key: None})
+
+
+class DepthTests(unittest.TestCase):
+    def model(self, *rows):
+        from alpha_depth import depth
+        return depth({i*2: (op, args, i*2+2) for i, (op, args) in enumerate(rows)}, 0, {}, set())
+
+    def test_predicated_return_and_callee(self):
+        self.assertEqual(self.model(
+            ("push", "{r7, lr}"), ("it", "eq"), ("popeq", "{r7, pc}"),
+            ("bl", "a"), ("pop", "{r7, pc}"), ("sub", "sp, #16"),
+            ("add", "sp, #16"), ("bx", "lr")), (24, True))
+
+    def test_stop_has_no_fallthrough(self):
+        self.assertEqual(self.model(("bl", "4"), ("udf", "#0"), ("b", "4")), (0, False))
+
+    def test_invalid_graphs(self):
+        for rows in [
+            [("bl", "0")], [("blx", "r1")], [("mov", "sp, r1")],
+            [("pop", "{pc}")], [("sub", "sp, #8"), ("bx", "lr")],
+            [("push", "{lr}"), ("b", "0")], [("push", "{lr}"), ("bl", "4")],
+            [("b", "200")], [("tbb", "[pc, r0]")],
+            [("mov", "r4, sp"), ("str", "r0, [sp, #-8]!")],
+        ]:
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                self.model(*rows)
