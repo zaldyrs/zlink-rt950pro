@@ -62,6 +62,13 @@ pub fn run<B: DiagnosticBoard>(board: &mut B, expected: Option<u32>) -> (Outcome
         board.fault_inhibit();
         return (Outcome::DisplayFailed,report);
     }
+    // Display transport may disturb shared board state. Do not report a
+    // successful diagnostic unless the backend still acknowledges inhibit.
+    if !board.rf_off() {
+        report.rf=Status::Fail;
+        board.fault_inhibit();
+        return (Outcome::PrerequisiteFailed,report);
+    }
     (Outcome::DiagnosticShown,report)
 }
 #[cfg(test)]
@@ -70,14 +77,15 @@ mod tests {
     use super::*;
     use std::vec::Vec;
     #[derive(Default)]
-    struct Fake { calls:Vec<u8>, fail:u8, fail_second_rf:bool }
+    struct Fake { calls:Vec<u8>, fail:u8, fail_second_rf:bool, fail_final_rf:bool }
     impl Fake {
         fn step(&mut self,n:u8)->bool { self.calls.push(n); self.fail!=n }
     }
     impl DiagnosticBoard for Fake {
         fn rf_off(&mut self)->bool {
             let second=self.calls.contains(&1);
-            self.step(1) && !(second && self.fail_second_rf)
+            let final_check=self.calls.contains(&5);
+            self.step(1) && !(second && self.fail_second_rf) && !(final_check && self.fail_final_rf)
         }
         fn prepare(&mut self)->bool {self.step(2)}
         fn calibration(&mut self,_:u32)->bool {self.step(3)}
@@ -91,11 +99,11 @@ mod tests {
         let (result,r)=run(&mut f,None);
         assert_eq!(result,Outcome::DiagnosticShown);
         assert_eq!(r.calibration,Status::Wait);
-        assert_eq!(f.calls,[1,2,4,1,5]);
+        assert_eq!(f.calls,[1,2,4,1,5,1]);
         let mut f=Fake::default();
         let (_,r)=run(&mut f,Some(123));
         assert_eq!(r.calibration,Status::Ack);
-        assert_eq!(f.calls,[1,2,3,4,1,5]);
+        assert_eq!(f.calls,[1,2,3,4,1,5,1]);
     }
     #[test]
     fn prerequisites_fail_closed() {
@@ -116,6 +124,14 @@ mod tests {
         assert_eq!(f.calls,[1,2,3,4,1,6]);
     }
     #[test]
+    fn lost_inhibit_after_display_is_not_success() {
+        let mut f=Fake{fail_final_rf:true,..Fake::default()};
+        let (result,r)=run(&mut f,Some(123));
+        assert_eq!(result,Outcome::PrerequisiteFailed);
+        assert_eq!(r.rf,Status::Fail);
+        assert_eq!(f.calls,[1,2,3,4,1,5,1,6]);
+    }
+    #[test]
     fn cal_and_input_failure_reported_and_display_failure_retries_inhibit() {
         for fail in [3,4,5] {
             let mut f=Fake{fail,..Fake::default()};
@@ -125,7 +141,7 @@ mod tests {
                 assert_eq!(f.calls,[1,2,3,4,1,5,6]);
             } else {
                 assert_eq!(result,Outcome::DiagnosticShown);
-                assert_eq!(f.calls,[1,2,3,4,1,5]);
+                assert_eq!(f.calls,[1,2,3,4,1,5,1]);
                 assert_eq!(if fail==3 {r.calibration} else {r.inputs},Status::Fail);
             }
         }
