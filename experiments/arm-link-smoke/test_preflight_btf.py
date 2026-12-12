@@ -8,7 +8,7 @@ class BtfPreflightTests(unittest.TestCase):
     def fixture(self):
         b=bytearray(0x901)
         struct.pack_into("<II",b,0,0x20018000,BASE+0x801)
-        for index in CORE_REQUIRED: struct.pack_into("<I",b,index*4,BASE+0x801)
+        for index in (*CORE_REQUIRED, *range(16,112)): struct.pack_into("<I",b,index*4,BASE+0x801)
         for offset in (0x3e0,0x7e0): b[offset:offset+12]=b"RT-950      "
         decoded=bytes(b)
         # Synthetic test fixture only, no executable or file output.
@@ -41,3 +41,12 @@ class BtfPreflightTests(unittest.TestCase):
         decoded=bytes(bad)
         package=decoded[:1024]+bytes(1024)+decoded[1024:]+b"\xff"*((-len(decoded))%1024)
         with self.assertRaises(ValueError):self.verify(decoded,package)
+
+
+    def test_last_irq_rejected_even_with_matching_hashes(self):
+        d, p = self.fixture()
+        d, p = bytearray(d), bytearray(p)
+        for image in (d, p):
+            struct.pack_into("<I", image, 111*4, 0)
+        with self.assertRaisesRegex(ValueError, "invalid external IRQ vector 95"):
+            self.verify(bytes(d), bytes(p))

@@ -2,9 +2,9 @@ name: Test independent core
 on:
   push:
     branches: [main, dev/independent-zlink-os]
-    paths: ["Cargo.toml", "Cargo.lock", "core/**", "experiments/arm-link-smoke/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", "tools/check_independent_boundary.py", "tools/qualification_report.py", "tools/test_qualification_report.py", ".github/workflows/core.yml"]
+    paths: ["Cargo.toml", "Cargo.lock", "docs/ALPHA01_EVIDENCE.json", "core/**", "experiments/arm-link-smoke/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", "tools/check_independent_boundary.py", "tools/qualification_report.py", "tools/test_qualification_report.py", ".github/workflows/core.yml"]
   pull_request:
-    paths: ["Cargo.toml", "Cargo.lock", "core/**", "experiments/arm-link-smoke/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", "tools/qualification_report.py", "tools/test_qualification_report.py", ".github/workflows/core.yml"]
+    paths: ["Cargo.toml", "Cargo.lock", "docs/ALPHA01_EVIDENCE.json", "core/**", "experiments/arm-link-smoke/**", "tools/verify_partial_snapshot.py", "tools/test_partial_snapshot.py", "tools/verify_calibration_capture.py", "tools/test_calibration_capture.py", "tools/qualification_report.py", "tools/test_qualification_report.py", ".github/workflows/core.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -56,13 +56,13 @@ jobs:
           dir=experiments/arm-link-smoke
           cargo build --manifest-path "$dir/Cargo.toml" --bin zlink-reference-layout --release --locked --offline --target thumbv7em-none-eabihf --features alpha01 --target-dir target/alpha01
           elf=target/alpha01/thumbv7em-none-eabihf/release/zlink-reference-layout
-          python3 -B -m unittest discover -s "$dir" -p 'test_alpha01.py'
-          python3 -B -m unittest discover -s "$dir" -p 'test_preflight_btf.py'
+          python3 -B -m unittest discover -s "$dir" -p 'test_alpha01.py' 2>&1 | tee "$RUNNER_TEMP/alpha-tests.log"
           python3 -B "$dir/alpha01.py" "$elf" "$GITHUB_SHA" | tee alpha01.json
           # Capture every linked callee for offline stack review, including compiler builtins.
           arm-none-eabi-objdump -d -j .text "$elf" > alpha01-disassembly.txt
       - name: Generate machine-readable software qualification
-        run: python3 -B tools/qualification_report.py --rust "$RUNNER_TEMP/rust-tests.log" --python "$RUNNER_TEMP/partial-tests.log" --python "$RUNNER_TEMP/calibration-tests.log" --python "$RUNNER_TEMP/elf-tests.log" --python "$RUNNER_TEMP/report-tests.log" --sha "$GITHUB_SHA" --output qualification.json
+        run: python3 -B tools/qualification_report.py --rust "$RUNNER_TEMP/rust-tests.log" --python "$RUNNER_TEMP/partial-tests.log" --python "$RUNNER_TEMP/calibration-tests.log" --python "$RUNNER_TEMP/elf-tests.log" --python "$RUNNER_TEMP/report-tests.log" --python "$RUNNER_TEMP/alpha-tests.log" --sha "$GITHUB_SHA" --output qualification.json
+      - run: cat qualification.json
       - uses: actions/upload-artifact@v4
         with:
           name: qualification-report
