@@ -105,14 +105,23 @@ jobs:
           dir=experiments/arm-link-smoke
           elf=target/cable/thumbv7em-none-eabihf/release/zlink-reference-layout
           python3 -B "$dir/export_cable.py" "$elf" "$GITHUB_SHA" offline-usb
+          cp "$dir/check_com15.py" offline-usb/
           cp "$dir/capture_cable.py" "$dir/decode_cable.py" offline-usb/
           cp "$RUNNER_TEMP/cable.bin" offline-usb/synthetic.bin
           cd offline-usb
           sha256sum --check SHA256SUMS
           python3 -B capture_cable.py --replay synthetic.bin
+          python3 -B check_com15.py
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/dev/independent-zlink-os'
         with:
           name: ZLink-RT950Pro-Alpha01-USB-OFFLINE
           path: offline-usb/
           if-no-files-found: error
+
+  windows-port-check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test native Windows API bindings without opening a real port
+        run: python -B -m unittest discover -s experiments/arm-link-smoke -p test_com15.py -v
