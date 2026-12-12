@@ -52,3 +52,18 @@ class CaptureTests(unittest.TestCase):
         port.read.side_effect = [b""]
         with self.assertRaises(TimeoutError):
             listen(port, 1, iter([0, 0.5, 1]).__next__)
+
+
+class CableExportTests(unittest.TestCase):
+    def test_unreviewed_and_malformed_packages(self):
+        from export_cable import check
+        fixture = bytes(23552-60) + bytes([255])*60
+        with self.assertRaisesRegex(ValueError, "unreviewed"):
+            check(fixture)
+        with self.assertRaisesRegex(ValueError, "extent"):
+            check(fixture[:-1])
+        for offset, reason in [(992,"guard"), (3040,"guard"), (1024,"key"), (-1,"padding")]:
+            copy = bytearray(fixture)
+            copy[offset] ^= 1
+            with self.subTest(offset=offset), self.assertRaisesRegex(ValueError,reason):
+                check(bytes(copy))
