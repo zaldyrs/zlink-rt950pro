@@ -233,3 +233,9 @@ this limited static allocation model, with an illustrative 108-byte single
 extended exception allowance. This does **not** close exception nesting,
 stack balance, bootloader handoff, watchdog, or the electrical RF safety gate.
 The diagnostic and web flasher remain non-installable/disabled.
+
+## Current qualification checkpoint — 2026-12-12
+
+Superseding earlier equipment and recovery descriptions: COM15 manual side-button bootloader probe returned CRC-valid 0x42/E5 and normal Ferrite restart succeeded. Nine functional radio observations passed under Ferrite. Historical SPI equality, calibration sector CRC and signed recovery FFW dry-run revalidated locally. Current monitor available; rated dummy load, RF meter and debugger unavailable. Recovery from failed independent application remains untested.
+
+Native diagnostic integration 95fd45a passed push CI 48903391064 and PR CI 48903398679. Post-display inhibit acknowledgement is software evidence only. Native image metadata workflow 2258932 is running (push 48903620800, PR 48903628181). Native LCD path is distinct from minimal boot-stop; do not transfer the latter's stack bound to the former. No installable BTF, physical qualification or flash authorization established. Retain invalid tags. Next inspect actual native metadata and review native startup/stack/watchdog dependencies. Release NO-GO.
