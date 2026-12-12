@@ -40,3 +40,56 @@ passed. Payload hashes unchanged. No radio activity or installable BTF.
 Physical startup NOT TESTED. Installation blocked. Continue with strict
 whole-path stack analysis and inherited-state review. The early RF interval
 and watchdog timing remain open.
+
+## Stack depth and LCD wait budget | 12 December 2026
+
+The direct SP model follows reachable direct branches and calls from each
+post-MSP Rust entry in the hash-checked Alpha image. It checks equal depths
+at joins, balanced returns, conditional pops, alignment at calls and
+nonreturning panic paths. It stops at the separately reviewed stackless
+fault routine. Tests reject recursion, unknown transfers, unbalanced returns,
+unsupported SP changes, gaps and changing stack depth on loops.
+
+| Entry | Modeled peak in bytes including callees |
+| --- | ---: |
+| RF inhibit | 48 |
+| Board preparation | 240 |
+| Clock handoff | 8 |
+| Watchdog observation | 8 |
+| Native LCD diagnostic | 960 |
+
+The assembly calls these roots sequentially. The 960-byte maximum already
+includes the 584-byte diagnostic entry frame. Adding one 108-byte extended
+exception allowance gives 1,068 bytes under that one-frame assumption.
+This analysis covers 16 call entries and assumes intact return addresses,
+valid pointers and ABI-conforming calls. It tracks SP movement without
+proving safety of writes through aliases. Retain the earlier strict analyzer's
+unresolved findings. Neither model proves nested exception headroom, actual
+stack high-water mark or state before application MSP setup.
+
+The five initialization delays request 20 + 150 + 150 + 120 + 20 ms at a
+240 MHz upper bound. That requires 110,400,000 counter ticks on success.
+Divide by actual counter Hz for delay time alone. Example values are 0.46 s
+at 240 MHz and 13.8 s at 8 MHz. Neither frequency is a measurement. Add
+clock transition, polling, drawing, GPIO transfer and other startup time.
+Preserved dividers and the unknown remaining watchdog count preclude claiming
+a timing margin. Do not shorten waits based on an assumed clock or feed an
+unverified watchdog. A watchdog can also reset the final spin.
+
+The operator reconfirmed current monitoring only. The remaining bench needs
+are a rated 50-ohm load, calibrated RF monitoring and independent observation
+of stop and fault states. Confirm inherited state, the pre-inhibit interval,
+memory map, recovery and an exact candidate before installation review.
+Physical startup NOT TESTED. No flash authorized or installable file emitted.
+
+## Alpha 01 stack and timing checkpoint — 12 December 2026
+
+Code `11a247297039698ba3035e096a01fdc7911f004c` passed [push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48920732363)
+and [PR CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48920737990).
+Job 150459006728 recorded 269 Rust tests and 75 Python executions, ARM
+link and exact payload comparison passed. Direct SP peak 960 bytes across
+16 entries under model assumptions. Strict alias analysis and nested
+exceptions remain unresolved. LCD waits require 110,400,000 ticks.
+Clock and watchdog margin unknown. Operator reconfirmed current monitoring
+only. Physical startup NOT TESTED. Installation NO-GO. Next obtain bench
+and inherited state evidence before proposing any candidate.

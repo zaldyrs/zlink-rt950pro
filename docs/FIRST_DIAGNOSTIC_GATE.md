@@ -296,3 +296,17 @@ passed. Payload hashes unchanged. No radio activity or installable BTF.
 Physical startup NOT TESTED. Installation blocked. Continue with strict
 whole-path stack analysis and inherited-state review. The early RF interval
 and watchdog timing remain open.
+
+## Alpha 01 stack and timing checkpoint — 12 December 2026
+
+Code `11a247297039698ba3035e096a01fdc7911f004c` passed [push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48920732363)
+and [PR CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48920737990).
+Job 150459006728 recorded 269 Rust tests and 75 Python executions, ARM
+link and exact payload comparison passed. Direct SP peak 960 bytes across
+16 entries under model assumptions. Strict alias analysis and nested
+exceptions remain unresolved. LCD waits require 110,400,000 ticks.
+Clock and watchdog margin unknown. Operator reconfirmed current monitoring
+only. Physical startup NOT TESTED. Installation NO-GO. Next obtain bench
+and inherited state evidence before proposing any candidate.
+
+[Startup review](ALPHA01_STARTUP_REVIEW.md)
