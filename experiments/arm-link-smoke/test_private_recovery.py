@@ -85,3 +85,56 @@ class FreshBundleTests(unittest.TestCase):
             self.assertNotEqual(result.returncode,0)
             self.assertIn("unable to access a required local file",result.stderr)
             self.assertNotIn("private-device-id",result.stderr)
+
+
+    def test_matching_reports_cannot_mask_changed_sector(self):
+        for value in (0, 255, 0x43):
+            sector = bytes([value])*CAL_BYTES
+            spi = self.spi[:CAL_OFFSET]+sector+self.spi[CAL_OFFSET+CAL_BYTES:]
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                verify_fresh_bundle(spi,sector,sector,bytes(16),self.post,self.crc)
+
+    def test_marker_digest_is_optional_and_never_authorizes(self):
+        marker = bytes(range(16))
+        args = (self.spi,self.cal,self.cal,marker,self.post,self.crc)
+        self.assertFalse(verify_fresh_bundle(*args)["marker_sha256_matches_record"])
+        report = verify_fresh_bundle(*args,hashlib.sha256(marker).hexdigest().upper())
+        self.assertTrue(report["marker_sha256_matches_record"])
+        self.assertFalse(report["marker_contents_verified"])
+        self.assertFalse(report["flash_authorized"])
+        with self.assertRaises(ValueError):
+            verify_fresh_bundle(*args,"0"*64)
+
+    def test_report_rejects_duplicate_fields_and_accepts_windows_bom(self):
+        from verify_private_recovery import parse_report
+        self.assertEqual(parse_report(b'\xef\xbb\xbf{"ok":true}'), {"ok":True})
+        for raw in (b'{"header_valid":false,"header_valid":true}',
+                    b'{"nested":{"key":1,"key":2}}', b'['*2000):
+            with self.assertRaisesRegex(ValueError,"invalid local recovery report"):
+                parse_report(raw)
+
+    def test_offline_cli_marker_binding(self):
+        import json, subprocess, sys, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            data = {"spi-a":self.spi, "spi-b":self.spi, "cal-a":self.cal,
+                    "cal-b":self.cal, "marker":bytes(range(16)), "recovery":b"synthetic",
+                    "post-report":json.dumps(self.post).encode("utf-8-sig")}
+            cmd = [sys.executable, "-B", str(Path(__file__).with_name("verify_private_recovery.py"))]
+            for name, payload in data.items():
+                path = folder/name
+                path.write_bytes(payload)
+                cmd.extend(["--"+name, str(path)])
+            cmd.extend(["--spi-sha256",hashlib.sha256(self.spi).hexdigest(),
+                        "--cal-crc",f"{self.crc:08x}",
+                        "--recovery-sha256",hashlib.sha256(data["recovery"]).hexdigest(),
+                        "--marker-sha256",hashlib.sha256(data["marker"]).hexdigest()])
+            result = subprocess.run(cmd, text=True, capture_output=True, check=True)
+            self.assertTrue(json.loads(result.stdout)["marker_sha256_matches_record"])
+            (folder/"marker").write_bytes(bytes(16))
+            result = subprocess.run(cmd, text=True, capture_output=True)
+            self.assertNotEqual(result.returncode,0)
+            self.assertIn("marker fingerprint mismatch",result.stderr)
+            self.assertNotIn(tmp,result.stderr)
+            self.assertEqual(result.stdout,"")
