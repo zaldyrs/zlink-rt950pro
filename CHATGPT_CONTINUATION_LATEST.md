@@ -487,3 +487,7 @@ Operator explicitly confirms rated dummy load, RF power meter and debugger/verif
 ## Diagnostic flow post-display inhibit fix — 2026-12-12
 
 Code commit 6a3e538ed8211ddffa80d6268675e1ce1f5e957e adds final RF-off backend acknowledgement after successful diagnostic display and a regression for loss of acknowledgement. This is host coordination logic, not physical RF evidence or native boot-stop integration. Verify commit-specific CI before promotion. Existing invalid tags retained; no radio writes or flash. Operator requests progress, but physical RF monitoring and exact installable artifact remain unavailable.
+
+## Diagnostic fix CI checkpoint
+
+Push CI 48903094435 completed successfully for 6a3e538ed8211ddffa80d6268675e1ce1f5e957e; PR CI 48903100581 still in progress at observation. Host diagnostic flow fix verified by push workflow; no native boot-stop integration or installable artifact claimed. Physical flash remains NO-GO. Manual entry/exit verified; missing RF monitoring and observable independent startup remain blockers.
