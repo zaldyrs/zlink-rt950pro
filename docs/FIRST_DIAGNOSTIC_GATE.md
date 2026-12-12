@@ -321,3 +321,15 @@ frame offsets checked. Modeled peak remains 960 bytes. See
 [the recorded report](ALPHA01_FRAME_EVIDENCE.json). Indirect pointer
 lifetimes, exception nesting and watchdog timing remain open. No physical
 tests repeated. Physical startup NOT TESTED. Installation NO-GO.
+
+## Alpha 01 exception and timing audit — 2026-12-12 Jakarta
+
+Code `7c67d6694e5bad40ba5b50780af48b2bc71aaedf` passed [push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48970461843)
+and [PR CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48970465357).
+Push job 150619847918 recorded 269 Rust tests and 81 Python test executions.
+ARM build matched the guarded baseline. [Recorded evidence](ALPHA01_BUDGET_EVIDENCE.json)
+shows a stackless fault stop and a two-frame scenario of 1,176 bytes.
+Actual nesting, indirect pointer lifetimes, clock, watchdog margin,
+early RF state and independent recovery remain unverified. Next obtain
+independent timing and handoff evidence. Physical startup NOT TESTED.
+No hardware action. Release NO-GO.

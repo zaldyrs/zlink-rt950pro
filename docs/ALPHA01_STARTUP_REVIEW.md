@@ -135,3 +135,47 @@ frame offsets checked. Modeled peak remains 960 bytes. See
 [the recorded report](ALPHA01_FRAME_EVIDENCE.json). Indirect pointer
 lifetimes, exception nesting and watchdog timing remain open. No physical
 tests repeated. Physical startup NOT TESTED. Installation NO-GO.
+
+## Exception and watchdog scenarios | 12 December 2026
+
+The offline check walks the compiled shared fault handler from 0x080038f6
+to its local stop at 0x080039c6. It rejects missing instructions, unexpected
+control transfers, stack use and changes to the terminal branch. Existing
+checks still verify the vectors, baseline hashes and stackless leaf.
+
+| Scenario after vector takeover | Modeled consumption |
+| --- | ---: |
+| Deepest reviewed call chain | 960 bytes |
+| Plus one 108-byte extended exception allowance | 1,068 bytes |
+| Plus two allowances in total | 1,176 bytes |
+
+The two-frame case is a stress scenario. No maximum nesting depth has been
+established. These numbers assume successful stacking, intact memory and
+the reviewed terminal path. They exclude exceptions during inherited startup,
+faults while stacking, corruption through indirect pointers and lockup.
+
+The five LCD initialization waits request 110,400,000 counter ticks. The
+subsequent one-row-at-a-time frame includes 320 rows of 480 pixel bytes and
+11 command or window bytes each. That gives 157,120 bus bytes in 4,160
+transactions. The source adds three 32-iteration guards per byte and three
+per transaction, for 15,482,880 guard iterations. These are source-level
+counts. They cannot be added to CYCCNT ticks as a measured duration.
+
+The offline comparison accepts a hypothetical counter rate and watchdog
+time remaining. If the waits alone consume that interval, the budget is
+insufficient. Otherwise rendering, control transfers, polling and other
+startup work still require a bound. CI has no measured clock or remaining
+watchdog time and reports an unknown budget. A full reload interval does
+not establish remaining time. The watchdog could also reset the final spin.
+
+## Alpha 01 exception and timing audit — 2026-12-12 Jakarta
+
+Code `7c67d6694e5bad40ba5b50780af48b2bc71aaedf` passed [push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48970461843)
+and [PR CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48970465357).
+Push job 150619847918 recorded 269 Rust tests and 81 Python test executions.
+ARM build matched the guarded baseline. [Recorded evidence](ALPHA01_BUDGET_EVIDENCE.json)
+shows a stackless fault stop and a two-frame scenario of 1,176 bytes.
+Actual nesting, indirect pointer lifetimes, clock, watchdog margin,
+early RF state and independent recovery remain unverified. Next obtain
+independent timing and handoff evidence. Physical startup NOT TESTED.
+No hardware action. Release NO-GO.

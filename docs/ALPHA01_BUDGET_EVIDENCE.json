@@ -1,0 +1,94 @@
+{
+  "application_start": "0x8003000",
+  "btf_bytes": 23552,
+  "btf_sha256": "c0785c5f719ac41c3cab5a7bc2fa631e1b93eb41eddf816cbf0967b352bbb4bf",
+  "bytes": 21896,
+  "candidate_board_prepare": "unresolved: stack-pointer alias is used in candidate_board_prepare",
+  "candidate_clock_handoff": "unresolved: untracked conditional stack/control operation in candidate_clock_handoff",
+  "candidate_native_diagnostic": "unresolved: untracked conditional stack/control operation in candidate_native_diagnostic",
+  "candidate_rf_off_mmio": 48,
+  "candidate_watchdog_observe": 8,
+  "diagnostic_entry_frame_only_bytes": 584,
+  "direct_sp_model": {
+    "alias_lifetimes_verified": false,
+    "call_entries": 16,
+    "direct_frame_offsets_checked": true,
+    "hardware_verified": false,
+    "local_sp_ranges": {
+      "board_table": [
+        8,
+        188
+      ],
+      "scanline": [
+        4,
+        484
+      ],
+      "transfer_buffer": [
+        484,
+        548
+      ]
+    },
+    "nested_exceptions": false,
+    "peak_bytes": 960,
+    "root_bytes": {
+      "candidate_board_prepare": 240,
+      "candidate_clock_handoff": 8,
+      "candidate_native_diagnostic": 960,
+      "candidate_rf_off_mmio": 48,
+      "candidate_watchdog_observe": 8
+    }
+  },
+  "elf_sha256": "cb80dfc7ff178c1903362dbb6c1ae5f0747a4a6a3bc07442b4d312ec9dfc275a",
+  "exception_scenarios": {
+    "hardware_verified": false,
+    "nesting_limit_verified": false,
+    "one_frame_bytes": 1068,
+    "post_vtor_only": true,
+    "stackless_terminal_path": true,
+    "two_frame_bytes": 1176
+  },
+  "flash_authorized": false,
+  "hypothetical_blocks": 22,
+  "invalid_tags_preserved": true,
+  "lcd_delays_only": {
+    "actual_clock_hz": null,
+    "requested_ticks": 110400000,
+    "timing_qualified": false,
+    "watchdog_remaining_us": null
+  },
+  "lcd_work_after_init": {
+    "actual_duration_us": null,
+    "frame_bytes": 157120,
+    "source_guard_iterations": 15482880,
+    "transactions": 4160
+  },
+  "observer_read_addresses": [
+    "0x4002201c",
+    "0x40003004",
+    "0x40003008",
+    "0x4000300c",
+    "0x40021024"
+  ],
+  "offline_only": true,
+  "padded_bytes": 22528,
+  "padded_end_exclusive": "0x8008800",
+  "physical_startup": "NOT TESTED",
+  "protected_marker_start": "0x80f0000",
+  "reference_erase_end_exclusive": "0x8008800",
+  "release": "NO-GO",
+  "sha256": "3e7ad8f65d48c77567f57c4888b562877a7c111c6f5fb37fb74c1ee46e18d4cb",
+  "single_exception_extra": 108,
+  "source_commit": "7c67d6694e5bad40ba5b50780af48b2bc71aaedf",
+  "startup_preflight": {
+    "hardware_verified": false,
+    "image_matches": true,
+    "installation_blocked": true,
+    "reviewed_commit": "bcb824993c09b8cf4dc0b5939b364ae4ea3f3a3f"
+  },
+  "transfer_sha256": "5ae7f4abda08a3604d33f07f02b634577674953f81e4d74814fdf9cc2981e67d",
+  "watchdog_budget": {
+    "delay_only_us_rounded_up": null,
+    "qualified": false,
+    "verdict": "unknown"
+  }
+}
