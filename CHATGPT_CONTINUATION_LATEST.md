@@ -7,6 +7,16 @@ preserves older revisions of this file. At the end of each future development
 iteration, update this handoff with the latest *verified* code commit, CI and
 hardware evidence. If only a draft is produced, label it as a draft.
 
+## Post-identity offline preflight | 13 December 2026
+
+17 local tests passed across test_preflight_decoded and test_preflight_btf.
+The 23,552-byte USB BTF and 22,468-byte decoded image matched cable.json.
+The installation preflight rejected the actual package with `missing model tag`
+as designed. Preserve the guarded artifact. The live UID match remains valid
+for the reported session. No device I/O during this review. Physical startup
+NOT TESTED. Installation BLOCKED pending a separately reviewed candidate,
+handoff and watchdog evidence and a monitored bench setup.
+
 ## Local radio identity comparison | 13 December 2026
 
 Code `2597ee5593f4f131011ffd91ab8eb8a405f1d19b` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49023102211)
