@@ -8,6 +8,7 @@ pub enum ClockError<E>{Bus(E),OscillatorTimeout,SwitchTimeout}
 /// Select the internal oscillator with bounded polling, preserving prescalers
 /// and PLL configuration. This is not a calibrated frequency measurement.
 pub fn select_internal<R:Registers>(r:&mut R,budget:u32)->Result<(),ClockError<R::Error>> {
+    if budget == 0 {return Err(ClockError::OscillatorTimeout);}
     let old=r.read(CTRL).map_err(ClockError::Bus)?;
     r.write(CTRL,old|1).map_err(ClockError::Bus)?;
     let mut ready=false;
@@ -18,7 +19,12 @@ pub fn select_internal<R:Registers>(r:&mut R,budget:u32)->Result<(),ClockError<R
     let old=r.read(CFG).map_err(ClockError::Bus)?;
     r.write(CFG,old & !3).map_err(ClockError::Bus)?;
     for _ in 0..budget {
-        if r.read(CFG).map_err(ClockError::Bus)? & 0xf==0 {return Ok(());}
+        if r.read(CFG).map_err(ClockError::Bus)? & 0xf==0 {
+            if r.read(CTRL).map_err(ClockError::Bus)? & 3 != 3 {
+                return Err(ClockError::OscillatorTimeout);
+            }
+            return Ok(());
+        }
     }
     Err(ClockError::SwitchTimeout)
 }
@@ -52,6 +58,29 @@ mod tests {
         let mut m=mock();m.ready=false;
         assert_eq!(select_internal(&mut m,3),Err(ClockError::OscillatorTimeout));
         assert_eq!(m.writes.len(),1);
+    }
+    #[test]
+    fn zero_budget_leaves_registers_unchanged() {
+        let mut m=mock();
+        let before=(m.ctrl,m.cfg);
+        assert_eq!(select_internal(&mut m,0),Err(ClockError::OscillatorTimeout));
+        assert_eq!((m.ctrl,m.cfg),before);
+        assert!(m.writes.is_empty());
+    }
+    #[test]
+    fn oscillator_loss_after_switch_rejects_success() {
+        struct Lost { inner: Mock }
+        impl Registers for Lost {
+            type Error=();
+            fn read(&mut self,a:u32)->Result<u32,()> {self.inner.read(a)}
+            fn write(&mut self,a:u32,v:u32)->Result<(),()> {
+                self.inner.write(a,v)?;
+                if a==CFG {self.inner.ctrl &= !2;}
+                Ok(())
+            }
+        }
+        let mut m=Lost{inner:mock()};
+        assert_eq!(select_internal(&mut m,5),Err(ClockError::OscillatorTimeout));
     }
     #[test]
     fn switch_timeout_is_bounded() {

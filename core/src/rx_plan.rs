@@ -64,7 +64,8 @@ mod tests{
     fn f(hz:u32)->FrequencyHz{FrequencyHz::new(hz).unwrap()}
     #[test]
     fn reference_routes(){
-        for (hz,m,path) in [(145_500_000,RxMode::Nfm,Path::BkVhf),(118_000_000,RxMode::Am,Path::BkVhf),
+        for (hz,m,path) in [(145_500_000,RxMode::Nfm,Path::BkVhf),(99_500_000,RxMode::Nfm,Path::BkVhf),
+            (118_000_000,RxMode::Am,Path::BkVhf),
             (433_500_000,RxMode::Nfm,Path::BkUhf),(27_000_000,RxMode::Nfm,Path::BkHf),
             (15_570_000,RxMode::Am,Path::SiHf),(756_000,RxMode::Am,Path::SiHf),(99_500_000,RxMode::Wfm,Path::SiBroadcast)] {
             assert_eq!(plan(f(hz),m,false).unwrap().path(),path);
