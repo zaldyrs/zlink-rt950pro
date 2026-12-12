@@ -93,3 +93,45 @@ exceptions remain unresolved. LCD waits require 110,400,000 ticks.
 Clock and watchdog margin unknown. Operator reconfirmed current monitoring
 only. Physical startup NOT TESTED. Installation NO-GO. Next obtain bench
 and inherited state evidence before proposing any candidate.
+
+## Observer and frame review | 12 December 2026
+
+The observer check now reconstructs register addresses from the linked
+Thumb MOVW/MOVT instructions. It invalidates overwritten address registers,
+requires exactly five ordered word loads and rejects unexpected instructions.
+The reviewed sequence reads option data, divider, reload, update status and
+reset flags. The status screen uses the option, stability and history bits.
+Divider and reload are read but do not determine live watchdog time remaining.
+No watchdog command or service operation was added.
+
+Direct SP checks now include effective transfer width, including doublewords.
+The inspected frame offsets below are relative to the local SP of each
+routine and exclude the end address. Each routine owns a separate frame.
+
+| Routine | Object | Start | End | Bytes |
+| --- | --- | ---: | ---: | ---: |
+| Board preparation | 15 entries at stride 12 | 8 | 188 | 180 |
+| Diagnostic | 240 RGB565 pixels | 4 | 484 | 480 |
+| Diagnostic | Up to 32 RGB565 pixels | 484 | 548 | 64 |
+
+The local allocations are 188 and 548 bytes respectively, excluding saved
+registers. The table and transfer buffer reach the ends of those allocations.
+The regression checks use instruction addresses from the pinned image. A
+different layout requires a new review. The checks cover selected object
+extents and direct SP accesses. They leave pointer lifetimes across calls,
+indirect writes and nested exceptions unproven.
+
+Hardware timing, pre-inhibit electrical behavior, inherited state and
+independent recovery remain open. Physical startup NOT TESTED. No radio
+activity. Keep the invalid tags and the release decision at NO-GO.
+
+## Alpha 01 observer and frame verification — 2026-12-12 Jakarta
+
+Code `9b9a2fd437383b5a1c357c1016f0b1f3208f9a5e` passed [push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48921659004)
+and [PR CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48921662807).
+Job 150462089231 recorded 269 Rust tests and 78 Python test executions,
+ARM link and exact baseline match. Five watchdog addresses and direct
+frame offsets checked. Modeled peak remains 960 bytes. See
+[the recorded report](ALPHA01_FRAME_EVIDENCE.json). Indirect pointer
+lifetimes, exception nesting and watchdog timing remain open. No physical
+tests repeated. Physical startup NOT TESTED. Installation NO-GO.

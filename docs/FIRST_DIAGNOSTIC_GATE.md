@@ -310,3 +310,14 @@ only. Physical startup NOT TESTED. Installation NO-GO. Next obtain bench
 and inherited state evidence before proposing any candidate.
 
 [Startup review](ALPHA01_STARTUP_REVIEW.md)
+
+## Alpha 01 observer and frame verification — 2026-12-12 Jakarta
+
+Code `9b9a2fd437383b5a1c357c1016f0b1f3208f9a5e` passed [push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48921659004)
+and [PR CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48921662807).
+Job 150462089231 recorded 269 Rust tests and 78 Python test executions,
+ARM link and exact baseline match. Five watchdog addresses and direct
+frame offsets checked. Modeled peak remains 960 bytes. See
+[the recorded report](ALPHA01_FRAME_EVIDENCE.json). Indirect pointer
+lifetimes, exception nesting and watchdog timing remain open. No physical
+tests repeated. Physical startup NOT TESTED. Installation NO-GO.
