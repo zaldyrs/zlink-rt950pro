@@ -20,3 +20,35 @@ class CableTests(unittest.TestCase):
             body = b"ZL\x01\x01" + struct.pack("<6I", *fields)
             with self.assertRaises(ValueError):
                 decode(body + struct.pack("<I", zlib.crc32(body)))
+
+
+class CaptureTests(unittest.TestCase):
+    def setUp(self):
+        body = b"ZL\x01\x01"+struct.pack("<6I", 0, 521, 4, 1, 4095, 0)
+        self.frame = body + struct.pack("<I", zlib.crc32(body))
+
+    def test_all_splits_with_noise(self):
+        from capture_cable import Scanner
+        for cut in range(33):
+            parser = Scanner()
+            found = list(parser.feed(b"noise"+self.frame[:cut])) + list(parser.feed(self.frame[cut:]))
+            self.assertEqual([x[0] for x in found], [self.frame])
+
+    def test_crc_resync_and_back_to_back(self):
+        from capture_cable import Scanner
+        parser = Scanner()
+        records = list(parser.feed(self.frame[:12]+self.frame*2))
+        self.assertEqual(len(records), 2)
+        self.assertEqual(parser.rejected, 1)
+        self.assertFalse(list(parser.feed(bytes(100000))))
+        self.assertLessEqual(len(parser.pending), 3)
+
+    def test_read_only_stream_and_timeout(self):
+        from capture_cable import listen
+        from unittest.mock import Mock
+        port = Mock(spec=["read"])
+        port.read.side_effect = [b"junk", self.frame[:9], self.frame[9:]]
+        self.assertEqual(listen(port, 2)[0], self.frame)
+        port.read.side_effect = [b""]
+        with self.assertRaises(TimeoutError):
+            listen(port, 1, iter([0, 0.5, 1]).__next__)

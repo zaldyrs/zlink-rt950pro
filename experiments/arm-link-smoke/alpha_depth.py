@@ -6,7 +6,7 @@ from stack_evidence import BRANCH, allocation, parse
 
 ROOTS = ("candidate_rf_off_mmio", "candidate_board_prepare", "candidate_clock_handoff",
          "candidate_watchdog_observe", "candidate_native_diagnostic")
-SAFE = set("""dsb isb add adds and ands bfc bfi bic cmn cmp eor eors ldmia ldr ldrb ldrd ldrh
+SAFE = set("""eormi clz dsb isb add adds and ands bfc bfi bic cmn cmp eor eors ldmia ldr ldrb ldrd ldrh
 ldrsb lsl lsls lsr lsrs mla mls mov movs movt movw mul muls mvn mvns negs nop orr
 orrs rev rsb sbcs smlabb stmia str strb strd strh sub subs tst ubfx umull uxtb uxtb16 uxth""".split())
 

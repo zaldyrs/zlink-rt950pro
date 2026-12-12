@@ -69,7 +69,9 @@ jobs:
           python3 -B "$dir/decode_cable.py" "$RUNNER_TEMP/cable.bin"
           cargo build --manifest-path "$dir/Cargo.toml" --bin zlink-reference-layout --release --locked --offline --target thumbv7em-none-eabihf --features cable-observe --target-dir target/cable
           elf=target/cable/thumbv7em-none-eabihf/release/zlink-reference-layout
-          python3 -B "$dir/extract_guarded.py" "$elf" | tee cable-evidence.json
+          python3 -B "$dir/verify_cable.py" "$elf" | tee cable-evidence.json
+          python3 -B "$dir/capture_cable.py"
+          python3 -B "$dir/capture_cable.py" --replay "$RUNNER_TEMP/cable.bin"
           arm-none-eabi-objdump -d --disassemble=candidate_native_reset "$elf" > cable-reset.txt
           grep -E 'bl.*<candidate_cable_observe>' cable-reset.txt
           arm-none-eabi-objdump -d --disassemble=candidate_cable_observe "$elf" >> cable-reset.txt
