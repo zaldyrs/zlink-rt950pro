@@ -8,6 +8,7 @@ build = "build.rs"
 [workspace]
 
 [features]
+alpha01 = []
 tx-policy-sim = []
 boot-stop = []
 

@@ -488,3 +488,34 @@ mod tests {
         assert!(42 + font::FREQUENCY_WIDTH * 11 <= 203);
     }
 }
+
+
+/// One scanline for the guarded startup diagnostic. No live RF claim.
+pub fn alpha01_row(row: &mut [u16], top: usize, flags: u32) -> Result<(), RenderError> {
+    if top >= HEIGHT { return Err(RenderError::InvalidTile); }
+    let surface = Surface::new(row, WIDTH, 1, WIDTH).map_err(RenderError::Buffer)?;
+    let mut p = Painter { surface, top, height: 1 };
+    p.rect(0, 0, WIDTH, HEIGHT, BG);
+    let option: &[u8] = match flags & 3 {
+        1 => b"AUTO ON", 2 => b"AUTO OFF", _ => b"OPTION ERROR",
+    };
+    let settings: &[u8] = if flags & 4 == 0 { b"UPDATING" } else { b"STABLE" };
+    let history: &[u8] = match (flags >> 3) & 3 {
+        1 => b"WDT", 2 => b"WWDT", 3 => b"BOTH", _ => b"NONE",
+    };
+    for (i, label) in [b"Z LINK ALPHA 01" as &[u8], b"RF GPIO ACK", b"WDT OPTION",
+                       option, settings, b"RESET FLAGS", history, b"OFFLINE ONLY"].iter().enumerate() {
+        p.text(8, 12 + i * 36, label, FontSize::Small, SELECTED, BG);
+    }
+    Ok(())
+}
+
+#[test]
+fn alpha01_scanlines() {
+    let mut row = [0u16; WIDTH];
+    for flags in 0..32 {
+        for y in 0..HEIGHT { alpha01_row(&mut row, y, flags).unwrap(); }
+    }
+    assert!(alpha01_row(&mut row, HEIGHT, 0).is_err());
+    assert!(alpha01_row(&mut row[..WIDTH-1], 0, 0).is_err());
+}

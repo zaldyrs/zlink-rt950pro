@@ -1,5 +1,4 @@
-//! Offline candidate for the reference 8080 LCD bus. Never entered from
-//! the reset/fault vectors. No verified board timing or electrical safety.
+//! Offline candidate for the reference 8080 LCD bus. No verified board timing or electrical safety.
 use zlink_core::communication_ui::{HEIGHT, WIDTH, render_tile};
 use zlink_core::panel_init::{PanelControl, initialize};
 use zlink_core::panel_transfer::{PanelBus, send_tile};
@@ -130,6 +129,7 @@ impl PanelControl for Panel {
 
 /// Retained offline only. Caller-supplied clock bound and panel parameters
 /// have not been established. Uses sample UI values, not live RF.
+#[cfg(not(feature="alpha01"))]
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".offline_candidate")]
 pub extern "C" fn candidate_lcd_mmio(clock_hz_upper_bound: u32, madctl: u8, invert: bool) -> u32 {
@@ -222,6 +222,7 @@ impl zlink_core::rx_session::Backend for DisplayOnly {
     fn tune_muted(&mut self,_:zlink_core::rx_plan::Plan)->Result<(),()>{Err(())}
     fn sample(&mut self)->Result<Option<zlink_core::rx_controller::Sample>,()>{Err(())}
 }
+#[cfg(not(feature="alpha01"))]
 #[unsafe(no_mangle)]
 #[unsafe(link_section=".offline_candidate")]
 pub extern "C" fn candidate_rx_display_only(clock:u32,madctl:u8,invert:bool)->u32 {

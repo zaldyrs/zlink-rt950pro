@@ -7,32 +7,38 @@ use core::panic::PanicInfo;
 mod candidate_mmio;
 #[cfg(not(feature="boot-stop"))]
 mod candidate_lcd;
-#[cfg(not(feature="boot-stop"))]
+#[cfg(not(any(feature="boot-stop",feature="alpha01")))]
 mod candidate_spi;
-#[cfg(not(feature="boot-stop"))]
+#[cfg(not(any(feature="boot-stop",feature="alpha01")))]
 mod candidate_inputs;
-#[cfg(not(feature="boot-stop"))]
+#[cfg(not(any(feature="boot-stop",feature="alpha01")))]
 mod candidate_diagnostic;
 mod candidate_quiesce;
 mod candidate_native;
+#[cfg(feature="alpha01")]
+mod alpha01;
+#[cfg(all(feature="alpha01",any(feature="boot-stop",feature="tx-policy-sim")))]
+compile_error!("Alpha 01 is a standalone diagnostic");
+#[cfg(feature="alpha01")]
+core::arch::global_asm!(".global zlink_alpha01", ".equ zlink_alpha01, 1");
 #[cfg(not(feature="boot-stop"))]
 mod candidate_clock;
 #[cfg(not(feature="boot-stop"))]
 mod candidate_watchdog;
-#[cfg(not(feature="boot-stop"))]
+#[cfg(not(any(feature="boot-stop",feature="alpha01")))]
 mod candidate_cycle_observe;
-#[cfg(not(feature="boot-stop"))]
+#[cfg(not(any(feature="boot-stop",feature="alpha01")))]
 mod candidate_bk_probe;
-#[cfg(not(feature="boot-stop"))]
+#[cfg(not(any(feature="boot-stop",feature="alpha01")))]
 mod candidate_si_identity;
-#[cfg(not(feature="boot-stop"))]
+#[cfg(not(any(feature="boot-stop",feature="alpha01")))]
 mod candidate_rx_route;
-#[cfg(not(feature="boot-stop"))]
+#[cfg(not(any(feature="boot-stop",feature="alpha01")))]
 mod candidate_muted_monitor;
-#[cfg(not(feature="boot-stop"))]
+#[cfg(not(any(feature="boot-stop",feature="alpha01")))]
 mod candidate_rx_session;
 #[cfg(feature="tx-policy-sim")]
-#[cfg(not(feature="boot-stop"))]
+#[cfg(not(any(feature="boot-stop",feature="alpha01")))]
 mod candidate_tx_policy_sim;
 
 #[cfg(all(feature="boot-stop", feature="tx-policy-sim"))]

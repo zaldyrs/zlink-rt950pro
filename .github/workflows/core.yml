@@ -50,6 +50,16 @@ jobs:
           arm-none-eabi-objdump -d --disassemble=candidate_rf_off_mmio "$elf"
           python3 -B experiments/arm-link-smoke/extract_guarded.py "$elf"
           python3 -B experiments/arm-link-smoke/verify_tx_policy_flavor.py "$elf" --expect absent
+      - name: Inspect guarded Alpha 01
+        run: |
+          set -eo pipefail
+          dir=experiments/arm-link-smoke
+          cargo build --manifest-path "$dir/Cargo.toml" --bin zlink-reference-layout --release --locked --offline --target thumbv7em-none-eabihf --features alpha01 --target-dir target/alpha01
+          elf=target/alpha01/thumbv7em-none-eabihf/release/zlink-reference-layout
+          python3 -B "$dir/alpha01.py" "$elf" "$GITHUB_SHA" | tee alpha01.json
+          for symbol in candidate_native_reset candidate_fault_stop candidate_watchdog_observe candidate_native_diagnostic; do
+            arm-none-eabi-objdump -d --disassemble="$symbol" "$elf"
+          done
       - name: Generate machine-readable software qualification
         run: python3 -B tools/qualification_report.py --rust "$RUNNER_TEMP/rust-tests.log" --python "$RUNNER_TEMP/partial-tests.log" --python "$RUNNER_TEMP/calibration-tests.log" --python "$RUNNER_TEMP/elf-tests.log" --python "$RUNNER_TEMP/report-tests.log" --sha "$GITHUB_SHA" --output qualification.json
       - uses: actions/upload-artifact@v4
@@ -59,3 +69,4 @@ jobs:
             qualification.json
             diagnostic-stack-evidence.json
             native-diagnostic-evidence.json
+            alpha01.json

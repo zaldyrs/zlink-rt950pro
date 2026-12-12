@@ -1,10 +1,11 @@
-//! Offline retained read-only observer, not called from reset/runtime.
+//! Offline retained read-only observer, called once in Alpha 01.
 //! No WDT command register access, option writes, flag clears or enabling.
 use zlink_core::watchdog_observation::{decode,AutoStart};
 fn read(address:usize)->u32 {
     // Only the fixed readable configuration/status addresses below are used.
     unsafe{core::ptr::read_volatile(address as *const u32)}
 }
+#[inline(never)]
 #[unsafe(no_mangle)]
 #[unsafe(link_section=".offline_candidate")]
 pub extern "C" fn candidate_watchdog_observe()->u32 {

@@ -85,6 +85,16 @@ def inspect(data):
     require(values.get(b"candidate_native_reset") == entry, "native entry symbol mismatch")
     fault=values.get(b"candidate_fault_stop")
     require(fault is not None and all(v == fault for v in vectors[2:] if v), "fault vector target mismatch")
+    if b"zlink_alpha01" in values:
+        required = {b"candidate_"+s.encode() for s in (
+            "native_reset", "dma_isolate", "quiesce", "fault_stop", "boot_stop",
+            "rf_off_mmio", "board_prepare", "clock_handoff", "watchdog_observe",
+            "native_diagnostic")}
+        actual = {s for s in values if s.startswith(b"candidate_")}
+        require(required <= actual, "missing Alpha symbols: "+repr(required-actual))
+        require(actual <= required | {b"candidate_bad_handoff"}, "extra Alpha symbols: "+repr(actual-required))
+        require(b"zlink_minimal_boot" not in values and len(code) <= 32768, "Alpha layout")
+        return sections
     if b"zlink_minimal_boot" in values:
         for name in (b"candidate_boot_stop", b"candidate_rf_off_mmio", b"candidate_quiesce", b"candidate_dma_isolate"):
             require(name in values, "minimal startup symbol missing")
