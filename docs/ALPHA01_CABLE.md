@@ -1,5 +1,22 @@
 # Diagnostic Alpha 01 programming cable observation
 
+## Guarded USB BTF | 13 December 2026 Jakarta
+
+Code `44e15a90446f315da67989dabccbd55c04979512` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49021260465)
+and [PR](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49021263903) checks.
+272 Rust and 92 Python tests passed. The [USB offline archive](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49021260465/artifacts/16637365278)
+contains the first exported guarded cable BTF, metadata, offline receiver
+and a synthetic record. This supersedes earlier no-export notes.
+Independent download checks confirmed ZIP and image digests, 112 vectors,
+both invalid model tags, zero key block, 60 padding bytes and sample CRC.
+Cable image 22,468 bytes, BTF 23,552 bytes. BTF SHA-256
+`80611f4a08f363bd89f99d18705419d429f44539d6c6637024884bcbfc6bcf77`.
+
+The operator reports a USB connection. COM15 is unavailable in this workspace.
+No live capture or radio action. Physical startup NOT TESTED. Release NO-GO.
+Do not flash. Only the cable variant includes the UART observer. Existing
+Ferrite cannot produce this record.
+
 ## Windows self-test and cable stack | 12 December 2026
 
 Operator reported that the Windows utility returned "synthetic self-test (no port opened)"
