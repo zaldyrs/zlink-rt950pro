@@ -2,6 +2,14 @@
 
 Status: BLOCKED. No installable image or radio action authorized by this file.
 
+## Operator update | 12 December 2026
+
+The operator reports normal operation under Ferrite and requests skipping
+startup power measurements, the dummy load and RF power meter. Record power
+and RF behavior as unmeasured. No repeat Ferrite or backup checks requested.
+Alpha 01 physical startup remains NOT TESTED. No change to the offline-only
+BTF, release decision or installation authorization.
+
 ## Alpha 01 guarded BTF export | 12 December 2026
 
 **Offline inspection only. Do not flash.** Physical startup NOT TESTED.
