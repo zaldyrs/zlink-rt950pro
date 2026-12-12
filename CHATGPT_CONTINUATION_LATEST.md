@@ -1,6 +1,6 @@
 # Z-Link OS RT-950 Pro — latest normal-chat handoff
 
-Updated: 2026-12-11 (Asia/Jakarta).
+Updated: 2026-12-12 (Asia/Jakarta).
 
 This is the current handoff for continuing in ordinary ChatGPT. Git history
 preserves older revisions of this file. At the end of each future development
@@ -29,17 +29,36 @@ pushed, deployed or tested anything without the corresponding evidence.
 - Repository: https://github.com/zaldyrs/zlink-rt950pro
 - Independent development branch: `dev/independent-zlink-os`.
 - Development PR: https://github.com/zaldyrs/zlink-rt950pro/pull/3
-- Most recently tested code commit: `a37d3030c830b013c2beec513b2cb49058dd863f`.
-- [GitHub push CI 48792949417](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48792949417)
-  and [PR CI 48792956849](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48792956849)
-  passed. These are offline software/ARM checks, not radio tests.
-- Newer combined push CI [48793218447](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48793218447)
-  and PR CI [48793227046](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48793227046)
-  passed at `a37d3030`. Strict stack regressions and ARM linkage passed.
-- Documentation-only commits after `a37d3030` do not alter the verified software baseline.
-- This handoff can be committed after the tested code commit; check the branch
-  head and newer CI before making further changes. A documentation-only commit
-  does not itself prove that later code was tested.
+- Push source changes to this branch each development cycle. Record the
+  exact tested commit, both CI results and updated evidence on GitHub.
+  Keep private radio data out of the repository.
+
+## Diagnostic Alpha 01 preflight | 12 December 2026
+
+Verified code `9b1e941956aad32f73fcf165f39773dcae49e8ea` passed
+[push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48970820768)
+and [PR CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48970825984).
+Push job 150620985340 reported 348 passed (269 Rust, 79 Python), zero
+failures and zero skips. ARM build matched the guarded baseline.
+[Recorded package and startup evidence](docs/ALPHA01_PREFLIGHT_RESULT.json)
+
+The standalone decoded and BTF validators now check all 96 reference
+external IRQ handlers for a complete in-image Thumb target. The Alpha ELF
+check still requires the exact shared fault handler. Device IRQ mapping
+and handler execution remain unverified. Guarded images now reach payload,
+padding and erase checks before the expected model-tag rejection.
+Local preflight ran 17 tests, including 480 invalid IRQ subcases.
+
+The qualification report now includes the Alpha test log. BTF tests run once
+through the aggregate ELF suite. Changes to the pinned baseline evidence
+also trigger CI. Compare prior totals with care because five BTF tests
+previously ran twice.
+
+Physical startup NOT TESTED. Flashing did not occur. The guarded payload
+has no valid installation tags. No serial device or USB bus was exposed to
+this workspace. Actual watchdog margin, handoff state, early RF behavior,
+indirect pointer lifetimes, exception nesting and independent recovery remain
+open. Keep the current guarded build offline.
 
 ## Project direction and limitations
 

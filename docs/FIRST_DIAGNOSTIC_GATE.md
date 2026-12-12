@@ -333,3 +333,30 @@ Actual nesting, indirect pointer lifetimes, clock, watchdog margin,
 early RF state and independent recovery remain unverified. Next obtain
 independent timing and handoff evidence. Physical startup NOT TESTED.
 No hardware action. Release NO-GO.
+
+## Diagnostic Alpha 01 preflight | 12 December 2026
+
+Verified code `9b1e941956aad32f73fcf165f39773dcae49e8ea` passed
+[push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48970820768)
+and [PR CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48970825984).
+Push job 150620985340 reported 348 passed (269 Rust, 79 Python), zero
+failures and zero skips. ARM build matched the guarded baseline.
+[Recorded package and startup evidence](ALPHA01_PREFLIGHT_RESULT.json)
+
+The standalone decoded and BTF validators now check all 96 reference
+external IRQ handlers for a complete in-image Thumb target. The Alpha ELF
+check still requires the exact shared fault handler. Device IRQ mapping
+and handler execution remain unverified. Guarded images now reach payload,
+padding and erase checks before the expected model-tag rejection.
+Local preflight ran 17 tests, including 480 invalid IRQ subcases.
+
+The qualification report now includes the Alpha test log. BTF tests run once
+through the aggregate ELF suite. Changes to the pinned baseline evidence
+also trigger CI. Compare prior totals with care because five BTF tests
+previously ran twice.
+
+Physical startup NOT TESTED. Flashing did not occur. The guarded payload
+has no valid installation tags. No serial device or USB bus was exposed to
+this workspace. Actual watchdog margin, handoff state, early RF behavior,
+indirect pointer lifetimes, exception nesting and independent recovery remain
+open. Keep the current guarded build offline.
