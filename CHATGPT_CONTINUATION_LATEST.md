@@ -1,11 +1,24 @@
 # Z-Link OS RT-950 Pro — latest normal-chat handoff
 
-Updated: 2026-12-12 (Asia/Jakarta).
+Updated: 2026-12-13 (Asia/Jakarta).
 
 This is the current handoff for continuing in ordinary ChatGPT. Git history
 preserves older revisions of this file. At the end of each future development
 iteration, update this handoff with the latest *verified* code commit, CI and
 hardware evidence. If only a draft is produced, label it as a draft.
+
+## Windows COM15 operator result | 13 December 2026
+
+The local helper matched the guarded Alpha 01 USB BTF and opened the
+CH340 on COM15 read-only, then closed it. Local port access confirmed.
+No data exchange or device identity check occurred. No remote handle
+was established. Do not repeat enumeration, port opening or replay for
+this checkpoint. The helper reports BLOCKED because it recognizes only
+the offline package and has no installation path.
+
+Physical startup NOT TESTED. No flash authorized. Remaining work concerns
+the inherited clock and watchdog budget, early RF behavior, independent
+fault observation and recovery. A separately qualified candidate is needed.
 
 ## Local COM15 access boundary | 13 December 2026
 

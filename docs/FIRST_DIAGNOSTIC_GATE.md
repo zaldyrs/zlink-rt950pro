@@ -2,6 +2,19 @@
 
 Status: BLOCKED. No installable image or radio action authorized by this file.
 
+## Windows COM15 operator result | 13 December 2026
+
+The local helper matched the guarded Alpha 01 USB BTF and opened the
+CH340 on COM15 read-only, then closed it. Local port access confirmed.
+No data exchange or device identity check occurred. No remote handle
+was established. Do not repeat enumeration, port opening or replay for
+this checkpoint. The helper reports BLOCKED because it recognizes only
+the offline package and has no installation path.
+
+Physical startup NOT TESTED. No flash authorized. Remaining work concerns
+the inherited clock and watchdog budget, early RF behavior, independent
+fault observation and recovery. A separately qualified candidate is needed.
+
 ## Local COM15 access boundary | 13 December 2026
 
 Code `0e3712f09efd0a1c50110e053efa1f2a0742704d` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49022373595)
