@@ -2,6 +2,22 @@
 
 Status: BLOCKED. No installable image or radio action authorized by this file.
 
+## Alpha 01 guarded BTF export | 12 December 2026
+
+**Offline inspection only. Do not flash.** Physical startup NOT TESTED.
+Code `078323eb6ca81eb25e25cd23519703ef0008667c` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48974072953)
+and [PR](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48974076503) CI.
+269 Rust and 85 Python tests passed. [Guarded artifact](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48974072953/artifacts/16616657162)
+contains the BTF, audit JSON, SHA256SUMS and README. The downloaded ZIP
+matched the Actions archive digest. The BTF was independently checked
+for both zero model tags, zero key block, size 23,552 bytes and SHA-256
+`c0785c5f719ac41c3cab5a7bc2fa631e1b93eb41eddf816cbf0967b352bbb4bf`.
+
+This supersedes earlier in-memory-only delivery. Only the exact guarded
+baseline is exported. No firmware logic changes, device writes or release
+approval. Handoff timing, early RF state, stack and recovery limitations
+remain as recorded.
+
 ## Operator recovery consistency check | 12 December 2026
 
 PASS from the operator's local Windows script. Both 4 MiB SPI files matched

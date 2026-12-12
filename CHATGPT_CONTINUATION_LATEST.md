@@ -49,6 +49,22 @@ Next resolve inherited clock and watchdog timing and early RF behavior.
 Independent recovery after application failure remains untested.
 Physical startup NOT TESTED. Guarded Alpha 01 remains NO-GO.
 
+## Alpha 01 guarded BTF export | 12 December 2026
+
+**Offline inspection only. Do not flash.** Physical startup NOT TESTED.
+Code `078323eb6ca81eb25e25cd23519703ef0008667c` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48974072953)
+and [PR](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48974076503) CI.
+269 Rust and 85 Python tests passed. [Guarded artifact](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48974072953/artifacts/16616657162)
+contains the BTF, audit JSON, SHA256SUMS and README. The downloaded ZIP
+matched the Actions archive digest. The BTF was independently checked
+for both zero model tags, zero key block, size 23,552 bytes and SHA-256
+`c0785c5f719ac41c3cab5a7bc2fa631e1b93eb41eddf816cbf0967b352bbb4bf`.
+
+This supersedes earlier in-memory-only delivery. Only the exact guarded
+baseline is exported. No firmware logic changes, device writes or release
+approval. Handoff timing, early RF state, stack and recovery limitations
+remain as recorded.
+
 ## Alpha 01 private recovery verifier | 12 December 2026
 
 Verified code `370bb533a46baf622bcd497385af940447e8c175` passed
