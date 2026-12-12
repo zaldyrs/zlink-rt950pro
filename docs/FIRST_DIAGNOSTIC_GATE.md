@@ -2,6 +2,24 @@
 
 Status: BLOCKED. No installable image or radio action authorized by this file.
 
+## Alpha 01 instruction extent review | 13 December 2026
+
+Commit `33431f0cf4c173b9a5432c72d6afd5754f73c2f1` rejects incomplete 32-bit Thumb
+instructions at reset, core and external IRQ entry points. Previously 24
+truncation cases were accepted. All 19 local decoded and BTF tests passed
+after correction. Instruction length alone does not establish execution.
+[CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49024042823)
+and [CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49024047597)
+both passed including ARM compilation, 272 Rust, 94 Python and 10 separate
+Windows tests. Both guarded BTF hashes are unchanged.
+
+The standalone USB BTF equals the archived copy. Package, transfer and
+decoded hashes matched cable.json. Preflight reached the intentional
+missing model tag rejection. No tag edits, radio access or flash.
+Physical startup NOT TESTED. Installation BLOCKED. Resolve inherited
+clock and watchdog margin, stack and exception assumptions, early RF
+behavior and monitored stop/fault observation before release review.
+
 ## Local radio identity comparison | 13 December 2026
 
 Code `2597ee5593f4f131011ffd91ab8eb8a405f1d19b` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49023102211)
