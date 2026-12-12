@@ -491,3 +491,7 @@ Code commit 6a3e538ed8211ddffa80d6268675e1ce1f5e957e adds final RF-off backend a
 ## Diagnostic fix CI checkpoint
 
 Push CI 48903094435 completed successfully for 6a3e538ed8211ddffa80d6268675e1ce1f5e957e; PR CI 48903100581 still in progress at observation. Host diagnostic flow fix verified by push workflow; no native boot-stop integration or installable artifact claimed. Physical flash remains NO-GO. Manual entry/exit verified; missing RF monitoring and observable independent startup remain blockers.
+
+## Native diagnostic integration — 2026-12-12
+
+Commit 95fd45a144d8e7cec951710182ac36b9dec15b72 extends existing offline native diagnostic with RF-off backend checks after initial rendering, backlight activation, before/after refresh and after receiver report. Backlight blanking attempted on failure. No new physical evidence; native diagnostic already linked in non-boot-stop reference target, not in minimal boot-stop. CI pending verification. Invalid tags preserved. Installable BTF not produced; physical RF monitoring, watchdog/handoff and exact artifact qualification remain open. No flash.
