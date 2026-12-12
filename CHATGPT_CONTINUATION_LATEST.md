@@ -49,6 +49,18 @@ Next resolve inherited clock and watchdog timing and early RF behavior.
 Independent recovery after application failure remains untested.
 Physical startup NOT TESTED. Guarded Alpha 01 remains NO-GO.
 
+## Cable-only experiment | 12 December 2026
+
+Code `e78cecf93d8417f1e84a9a240e75e52677c6c745` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48976337120)
+and [PR](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48976340750) CI.
+Push job 150638555696 recorded 272 Rust and 87 Python tests passed.
+The ARM reset call to candidate_cable_observe linked at 0x0800385e.
+Synthetic frame decoding passed. Cable variant decoded size 22,468 bytes,
+SHA-256 786e4a0e8a324d305a02f10a7c5be66095cb29e57d6d69f44371ba6a0162675b.
+Original guarded BTF digest unchanged. No cable variant BTF exported.
+
+See [cable observer limits](docs/ALPHA01_CABLE.md). Physical startup NOT TESTED. No flash.
+
 ## Operator update | 12 December 2026
 
 The operator reports normal operation under Ferrite and requests skipping
