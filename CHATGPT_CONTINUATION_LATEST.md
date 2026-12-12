@@ -33,6 +33,34 @@ pushed, deployed or tested anything without the corresponding evidence.
   exact tested commit, both CI results and updated evidence on GitHub.
   Keep private radio data out of the repository.
 
+## Alpha 01 private recovery verifier | 12 December 2026
+
+Verified code `370bb533a46baf622bcd497385af940447e8c175` passed
+[push CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48972589361)
+and [PR CI](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48972593235).
+Push job 150626578169 recorded 352 passed (269 Rust and 83 Python),
+zero failures or skips. All 12 recovery tests used synthetic data.
+[Guarded ARM build metadata](docs/ALPHA01_RECOVERY_CHECK_CI.json) confirms
+the original image remains unchanged.
+
+The standalone fresh-bundle verifier now rejects blank calibration and
+recomputes CRC32 over the raw 4,096-byte SPI calibration sector. The combined
+CLI already checked this in its earlier stage. Keep the separate layout
+header digest distinct. Duplicate JSON keys are rejected and Windows UTF-8
+BOM reports are accepted. The optional `--marker-sha256` argument takes
+a trusted digest recorded independently at capture time. Without it only
+marker length is checked. Never generate a new digest from the file under
+review and use it as its own historical reference. A matching digest does
+not prove marker semantics or restore capability.
+
+Operator evidence shows Windows enumerated the CH340 adapter on COM15.
+Enumeration alone cannot confirm radio identity, bootloader mode or access
+from this workspace. Prior recovery and probe evidence remains historical.
+No private artifacts were accessed, no serial session was opened and no
+radio test was repeated. Physical startup NOT TESTED. Guarded build only.
+Release NO-GO. Inherited clock, watchdog margin, early RF state, stack
+assumptions and independent recovery remain open.
+
 ## Diagnostic Alpha 01 preflight | 12 December 2026
 
 Verified code `9b1e941956aad32f73fcf165f39773dcae49e8ea` passed
