@@ -51,14 +51,21 @@ pub extern "C" fn candidate_native_diagnostic() -> u32 {
     // Mirror the tested core's second inhibit acknowledgement before LCD work.
     if candidate_mmio::candidate_rf_off_mmio()!=0 {return 1;}
     let Ok(mut panel)=candidate_lcd::open(240_000_000,0xc0,true) else {return 3;};
-    if !panel.draw_report(&report,0,320) || panel.backlight(true).is_err() {return 3;}
+    if !panel.draw_report(&report,0,320) {let _=panel.backlight(false);return 3;}
+    if candidate_mmio::candidate_rf_off_mmio()!=0 {let _=panel.backlight(false);return 1;}
+    if panel.backlight(true).is_err() {return 3;}
+    if candidate_mmio::candidate_rf_off_mmio()!=0 {let _=panel.backlight(false);return 1;}
     let mut poll=PollState::default();
     loop {
         let raw=candidate_inputs::sample_prepared();
         match poll.update(&mut report,(raw & (1<<31)==0).then_some(raw)) {
             Action::Idle=>{},
             // Input status row and raw data only.
-            Action::Refresh=>{if !panel.draw_report(&report,138,240) {return 3;}},
+            Action::Refresh=>{
+                if candidate_mmio::candidate_rf_off_mmio()!=0 {let _=panel.backlight(false);return 1;}
+                if !panel.draw_report(&report,138,240) {let _=panel.backlight(false);return 3;}
+                if candidate_mmio::candidate_rf_off_mmio()!=0 {let _=panel.backlight(false);return 1;}
+            },
             Action::Fault=>{let _=panel.backlight(false);return 2;},
             Action::Shutdown=>{
                 let _=panel.backlight(false);
@@ -91,5 +98,7 @@ pub extern "C" fn candidate_receiver_report()->u32{
     if candidate_mmio::candidate_rf_off_mmio()!=0{return 2;}
     let report=Report{rf:diagnostic_flow::Status::Ack,board:diagnostic_flow::Status::Ack,
         receivers:diagnostic_flow::receiver_status(bk,si),..Report::default()};
-    if candidate_lcd::show_report(240_000_000,0xc0,true,&report){0}else{3}
+    let shown=candidate_lcd::show_report(240_000_000,0xc0,true,&report);
+    if candidate_mmio::candidate_rf_off_mmio()!=0{return 2;}
+    if shown{0}else{3}
 }
