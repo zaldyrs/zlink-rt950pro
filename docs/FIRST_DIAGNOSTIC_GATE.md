@@ -239,3 +239,48 @@ The diagnostic and web flasher remain non-installable/disabled.
 Superseding earlier equipment and recovery descriptions: COM15 manual side-button bootloader probe returned CRC-valid 0x42/E5 and normal Ferrite restart succeeded. Nine functional radio observations passed under Ferrite. Historical SPI equality, calibration sector CRC and signed recovery FFW dry-run revalidated locally. Current monitor available; rated dummy load, RF meter and debugger unavailable. Recovery from failed independent application remains untested.
 
 Native diagnostic integration 95fd45a passed push CI 48903391064 and PR CI 48903398679. Post-display inhibit acknowledgement is software evidence only. Native image metadata workflow 2258932 is running (push 48903620800, PR 48903628181). Native LCD path is distinct from minimal boot-stop; do not transfer the latter's stack bound to the former. No installable BTF, physical qualification or flash authorization established. Retain invalid tags. Next inspect actual native metadata and review native startup/stack/watchdog dependencies. Release NO-GO.
+
+## Diagnostic Alpha 01 — 2026-12-12 Jakarta
+
+Verified code `bcb824993c09b8cf4dc0b5939b364ae4ea3f3a3f` on [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48905104754)
+and [PR](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48905111552).
+ARM release link passed. Push job 150405862624 recorded 269 Rust tests
+(217+9+42+1) and 69 Python test executions (3+4+51+4+2+5), zero failures.
+Guarded decoded image 21,896 bytes, 22,528 padded, 23,552 bytes including
+the zero-key BTF block in memory. The reference erase interval is
+[0x08003000, 0x08008800), below marker 0x080f0000. Exact transfer round trip
+passed and release preflight rejected the missing model tag as required.
+No installable bytes exported. See `docs/ALPHA01_EVIDENCE.json` for hashes.
+RF stack model 48 bytes, observer 8 bytes, diagnostic entry frame alone
+584 bytes. Whole-path stack unresolved. Physical startup NOT TESTED.
+Release NO-GO.
+
+The standalone `alpha01` feature reuses the native vector table, DMA isolation,
+MSP/VTOR setup, interrupt quiescence, RF GPIO inhibition, board preparation,
+clock handoff and stackless fault routine. One 240 x 320 frame uses a scanline
+buffer and the native panel bus. RF GPIO ACK describes software acknowledgement
+only. The display reports option state, update status and historical reset flags.
+The five volatile reads do not establish a running watchdog or its remaining
+time. No watchdog servicing, calibration, SPI storage, receiver, audio session,
+key loop or TX simulation is requested. Success spins after the single frame.
+On a display or post-display error the diagnostic attempts blanking where a
+panel is available, then returns to the native fault branch.
+
+Linked checks cover reset branch targets, pre-MSP stack use, stackless DMA,
+quiescence and fault paths, the success spin, retained symbols, observer loads
+and RF call sites. These checks depend on the current ARM instruction layout.
+The strict stack model remains unresolved for board preparation (SP alias),
+clock handoff and LCD diagnostic (conditional operations). The entry frame
+excludes callees. The single 108-byte exception allowance excludes nesting.
+Next review those disassemblies and extend the strict model with negative
+tests before asserting a whole-path bound. Keep the invalid model tags.
+
+Installation remains NO-GO. Physical startup qualification is NOT TESTED.
+Unsupported handoffs still stop before RF inhibition. Accepted handoffs still
+isolate DMA and quiesce interrupts before that request. Confirm inherited
+state, watchdog timing, electrical behavior during reset and faults, actual
+erase geometry and recovery after an independent application failure.
+Current monitoring was reported available. Rated load, calibrated RF monitoring
+and debugger or equivalent stop observation remain outstanding. Reconfirm
+private recovery readiness and obtain separate exact-image approval before
+any installation. No device action, Ferrite change or repeated radio test.
