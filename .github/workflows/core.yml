@@ -59,9 +59,8 @@ jobs:
           python3 -B -m unittest discover -s "$dir" -p 'test_alpha01.py'
           python3 -B -m unittest discover -s "$dir" -p 'test_preflight_btf.py'
           python3 -B "$dir/alpha01.py" "$elf" "$GITHUB_SHA" | tee alpha01.json
-          for symbol in candidate_native_reset candidate_dma_isolate candidate_quiesce candidate_board_prepare candidate_clock_handoff candidate_fault_stop candidate_watchdog_observe candidate_native_diagnostic; do
-            arm-none-eabi-objdump -d --disassemble="$symbol" "$elf"
-          done
+          # Capture every linked callee for offline stack review, including compiler builtins.
+          arm-none-eabi-objdump -d -j .text "$elf"
       - name: Generate machine-readable software qualification
         run: python3 -B tools/qualification_report.py --rust "$RUNNER_TEMP/rust-tests.log" --python "$RUNNER_TEMP/partial-tests.log" --python "$RUNNER_TEMP/calibration-tests.log" --python "$RUNNER_TEMP/elf-tests.log" --python "$RUNNER_TEMP/report-tests.log" --sha "$GITHUB_SHA" --output qualification.json
       - uses: actions/upload-artifact@v4
