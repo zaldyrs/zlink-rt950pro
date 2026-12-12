@@ -28,7 +28,11 @@ or callsign. See the pinned [protocol reference](https://github.com/FerriteFW/fe
 Only uid_match sets device_identity_verified to true. uid_mismatch means a
 different ID was reported. unconfirmed means the query was inconclusive.
 A UID match is not cryptographic authentication or proof of backup binding.
-Installation remains blocked independently. No live identity result yet.
+Installation remains blocked independently. The operator subsequently ran the live
+Windows check on COM15. Ferrite Link closed after returning a UID match
+(`device_identity_verified=true`, `identity_status=uid_match`). The guarded
+USB package matched (`package_match=true`). Identity is complete for this
+session. No UID was recorded. No flash was authorized or performed.
 Physical startup NOT TESTED.
 
 ## Windows COM15 operator result | 13 December 2026
