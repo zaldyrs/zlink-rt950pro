@@ -475,3 +475,7 @@ Operator COM15 UI/status/log snapshots under installed Ferrite TX firmware: APRS
 ## Operator physical receiver baseline complete — 2026-12-12
 
 Operator confirmed 9/9 functional observations under existing Ferrite: FM broadcast audio, VHF/UHF audio or background noise, SW/MW AM audio or background noise, LCD, rotary encoder, keypad, volume control. Functional baseline complete; no calibrated sensitivity, individual BK register validation, independent firmware driver or boot proof. Do not repeat baseline absent a regression. Next: independent native RX/UI/audio integration and read-only recovery qualification. No flashing or TX authorized; release NO-GO.
+
+## Independent bootloader access verified — 2026-12-12
+
+Operator probe-only COM15 session using reference frame/reply helpers, manual power-on with lower side buttons, no application reboot: CRC-validated command 0x42 result 0xE5 after 431 attempts. Normal power cycle restored Ferrite v0.9.10 TX HELLO and HF idle status. Independent entry and normal exit PASS; no erase/program commands sent. This does not prove restoration after a failed application install. Diagnostic release remains NO-GO pending image and physical startup safety gates.
