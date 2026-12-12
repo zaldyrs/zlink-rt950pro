@@ -40,3 +40,62 @@ is inconclusive because inherited UART state and cable rate are unknown.
 No real capture, physical startup or independent recovery test took place.
 Physical startup NOT TESTED. Installation NO-GO. Do not use the original
 Alpha stack numbers for this variant.
+
+## USB capture and linked checks | 12 December 2026
+
+Code `d673a930532a47f6684b3bfdeff3930d4d41ebe3` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48976673262)
+and [PR](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48976676984) CI.
+272 Rust and 90 Python tests passed. The cable-specific reset sequence,
+guarded image digest and observer-only 68-byte stack frame passed.
+Whole-path hardware usage remains unverified. Host stream tests cover
+fragmentation, noise, corrupt frames and timeout. Rust synthetic replay passed.
+The extracted Windows utility passed offline tests under Linux. Windows
+COM15 has not been opened here. Neither Ferrite nor the guarded Alpha 01
+BTF emits this record. No cable firmware exported. Physical startup NOT TESTED.
+Release NO-GO. USB tool ZIP SHA256
+`9a2ed65a93c437cc9b2ca38608f3b05a3b0f653f9e23545050d0398c5ead89e6`.
+
+# Z-Link USB Diagnostic | Alpha 01
+
+Windows tools from commit d673a930532a47f6684b3bfdeff3930d4d41ebe3. No firmware, installer or radio commands included.
+
+## Run now
+
+Extract the ZIP. Open PowerShell in the extracted folder and run
+
+    py -B capture_cable.py
+
+This synthetic self-test uses Python 3.9+ and opens no port. The source
+field must read "synthetic self-test (no port opened)". Simulated register
+values do not describe the radio. Run the regression suite with
+
+    py -B -m unittest test_cable
+
+## File replay
+
+    py -B capture_cable.py --replay capture.bin
+
+Accepts exactly one 32-byte frame. A CRC checks accidental corruption only.
+A saved file cannot authenticate a device or establish a successful startup.
+
+## Future passive capture
+
+Only a separately qualified observer-equipped build can generate this frame.
+Current Ferrite and the original guarded Alpha 01 BTF do not implement it.
+Keep Ferrite installed. No live capture is requested now.
+
+For an authorized future run, pySerial is needed only in live mode. Example
+syntax for a known matching line rate and COM port follows. The baud is
+illustrative. The actual inherited UART rate has not been established.
+
+    py -B capture_cable.py --listen COM15 --baud 115200 --seconds 10 --save-frame capture.bin
+
+Do not use concurrently with a flasher, terminal or other port owner.
+The tool checks the CH340 VID and PID, requests DTR and RTS off before
+opening, reads only, then closes after one valid record or timeout.
+Drivers can toggle control lines on open. No firmware commands are sent.
+The optional output file must be new. Only a valid frame is saved.
+The adapter ID does not identify the radio. Silence is inconclusive.
+A valid early GPIO acknowledgment cannot verify RF state, clock rate,
+remaining watchdog time, display completion, final stop or recovery.
+Physical startup NOT TESTED. No flash authorization.

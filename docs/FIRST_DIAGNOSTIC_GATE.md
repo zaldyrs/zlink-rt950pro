@@ -2,6 +2,20 @@
 
 Status: BLOCKED. No installable image or radio action authorized by this file.
 
+## USB capture and linked checks | 12 December 2026
+
+Code `d673a930532a47f6684b3bfdeff3930d4d41ebe3` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48976673262)
+and [PR](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48976676984) CI.
+272 Rust and 90 Python tests passed. The cable-specific reset sequence,
+guarded image digest and observer-only 68-byte stack frame passed.
+Whole-path hardware usage remains unverified. Host stream tests cover
+fragmentation, noise, corrupt frames and timeout. Rust synthetic replay passed.
+The extracted Windows utility passed offline tests under Linux. Windows
+COM15 has not been opened here. Neither Ferrite nor the guarded Alpha 01
+BTF emits this record. No cable firmware exported. Physical startup NOT TESTED.
+Release NO-GO. USB tool ZIP SHA256
+`9a2ed65a93c437cc9b2ca38608f3b05a3b0f653f9e23545050d0398c5ead89e6`.
+
 ## Cable-only experiment | 12 December 2026
 
 Code `e78cecf93d8417f1e84a9a240e75e52677c6c745` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48976337120)
