@@ -33,6 +33,22 @@ pushed, deployed or tested anything without the corresponding evidence.
   exact tested commit, both CI results and updated evidence on GitHub.
   Keep private radio data out of the repository.
 
+## Operator recovery consistency check | 12 December 2026
+
+PASS from the operator's local Windows script. Both 4 MiB SPI files matched
+each other and the historical CRC32. The raw calibration sector matched its
+recorded CRC32. Layout header size and equality passed. The 16-byte marker
+was checked for size only. Both recovery firmware copies matched and had
+the expected size. The historical report confirmed all four flags for header
+validity, radio CRC, preserved calibration fingerprint and header equality.
+
+No signature recheck, live radio access, restore attempt or flash authorization
+occurred. The result establishes local file consistency only. Keep prior
+signature and probe evidence historical. Do not repeat completed radio tests.
+Next resolve inherited clock and watchdog timing and early RF behavior.
+Independent recovery after application failure remains untested.
+Physical startup NOT TESTED. Guarded Alpha 01 remains NO-GO.
+
 ## Alpha 01 private recovery verifier | 12 December 2026
 
 Verified code `370bb533a46baf622bcd497385af940447e8c175` passed
