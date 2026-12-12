@@ -72,3 +72,14 @@ jobs:
             native-diagnostic-evidence.json
             alpha01.json
             alpha01-disassembly.txt
+      - name: Verify offline BTF export
+        run: |
+          elf=target/alpha01/thumbv7em-none-eabihf/release/zlink-reference-layout
+          python3 -B experiments/arm-link-smoke/export_guarded_alpha01.py "$elf" "$GITHUB_SHA" offline-alpha01
+          (cd offline-alpha01 && sha256sum --check SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev/independent-zlink-os'
+        with:
+          name: ZLink-RT950Pro-Alpha01-OFFLINE
+          path: offline-alpha01/
+          if-no-files-found: error

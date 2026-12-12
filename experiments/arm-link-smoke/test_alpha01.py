@@ -173,3 +173,20 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(work["transactions"], 4160)
         self.assertEqual(work["source_guard_iterations"], 15482880)
         self.assertIsNone(work["actual_duration_us"])
+
+
+class GuardedExportTests(unittest.TestCase):
+    def test_export_rejects_wrong_extent_key_and_guards(self):
+        from export_guarded_alpha01 import check_bytes
+        for offset in (0x3e0, 0x3eb, 1024, 2047, 0xbe0, 0xbeb):
+            data = bytearray(23552)
+            data[offset] = 1
+            with self.subTest(offset=offset), self.assertRaisesRegex(ValueError, "layout|guard changed"):
+                check_bytes(bytes(data))
+        with self.assertRaisesRegex(ValueError, "layout"):
+            check_bytes(bytes(23551))
+
+    def test_export_rejects_unreviewed_payload(self):
+        from export_guarded_alpha01 import check_bytes
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            check_bytes(bytes(23552))
