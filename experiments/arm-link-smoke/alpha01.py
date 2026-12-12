@@ -1,6 +1,7 @@
 """In-memory guarded BTF rehearsal. Never export bytes or change model tags."""
 import hashlib
 import alpha_depth
+import alpha_budget
 from alpha_observer import audit_reads
 from startup_preflight import check_startup, compare
 import json
@@ -88,6 +89,10 @@ def audit(path, sha):
     result['startup_preflight'] = compare(result)
     result["lcd_delays_only"] = panel_waits()
     result["direct_sp_model"] = alpha_depth.report(asm)
+    result["exception_scenarios"] = alpha_budget.exception_scenarios(
+        asm, result["direct_sp_model"]["peak_bytes"])
+    result["lcd_work_after_init"] = alpha_budget.lcd_work(Path(__file__).resolve().parent)
+    result["watchdog_budget"] = alpha_budget.timing(result["lcd_delays_only"]["requested_ticks"])
     return result
 
 if __name__ == "__main__":

@@ -129,3 +129,47 @@ class DepthTests(unittest.TestCase):
             bad[i] = value
             with self.subTest(index=i), self.assertRaises(ValueError):
                 buffer_ranges(*bad)
+
+
+class BudgetTests(unittest.TestCase):
+    def test_timing_unknown_and_equal(self):
+        from alpha_budget import timing
+        self.assertEqual(timing(110400000)["verdict"], "unknown")
+        self.assertEqual(timing(110400000, 8000000)["delay_only_us_rounded_up"], 13800000)
+        self.assertEqual(timing(110400000, 240000000, 460000)["verdict"], "insufficient")
+        self.assertEqual(timing(1, 3, 333333)["verdict"], "insufficient")
+        self.assertEqual(timing(1, 3, 333334)["verdict"], "additional_work_unbounded")
+        self.assertFalse(timing(1, 3, 9999999)["qualified"])
+        for args in [(1, 0), (0, 1), (1, True), (1, 3, -1)]:
+            with self.assertRaises(ValueError):
+                timing(*args)
+
+    def test_fault_path_mutations(self):
+        from alpha_budget import exception_scenarios
+        from unittest.mock import patch
+        start, stop = 0x80038f6, 0x80039c6
+        code = {start: ("cpsid", "i", start+2),
+                stop: ("b", "80039c6 <candidate_fault_stop+0xd0>", stop+2)}
+        for pc in range(start+2, stop, 2):
+            code[pc] = ("mov", "r1, r0", pc+2)
+        with patch("alpha_budget.instructions", return_value=code):
+            result = exception_scenarios("", 960)
+            self.assertEqual(result["two_frame_bytes"], 1176)
+            self.assertFalse(result["nesting_limit_verified"])
+            for op, args in [("cpsie", "i"), ("mov", "sp, r1"), ("push", "{lr}"),
+                             ("bl", "8004912"), ("mov", "pc, r0")]:
+                code[start+2] = (op, args, start+4)
+                with self.assertRaises(ValueError):
+                    exception_scenarios("", 960)
+            del code[start+2]
+            with self.assertRaises(ValueError):
+                exception_scenarios("", 960)
+
+    def test_lcd_work_separate_from_delay(self):
+        from alpha_budget import lcd_work
+        from pathlib import Path
+        work = lcd_work(Path(__file__).resolve().parent)
+        self.assertEqual(work["frame_bytes"], 157120)
+        self.assertEqual(work["transactions"], 4160)
+        self.assertEqual(work["source_guard_iterations"], 15482880)
+        self.assertIsNone(work["actual_duration_us"])
