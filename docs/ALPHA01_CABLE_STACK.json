@@ -1,0 +1,33 @@
+{
+  "source_commit": "a53feecc8d8bbc7525bb9ccd2019473b8748e108",
+  "application_start": "0x8003000",
+  "bytes": 22468,
+  "direct_sp_model": {
+    "alias_lifetimes_verified": false,
+    "call_entries": 17,
+    "nesting_verified": false,
+    "peak_bytes": 960,
+    "physical_stack_verified": false,
+    "root_bytes": {
+      "candidate_board_prepare": 240,
+      "candidate_cable_observe": 68,
+      "candidate_clock_handoff": 8,
+      "candidate_native_diagnostic": 960,
+      "candidate_rf_off_mmio": 48,
+      "candidate_watchdog_observe": 8
+    }
+  },
+  "flash_authorized": false,
+  "hypothetical_blocks": 22,
+  "invalid_tags_preserved": true,
+  "live_capture": false,
+  "observer_only_stack_bytes": 68,
+  "offline_only": true,
+  "padded_bytes": 22528,
+  "padded_end_exclusive": "0x8008800",
+  "physical_startup": "NOT TESTED",
+  "protected_marker_start": "0x80f0000",
+  "reference_erase_end_exclusive": "0x8008800",
+  "reset_order_checked": true,
+  "sha256": "786e4a0e8a324d305a02f10a7c5be66095cb29e57d6d69f44371ba6a0162675b"
+}

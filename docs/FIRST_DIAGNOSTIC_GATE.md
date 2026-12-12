@@ -2,6 +2,25 @@
 
 Status: BLOCKED. No installable image or radio action authorized by this file.
 
+## Windows self-test and cable stack | 12 December 2026
+
+Operator reported that the Windows utility returned "synthetic self-test (no port opened)"
+and all five test_cable unit tests passed in 0.170 s. These five repeat
+host tests on Windows and are separate from CI totals. The displayed
+early_gpio_ack and watchdog fields were fixture data. Neither COM15 nor
+the radio was exercised by these commands. No need to repeat them.
+The installed Ferrite firmware and original guarded BTF do not emit this
+diagnostic record. Do not use serial silence as a health test.
+Physical startup NOT TESTED. No flash or recovery action occurred.
+
+Code `a53feecc8d8bbc7525bb9ccd2019473b8748e108` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48977021193)
+and [PR](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48977024784) CI.
+272 Rust and 91 Python tests passed. Push job 150640750340 modeled
+17 call entries using the linked cable fault address. Observer depth 68
+bytes, peak 960 bytes. The observer returns before board preparation,
+so its frame does not add to the LCD peak. Alias lifetimes and exception
+nesting remain unverified. Guarded cable image unchanged. Release NO-GO.
+
 ## USB capture and linked checks | 12 December 2026
 
 Code `d673a930532a47f6684b3bfdeff3930d4d41ebe3` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48976673262)
