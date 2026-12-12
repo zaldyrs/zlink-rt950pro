@@ -544,3 +544,15 @@ Current monitoring was reported available. Rated load, calibrated RF monitoring
 and debugger or equivalent stop observation remain outstanding. Reconfirm
 private recovery readiness and obtain separate exact-image approval before
 any installation. No device action, Ferrite change or repeated radio test.
+
+## Alpha 01 startup preflight — 2026-12-12 Jakarta
+
+[Startup review](docs/ALPHA01_STARTUP_REVIEW.md) at code commit `22b0fc0531ec69d136c12521fb46e20c11ccd318`.
+[Push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48905716266)
+and [PR](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/48905723159)
+passed. Job 150407979393 recorded 269 Rust tests and 71 Python test executions.
+ARM reset literals, 112 vector entries, stop loops and guarded image comparison
+passed. Payload hashes unchanged. No radio activity or installable BTF.
+Physical startup NOT TESTED. Installation blocked. Continue with strict
+whole-path stack analysis and inherited-state review. The early RF interval
+and watchdog timing remain open.
