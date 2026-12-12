@@ -1,5 +1,34 @@
 # Diagnostic Alpha 01 programming cable observation
 
+## Local radio identity comparison | 13 December 2026
+
+Code `2597ee5593f4f131011ffd91ab8eb8a405f1d19b` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49023102211)
+and [PR](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49023106718) CI.
+Main job 272 Rust and 92 Python passed. Windows job 10 passed using simulated
+serial responses. Both guarded BTF digests remained unchanged.
+
+The Windows helper now separates port access from identity. With no options
+or with `--check-port`, identity_status stays not_checked. For Ferrite in
+normal mode, use `py -B check_com15.py --identify` in the extracted USB
+folder with the updated script. The standalone download is named
+`zlink_identity.py` and can also locate the original extracted folder under
+Downloads. Keep the other serial clients closed.
+
+Use the 20-character Unique ID shown in Ferrite About or an independent
+private record of the intended radio. Enter it only at the hidden local
+prompt. The helper checks the guarded BTF and adapter first and sends only
+Ferrite Link v1 HELLO and INFO at 115200 baud. No firmware writes, PIN
+attempts, keying or reboot. Opening a port can affect driver control lines.
+The comparison uses the 12-byte MCU UID and checks framing, CRC, response
+sequence and version/build consistency. Output does not disclose the UID
+or callsign. See the pinned [protocol reference](https://github.com/FerriteFW/ferrite/blob/b5fd2a7baa71a3cea2b58ac99e045617849b8c73/tools/ferrite_link.py).
+
+Only uid_match sets device_identity_verified to true. uid_mismatch means a
+different ID was reported. unconfirmed means the query was inconclusive.
+A UID match is not cryptographic authentication or proof of backup binding.
+Installation remains blocked independently. No live identity result yet.
+Physical startup NOT TESTED.
+
 ## Windows COM15 operator result | 13 December 2026
 
 The local helper matched the guarded Alpha 01 USB BTF and opened the
