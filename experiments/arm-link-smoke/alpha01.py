@@ -6,7 +6,8 @@ import sys
 from pathlib import Path
 from extract_guarded import BLOCK, extract_guarded, report
 from preflight_btf import inspect_btf
-from stack_evidence import parse, analyze, EXCEPTION_FRAME_BYTES
+from verify_boot_stop import verify
+from stack_evidence import allocation, parse, analyze, EXCEPTION_FRAME_BYTES
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -19,6 +20,7 @@ def package(decoded):
     return padded[:BLOCK] + bytes(BLOCK) + padded[BLOCK:]
 
 def audit(path, sha):
+    verify(path, alpha01=True)
     data = path.read_bytes()
     result = report(data)
     decoded = extract_guarded(data)
@@ -36,6 +38,22 @@ def audit(path, sha):
                   btf_bytes=len(btf), release="NO-GO", physical_startup="NOT TESTED")
     asm = subprocess.check_output(["arm-none-eabi-objdump", "-d", str(path)], text=True)
     functions = parse(asm)
+    diagnostic, = [rows for name, rows in functions.values() if name == "candidate_native_diagnostic"]
+    calls = [args.split("<")[-1].rstrip(">") for _, op, args in diagnostic if op == "bl"]
+    observed = [c for c in calls if c in ("candidate_rf_off_mmio", "candidate_watchdog_observe")]
+    if observed != ["candidate_rf_off_mmio", "candidate_watchdog_observe",
+                    "candidate_rf_off_mmio", "candidate_rf_off_mmio"]:
+        raise ValueError("unexpected inhibit/observation call sites")
+    observer, = [rows for name, rows in functions.values() if name == "candidate_watchdog_observe"]
+    if sum(op == "ldr" for _, op, _ in observer) < 5 or any(
+            op.startswith(("str", "stm", "vstr", "vstm", "bl", "msr")) for _, op, _ in observer):
+        raise ValueError("review watchdog observer disassembly")
+    frame = 0
+    for _, op, args in diagnostic:
+        if op == "bl":
+            break
+        frame += allocation(op, args)
+    result["diagnostic_entry_frame_only_bytes"] = frame
     for name in ("candidate_rf_off_mmio", "candidate_board_prepare", "candidate_clock_handoff",
                  "candidate_native_diagnostic", "candidate_watchdog_observe"):
         root, = [a for a, (n, _) in functions.items() if n == name]

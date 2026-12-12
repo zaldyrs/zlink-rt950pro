@@ -69,7 +69,7 @@ def verify_stackless_leaf(disassembly, stage, returns):
         raise ValueError(f"unexpected return count in {stage}")
 
 
-def verify(path):
+def verify(path, *, alpha01=False):
     inspect(path.read_bytes())
     reset = disassemble(path, "candidate_native_reset")
     stack_setup = list(re.finditer(r"^.*:\s+[0-9a-f ]+\s+msr\s+MSP,\s*r0\s*$", reset, re.MULTILINE | re.IGNORECASE))
@@ -96,6 +96,15 @@ def verify(path):
         ("b", "candidate_boot_stop"),
         ("b", "candidate_bad_handoff"),
     ]
+    if alpha01:
+        expected[-2:-1] = [
+            ("bl", "candidate_board_prepare"), ("bne", "candidate_fault_stop"),
+            ("bl", "candidate_clock_handoff"), ("bne", "candidate_fault_stop"),
+            ("bl", "candidate_native_diagnostic"), ("bne", "candidate_fault_stop"),
+            ("b", "candidate_native_reset+0x7c"),
+        ]
+        if not re.search(r"^\s*800387c:\s+e7fe\s+b\.n\s+800387c ", reset, re.M):
+            raise ValueError("Alpha success must stop in place")
     targets = [
         (operation, match.group(1) if (match := re.fullmatch(r"[0-9a-f]+ <([^>]+)>", operand.strip())) else None)
         for operation, operand in branches

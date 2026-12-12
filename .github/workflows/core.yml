@@ -56,6 +56,8 @@ jobs:
           dir=experiments/arm-link-smoke
           cargo build --manifest-path "$dir/Cargo.toml" --bin zlink-reference-layout --release --locked --offline --target thumbv7em-none-eabihf --features alpha01 --target-dir target/alpha01
           elf=target/alpha01/thumbv7em-none-eabihf/release/zlink-reference-layout
+          python3 -B -m unittest discover -s "$dir" -p 'test_alpha01.py'
+          python3 -B -m unittest discover -s "$dir" -p 'test_preflight_btf.py'
           python3 -B "$dir/alpha01.py" "$elf" "$GITHUB_SHA" | tee alpha01.json
           for symbol in candidate_native_reset candidate_fault_stop candidate_watchdog_observe candidate_native_diagnostic; do
             arm-none-eabi-objdump -d --disassemble="$symbol" "$elf"
