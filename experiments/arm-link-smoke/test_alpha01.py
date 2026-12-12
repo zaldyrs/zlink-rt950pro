@@ -118,3 +118,14 @@ class DepthTests(unittest.TestCase):
             audit_reads(rows[:4]+rows[5:])
         with self.assertRaises(ValueError):
             audit_reads(rows[:4]+[rows[3]]+rows[4:])
+
+    def test_reviewed_local_ranges(self):
+        from alpha_depth import buffer_ranges
+        args = [188, 8, 15, 12, 548, 4, 240, 480, 484, 2, 62, 32]
+        self.assertEqual(buffer_ranges(*args), {
+            "board_table": [8, 188], "scanline": [4, 484], "transfer_buffer": [484, 548]})
+        for i, value in [(0,187), (2,16), (3,8), (4,547), (7,481), (8,483), (10,63), (11,33)]:
+            bad = args.copy()
+            bad[i] = value
+            with self.subTest(index=i), self.assertRaises(ValueError):
+                buffer_ranges(*bad)

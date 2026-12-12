@@ -122,6 +122,51 @@ def report(asm):
     for name in ROOTS:
         addr, = [a for a, (label, _) in functions.items() if name == label]
         bounds[name] = depth(ins, addr, memo, set())[0]
-    return dict(root_bytes=bounds, peak_bytes=max(bounds.values()),
+    return dict(local_sp_ranges=linked_buffers(ins), root_bytes=bounds, peak_bytes=max(bounds.values()),
                 direct_frame_offsets_checked=True, alias_lifetimes_verified=False,
                 call_entries=len(memo), hardware_verified=False, nested_exceptions=False)
+
+
+def buffer_ranges(board_size, start, count, stride, frame, row, pixels, clear,
+                  scratch, prefix, tail, chunk):
+    """Half-open SP offsets for the reviewed board table and RGB565 buffers."""
+    if min(board_size, count, stride, frame, pixels, chunk) <= 0 or min(
+            start, row, scratch, prefix, tail) < 0:
+        raise ValueError("invalid buffer dimensions")
+    end = start + count * stride
+    row_end = row + pixels * 2
+    scratch_end = scratch + chunk * 2
+    if stride < 9 or end > board_size or clear != pixels * 2 or row_end > scratch:
+        raise ValueError("board or scanline extent")
+    if prefix + tail != chunk * 2 or scratch_end > frame:
+        raise ValueError("transfer buffer extent")
+    return dict(board_table=[start, end], scanline=[row, row_end],
+                transfer_buffer=[scratch, scratch_end])
+
+
+def linked_buffers(ins):
+    # This mapping is specific to the previously hash-checked image.
+    def imm(pc, op, prefix):
+        actual, args, _ = ins[pc]
+        value = args.removeprefix(prefix)
+        if actual != op or value == args or not value.isdecimal():
+            raise ValueError(f"unexpected buffer instruction {pc:x}")
+        return int(value)
+
+    first = imm(0x8003aba, "mov", "fp, #")
+    limit = imm(0x8003c3a, "cmp", "fp, #")
+    pixels = imm(0x8004402, "movs", "r1, #")
+    chunk = imm(0x80044b0, "movcs", "r0, #")
+    row = imm(0x80043e4, "add", "r9, sp, #")
+    if (ins[0x8003af8][:2] != ("mov", "r0, sp")
+            or imm(0x8003c34, "add", "fp, fp, #") != 1
+            or imm(0x8004480, "add", "r8, sp, #") != row
+            or imm(0x8004484, "movs", "r6, #") != pixels
+            or imm(0x80044a0, "cmp", "r6, #") != chunk):
+        raise ValueError("review table and row traversal")
+    return buffer_ranges(
+        imm(0x8003a8c, "sub", "sp, #"), imm(0x8003afe, "add", "r6, r0, #"),
+        limit-first, imm(0x8003c38, "adds", "r6, #"),
+        imm(0x8003e22, "sub", "sp, sp, #"), row, pixels,
+        imm(0x80043e8, "mov", "r1, #"), imm(0x80043ba, "add", "r5, sp, #"),
+        imm(0x8004478, "adds", "r0, r5, #"), imm(0x800447a, "movs", "r1, #"), chunk)
