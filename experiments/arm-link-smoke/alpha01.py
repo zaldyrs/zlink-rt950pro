@@ -27,6 +27,10 @@ def audit(path, sha):
     btf = package(decoded)
     if b"zlink_alpha01" not in data or len(btf) != result["padded_bytes"] + BLOCK:
         raise ValueError("wrong flavor or extent")
+    transfer = btf[:BLOCK] + btf[2*BLOCK:]
+    if transfer != decoded.ljust(result["padded_bytes"], b"\xff"):
+        raise ValueError("Alpha transfer round trip failed")
+    result["transfer_sha256"] = digest(transfer)
     try:
         inspect_btf(btf, decoded, digest(btf), digest(decoded))
     except ValueError as exc:

@@ -1,7 +1,11 @@
 //! Offline candidate for the reference 8080 LCD bus. No verified board timing or electrical safety.
+#[cfg(not(feature="alpha01"))]
 use zlink_core::communication_ui::{HEIGHT, WIDTH, render_tile};
 use zlink_core::panel_init::{PanelControl, initialize};
-use zlink_core::panel_transfer::{PanelBus, send_tile};
+use zlink_core::panel_transfer::PanelBus;
+#[cfg(not(feature="alpha01"))]
+use zlink_core::panel_transfer::send_tile;
+#[cfg(not(feature="alpha01"))]
 use zlink_core::{FrequencyHz, Mode, Profile, RadioState};
 
 const CRM_ENABLE: usize = 0x4002_1018;
@@ -149,6 +153,7 @@ pub extern "C" fn candidate_lcd_mmio(clock_hz_upper_bound: u32, madctl: u8, inve
 }
 
 /// Offline diagnostic snapshot display, no panel readback or electrical proof.
+#[cfg(not(feature="alpha01"))]
 pub fn show_report(clock: u32, madctl: u8, invert: bool, report: &zlink_core::diagnostic_flow::Report) -> bool {
     if !(1_000_000..=240_000_000).contains(&clock) {return false;}
     let Ok(mut panel)=Panel::prepare(clock) else {return false;};
@@ -167,6 +172,7 @@ pub(crate) fn open(clock:u32,madctl:u8,invert:bool)->Result<Panel,Error> {
     initialize(&mut panel,madctl,invert)?;
     Ok(panel)
 }
+#[cfg(not(feature="alpha01"))]
 impl Panel {
     /// Reuse the existing communication renderer without allocating a frame.
     /// This binding is for the offline candidate; it does not activate RF.
@@ -212,7 +218,9 @@ impl Panel {
 
 // Retain the integrated display path in the offline ARM link artifact.
 // This backend rejects every RF operation. No simulated reception is shown.
+#[cfg(not(feature="alpha01"))]
 struct DisplayOnly;
+#[cfg(not(feature="alpha01"))]
 impl zlink_core::rx_session::Backend for DisplayOnly {
     type Error=();
     fn amp(&mut self,_:bool)->Result<(),()>{Err(())}
