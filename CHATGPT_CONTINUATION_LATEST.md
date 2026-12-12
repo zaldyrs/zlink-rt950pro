@@ -495,3 +495,7 @@ Push CI 48903094435 completed successfully for 6a3e538ed8211ddffa80d6268675e1ce1
 ## Native diagnostic integration — 2026-12-12
 
 Commit 95fd45a144d8e7cec951710182ac36b9dec15b72 extends existing offline native diagnostic with RF-off backend checks after initial rendering, backlight activation, before/after refresh and after receiver report. Backlight blanking attempted on failure. No new physical evidence; native diagnostic already linked in non-boot-stop reference target, not in minimal boot-stop. CI pending verification. Invalid tags preserved. Installable BTF not produced; physical RF monitoring, watchdog/handoff and exact artifact qualification remain open. No flash.
+
+## Native image qualification verified — 2026-12-12
+
+Workflow commit 225893275b7e741d228228adbb0f757a9a974f11 passed push 48903620800 and PR 48903628181. Actual job 150400732785 logs: 268 Rust tests passed (216+9+42+1). Native reference image 65039 bytes, padded 65536 bytes / 64 blocks, application start 0x08003000, reference erase end exclusive 0x08013000, marker 0x080f0000. Decoded SHA256 098edd8f14f33aec913bc08785f5c55146daab3007492d6db4cfa5607455684d. Invalid tags preserved, offline only, no flash authorized. This is full reference diagnostic image, not minimal boot-stop; includes additional retained offline functions. Next isolate first observable diagnostic target and review its linked stack, watchdog and fault paths. No installable BTF or physical safety proof.
