@@ -479,3 +479,7 @@ Operator confirmed 9/9 functional observations under existing Ferrite: FM broadc
 ## Independent bootloader access verified — 2026-12-12
 
 Operator probe-only COM15 session using reference frame/reply helpers, manual power-on with lower side buttons, no application reboot: CRC-validated command 0x42 result 0xE5 after 431 attempts. Normal power cycle restored Ferrite v0.9.10 TX HELLO and HF idle status. Independent entry and normal exit PASS; no erase/program commands sent. This does not prove restoration after a failed application install. Diagnostic release remains NO-GO pending image and physical startup safety gates.
+
+## Radio-only diagnostic constraints — 2026-12-12
+
+Operator explicitly confirms rated dummy load, RF power meter and debugger/verified stop observation unavailable. Do not repeat equipment questionnaire absent changed circumstances. Proposed offline work: independently review minimal native LCD or status LED indication and read-only serial reporting, preserving RF inhibit and boot-stop isolation; no assumption these are already qualified or replace RF monitoring. Manual bootloader entry and normal exit verified. Physical flash remains NO-GO; no installable tag changes or radio writes.
