@@ -483,3 +483,7 @@ Operator probe-only COM15 session using reference frame/reply helpers, manual po
 ## Radio-only diagnostic constraints — 2026-12-12
 
 Operator explicitly confirms rated dummy load, RF power meter and debugger/verified stop observation unavailable. Do not repeat equipment questionnaire absent changed circumstances. Proposed offline work: independently review minimal native LCD or status LED indication and read-only serial reporting, preserving RF inhibit and boot-stop isolation; no assumption these are already qualified or replace RF monitoring. Manual bootloader entry and normal exit verified. Physical flash remains NO-GO; no installable tag changes or radio writes.
+
+## Diagnostic flow post-display inhibit fix — 2026-12-12
+
+Code commit 6a3e538ed8211ddffa80d6268675e1ce1f5e957e adds final RF-off backend acknowledgement after successful diagnostic display and a regression for loss of acknowledgement. This is host coordination logic, not physical RF evidence or native boot-stop integration. Verify commit-specific CI before promotion. Existing invalid tags retained; no radio writes or flash. Operator requests progress, but physical RF monitoring and exact installable artifact remain unavailable.
