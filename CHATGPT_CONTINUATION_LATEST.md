@@ -7,6 +7,22 @@ preserves older revisions of this file. At the end of each future development
 iteration, update this handoff with the latest *verified* code commit, CI and
 hardware evidence. If only a draft is produced, label it as a draft.
 
+## USB reset checks | 13 December 2026
+
+Code `74306b14862694ef0a07b4f337a879e67b1ad4ca` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49024770578)
+and [PR](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49024774458) CI.
+ARM builds passed with 272 Rust, 95 Python and 10 separate Windows tests.
+Both guarded BTF checksums remained unchanged. USB export now checks
+the cable variant's exception targets, stop loops, CONTROL and MSP writes,
+VTOR store, barriers and fault entry. Local USB bytes passed and 12
+single-byte mutations were rejected. This checks linked bytes only.
+
+COM15 UID match already recorded. Use native Windows locally for future
+device work. This cloud session has no serial passthrough. No radio I/O.
+Physical startup NOT TESTED. Installation BLOCKED pending clock and
+watchdog evidence, stack and fault review, monitored RF and current
+setup, independent stop observation and separate candidate review.
+
 ## Alpha 01 instruction extent review | 13 December 2026
 
 Commit `33431f0cf4c173b9a5432c72d6afd5754f73c2f1` rejects incomplete 32-bit Thumb
