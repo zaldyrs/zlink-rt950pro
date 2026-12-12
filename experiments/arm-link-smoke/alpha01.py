@@ -1,6 +1,7 @@
 """In-memory guarded BTF rehearsal. Never export bytes or change model tags."""
 import hashlib
 import alpha_depth
+from alpha_observer import audit_reads
 from startup_preflight import check_startup, compare
 import json
 import subprocess
@@ -68,9 +69,7 @@ def audit(path, sha):
                     "candidate_rf_off_mmio", "candidate_rf_off_mmio"]:
         raise ValueError("unexpected inhibit/observation call sites")
     observer, = [rows for name, rows in functions.values() if name == "candidate_watchdog_observe"]
-    if sum(op == "ldr" for _, op, _ in observer) < 5 or any(
-            op.startswith(("str", "stm", "vstr", "vstm", "bl", "msr")) for _, op, _ in observer):
-        raise ValueError("review watchdog observer disassembly")
+    result["observer_read_addresses"] = audit_reads(observer)
     frame = 0
     for _, op, args in diagnostic:
         if op == "bl":

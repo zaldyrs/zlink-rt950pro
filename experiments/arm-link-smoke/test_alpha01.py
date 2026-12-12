@@ -83,3 +83,38 @@ class DepthTests(unittest.TestCase):
         self.assertIsNone(evidence["watchdog_remaining_us"])
         self.assertIsNone(evidence["actual_clock_hz"])
         self.assertFalse(evidence["timing_qualified"])
+
+
+    def test_direct_access_widths(self):
+        for op, operands, last in [
+            ("strb", "r0", 7), ("strh", "r0", 6),
+            ("ldr", "r0", 4), ("strd", "r0, r1", 0),
+        ]:
+            def run(offset):
+                return self.model(("sub", "sp, #8"), (op, f"{operands}, [sp, #{offset}]"),
+                                  ("add", "sp, #8"), ("bx", "lr"))
+            self.assertEqual(run(last), (8, True))
+            with self.assertRaises(ValueError):
+                run(last+1)
+        with self.assertRaises(ValueError):
+            self.model(("sub", "sp, #8"), ("add", "r1, sp, #8"),
+                       ("add", "sp, #8"), ("bx", "lr"))
+
+    def test_watchdog_read_mutations(self):
+        from alpha_observer import audit_reads
+        rows = [(0, "push", "{r7, lr}")]
+        expected = [0x4002201c, 0x40003004, 0x40003008, 0x4000300c, 0x40021024]
+        for addr in expected:
+            rows.extend([(0, "movw", f"r0, #{addr & 65535}"),
+                         (0, "movt", f"r0, #{addr >> 16}"),
+                         (0, "ldr", "r0, [r0, #0]")])
+        rows.append((0, "pop", "{r7, pc}"))
+        self.assertEqual(audit_reads(rows), list(map(hex, expected)))
+        for replacement in [(0, "movw", "r0, #12288"), (0, "str", "r0, [r0, #0]"),
+                            (0, "bl", "20"), (0, "movt", "r0, #16384")]:
+            with self.assertRaises(ValueError):
+                audit_reads(rows[:4]+[replacement]+rows[5:])
+        with self.assertRaises(ValueError):
+            audit_reads(rows[:4]+rows[5:])
+        with self.assertRaises(ValueError):
+            audit_reads(rows[:4]+[rows[3]]+rows[4:])

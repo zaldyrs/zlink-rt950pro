@@ -96,6 +96,17 @@ def depth(ins, root, memo, active):
                 raise ValueError(f"unsupported {pc:x} {op} {args}")
             if re.search(r"\bsp\b", args):
                 allocation(base, args)
+                # Count the entire transfer, including both words of LDRD/STRD.
+                if "[sp" in args:
+                    access = re.search(r"\[sp(?:,\s*#(0x[0-9a-f]+|\d+))?\]$", args)
+                    width = {"ldr": 4, "str": 4, "ldrb": 1, "strb": 1,
+                             "ldrh": 2, "strh": 2, "ldrd": 8, "strd": 8}.get(base)
+                    if not access or not width or int(access[1] or "0", 0) + width > used:
+                        raise ValueError(f"outside current frame at {pc:x}")
+                elif base in ("mov", "add"):
+                    offset = args.partition("#")[2]
+                    if int(offset or "0", 0) >= used:
+                        raise ValueError(f"out-of-frame address at {pc:x}")
         if used < 0:
             raise ValueError("SP underflow")
         peak = max(peak, used)
@@ -112,4 +123,5 @@ def report(asm):
         addr, = [a for a, (label, _) in functions.items() if name == label]
         bounds[name] = depth(ins, addr, memo, set())[0]
     return dict(root_bytes=bounds, peak_bytes=max(bounds.values()),
+                direct_frame_offsets_checked=True, alias_lifetimes_verified=False,
                 call_entries=len(memo), hardware_verified=False, nested_exceptions=False)
