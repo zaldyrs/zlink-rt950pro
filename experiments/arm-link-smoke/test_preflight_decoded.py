@@ -85,3 +85,23 @@ class DecodedPreflightTests(unittest.TestCase):
             self.verify(b, b.ljust(3072, b"\x00"))
         with self.assertRaisesRegex(ValueError, "missing model tag"):
             self.verify(b)
+
+    def test_truncated_wide_entry_rejected_before_padding(self):
+        for index in (1, 3, 16, 111):
+            for prefix in (0xe800, 0xf000, 0xf800):
+                for available in (2, 3):
+                    b = bytearray(self.fixture(0x900 + available))
+                    struct.pack_into("<I", b, index * 4, BASE + 0x901)
+                    struct.pack_into("<H", b, 0x900, prefix)
+                    with self.subTest(index=index, prefix=prefix, available=available):
+                        with self.assertRaisesRegex(ValueError, "invalid .*vector"):
+                            self.verify(bytes(b))
+
+    def test_complete_entry_width_boundaries(self):
+        for halfword, size in ((0xe7fe, 2), (0xf3af, 4)):
+            b = bytearray(self.fixture(0x900 + size))
+            struct.pack_into("<I", b, 4, BASE + 0x901)
+            struct.pack_into("<H", b, 0x900, halfword)
+            if size == 4:
+                struct.pack_into("<H", b, 0x902, 0x8000)
+            self.assertFalse(self.verify(bytes(b))["flash_authorized"])

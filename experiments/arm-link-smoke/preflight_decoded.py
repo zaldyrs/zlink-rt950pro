@@ -36,9 +36,14 @@ def inspect(decoded, transferred, expected_sha256):
     sp, reset = struct.unpack_from("<II", decoded)
     require(0x20000000 < sp <= RAM_TOP and sp % 8 == 0, "invalid stack")
     def valid_handler(value):
-        # Thumb handler address must contain at least one whole halfword in
-        # this decoded application. Range is not proof of executable code.
-        return value & 1 and BASE + 0x800 <= (value & ~1) < BASE + len(decoded)-1
+        # ARMv7-M ARM A5.1. A wide entry cannot borrow transfer padding.
+        # This checks instruction extent only, not opcode validity or execution.
+        offset = (value & ~1) - BASE
+        if not value & 1 or offset < 0x800 or offset + 2 > len(decoded):
+            return False
+        first = struct.unpack_from("<H", decoded, offset)[0]
+        width = 4 if first >> 11 in (0b11101, 0b11110, 0b11111) else 2
+        return offset + width <= len(decoded)
     require(valid_handler(reset), "invalid reset vector")
     vectors = struct.unpack_from("<112I", decoded)
     for index in CORE_REQUIRED:
