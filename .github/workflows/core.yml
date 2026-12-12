@@ -29,6 +29,9 @@ jobs:
       - run: python3 -B -m unittest discover -s experiments/arm-link-smoke -p 'test_verify.py' 2>&1 | tee "$RUNNER_TEMP/elf-tests.log"
       - run: python3 -B -m unittest discover -s tools -p 'test_qualification_report.py' 2>&1 | tee "$RUNNER_TEMP/report-tests.log"
       - run: python3 -B -c "import sys; sys.path.insert(0, 'experiments/arm-link-smoke'); import verify_reference_layout as v; v.inspect(v.ELF.read_bytes()); print('Native reference ELF layout verified (non-installable)')"
+      - name: Record native diagnostic image extent and digest
+        run: |
+          python3 -B experiments/arm-link-smoke/extract_guarded.py experiments/arm-link-smoke/target/thumbv7em-none-eabihf/release/zlink-reference-layout | tee native-diagnostic-evidence.json
       - name: Check RX-only reference flavor
         run: python3 -B experiments/arm-link-smoke/verify_tx_policy_flavor.py experiments/arm-link-smoke/target/thumbv7em-none-eabihf/release/zlink-reference-layout --expect absent
       - name: Build TX-policy simulation flavor
@@ -55,3 +58,4 @@ jobs:
           path: |
             qualification.json
             diagnostic-stack-evidence.json
+            native-diagnostic-evidence.json
