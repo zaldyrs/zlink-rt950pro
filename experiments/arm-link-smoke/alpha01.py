@@ -1,5 +1,6 @@
 """In-memory guarded BTF rehearsal. Never export bytes or change model tags."""
 import hashlib
+from startup_preflight import check_startup, compare
 import json
 import subprocess
 import sys
@@ -24,6 +25,7 @@ def audit(path, sha):
     data = path.read_bytes()
     result = report(data)
     decoded = extract_guarded(data)
+    check_startup(decoded)
     btf = package(decoded)
     if b"zlink_alpha01" not in data or len(btf) != result["padded_bytes"] + BLOCK:
         raise ValueError("wrong flavor or extent")
@@ -67,6 +69,7 @@ def audit(path, sha):
         except ValueError as exc:
             result[name] = "unresolved: " + str(exc)
     result["single_exception_extra"] = EXCEPTION_FRAME_BYTES
+    result['startup_preflight'] = compare(result)
     return result
 
 if __name__ == "__main__":
