@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 from alpha01 import BLOCK, digest, extract_guarded, package
 from preflight_btf import inspect_btf
+from startup_preflight import check_startup
 from verify_cable import inspect_cable
 
 NAME = "ZLink-RT950Pro-Alpha01-USB-OFFLINE-DO-NOT-FLASH.btf"
@@ -21,6 +22,7 @@ def check(data):
     image = transfer[:22468]
     if digest(image) != PIN:
         raise ValueError("unreviewed cable payload")
+    check_startup(image, cable=True)
     try:
         inspect_btf(data, image, digest(data), PIN)
     except ValueError as exc:

@@ -67,3 +67,20 @@ class CableExportTests(unittest.TestCase):
             copy[offset] ^= 1
             with self.subTest(offset=offset), self.assertRaisesRegex(ValueError,reason):
                 check(bytes(copy))
+
+
+class CableResetTests(unittest.TestCase):
+    def test_handoff_mutations(self):
+        from startup_preflight import check_cable_handoff
+        data = bytearray(0x900)
+        for offset, encoded in ((0x81e, "002080f31488bff36f8f"),
+                                (0x82a, "80f30888"),
+                                (0x832, "0160bff34f8fbff36f8f"),
+                                (0x8fa, "72b6")):
+            data[offset:offset+len(encoded)//2] = bytes.fromhex(encoded)
+        check_cable_handoff(data)
+        for offset in (0x81e, 0x820, 0x824, 0x82a, 0x832, 0x834, 0x838, 0x8fa):
+            bad = data.copy()
+            bad[offset] ^= 1
+            with self.subTest(offset=offset), self.assertRaisesRegex(ValueError, "USB handoff"):
+                check_cable_handoff(bad)
