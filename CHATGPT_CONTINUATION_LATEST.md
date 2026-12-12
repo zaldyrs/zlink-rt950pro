@@ -7,6 +7,30 @@ preserves older revisions of this file. At the end of each future development
 iteration, update this handoff with the latest *verified* code commit, CI and
 hardware evidence. If only a draft is produced, label it as a draft.
 
+## Local COM15 access boundary | 13 December 2026
+
+Code `0e3712f09efd0a1c50110e053efa1f2a0742704d` passed [push](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49022373595)
+and [PR](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49022378348) CI.
+The main job passed 272 Rust and 92 Python tests. The separate native Windows
+job passed four tests with real API bindings and simulated serial handles.
+Both guarded BTF checks passed. No access to an operator device is implied.
+
+The controller in this session has no Windows serial device, USB bus or
+existing bridge. The local helper is for the PC attached to the CH340.
+It checks the exact guarded USB BTF before allowing the optional port probe.
+Run `py -B check_com15.py --check-port` from the extracted USB package
+with the helper present. With no arguments it only validates the package.
+The probe checks adapter identity, requests an exclusive GENERIC_READ
+handle to COM15 and closes it. There is no data transfer, DCB configuration,
+network forwarding or firmware programming. Opening a serial device can
+still affect driver control lines. Close conflicting serial applications first.
+
+A local handle is not a remote connection. A previous successful Ferrite
+session is historical evidence. Opening COM15 cannot qualify Alpha startup
+or establish a watchdog deadline. No change to the existing USB BTF or
+its installation guards. Keep Ferrite running normally. Physical startup
+NOT TESTED. No live hardware test or installation was performed by CI.
+
 ## Windows USB record replay | 13 December 2026
 
 PASS for offline decoding. The operator ran `py -B capture_cable.py --replay synthetic.bin`
