@@ -75,3 +75,11 @@ class DepthTests(unittest.TestCase):
         ]:
             with self.subTest(rows=rows), self.assertRaises(ValueError):
                 self.model(*rows)
+
+    def test_no_inferred_watchdog_budget(self):
+        from alpha01 import panel_waits
+        evidence = panel_waits()
+        self.assertEqual(evidence["requested_ticks"], 110400000)
+        self.assertIsNone(evidence["watchdog_remaining_us"])
+        self.assertIsNone(evidence["actual_clock_hz"])
+        self.assertFalse(evidence["timing_qualified"])

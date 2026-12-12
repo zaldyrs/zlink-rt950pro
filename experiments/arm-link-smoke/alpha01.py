@@ -21,6 +21,22 @@ def package(decoded):
     padded = decoded + b"\xff" * (-len(decoded) % BLOCK)
     return padded[:BLOCK] + bytes(BLOCK) + padded[BLOCK:]
 
+
+
+def panel_waits():
+    """Count requested CYCCNT ticks, never infer a device frequency or timeout."""
+    import re
+    here = Path(__file__).resolve().parent
+    panel = (here.parents[1] / "core/src/panel_init.rs").read_text().split("#[cfg(test)]")[0]
+    startup = (here / "src/alpha01.rs").read_text()
+    waits = [int(x) for x in re.findall(r"bus\.delay_ms\((\d+)\)\?", panel)]
+    if waits != [20, 150, 150, 120, 20] or panel.count("bus.delay_ms") != len(waits):
+        raise ValueError("review LCD wait schedule")
+    if "candidate_lcd::open(240_000_000," not in startup:
+        raise ValueError("review LCD clock assumption")
+    return {"requested_ticks": sum(waits)*240_000, "actual_clock_hz": None,
+            "watchdog_remaining_us": None, "timing_qualified": False}
+
 def audit(path, sha):
     verify(path, alpha01=True)
     data = path.read_bytes()
@@ -71,6 +87,7 @@ def audit(path, sha):
             result[name] = "unresolved: " + str(exc)
     result["single_exception_extra"] = EXCEPTION_FRAME_BYTES
     result['startup_preflight'] = compare(result)
+    result["lcd_delays_only"] = panel_waits()
     result["direct_sp_model"] = alpha_depth.report(asm)
     return result
 
