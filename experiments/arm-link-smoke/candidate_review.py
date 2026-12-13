@@ -9,8 +9,8 @@ import json
 import re
 from pathlib import Path
 
-SHA1 = re.compile(r"[0-9a-f]{40}\\Z")
-SHA256 = re.compile(r"[0-9a-f]{64}\\Z")
+SHA1 = re.compile(r"[0-9a-f]{40}\Z")
+SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REQUIRED_MANUAL_GATES = (
     "Measured bootloader handoff, clock, and watchdog margin",
     "Independent whole-path stack and fault review",
