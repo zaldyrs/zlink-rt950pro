@@ -11,7 +11,7 @@ def evidence():
         "invalid_tags_preserved": True,
         "release": "NO-GO",
         "physical_startup": "NOT TESTED",
-        "source_commit": "a".join(["a"] * 40),
+        "source_commit": "a" * 40,
         "sha256": "b" * 64,
         "transfer_sha256": "c" * 64,
         "btf_sha256": "d" * 64,
