@@ -30,6 +30,9 @@ jobs:
           cmp upstream/ferrite/Cargo.lock audit-source/Cargo.lock
           cp -a upstream/ferrite/. audit-source/
           cp license-audit/deny.toml audit-source/deny.toml
+          # Match Ferrite's CI: honor its pinned nightly and components before
+          # asking Cargo to resolve the lockfile.
+          (cd audit-source && rustup show active-toolchain || rustup toolchain install)
           # Populate the exact lockfile's registry entries before the audit
           # commands deliberately switch to Cargo offline mode.
           (cd audit-source && cargo fetch --locked)

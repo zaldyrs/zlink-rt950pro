@@ -18,6 +18,9 @@ jobs:
           test "$(git -C audit-source rev-parse HEAD)" = "c7c0f7de1b9c0c5036e7ecf422fdc937f35d73d0"
           cmp upstream/ferrite/Cargo.lock audit-source/Cargo.lock
           cp -a upstream/ferrite/. audit-source/
+          # Match Ferrite's CI: honor the repository's pinned Rust toolchain
+          # before using its lockfile.
+          (cd audit-source && rustup show active-toolchain || rustup toolchain install)
           # The audit script subsequently uses --offline against these exact
           # locked dependencies; do not rely on a runner's pre-existing cache.
           (cd audit-source && cargo fetch --locked)
