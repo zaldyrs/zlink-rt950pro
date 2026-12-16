@@ -1,0 +1,50 @@
+name: Z-Link license audit
+on:
+  push:
+    branches: [dev/ferrite-baseline-0.9.15]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect exact-version registry license metadata
+        run: |
+          mkdir -p audit
+          python3 - <<'PY'
+          import tomllib, json, csv, urllib.request, time
+          from pathlib import Path
+          packages=tomllib.loads(Path('upstream/ferrite/Cargo.lock').read_text())['package']
+          rows=[]
+          for p in packages:
+              source=p.get('source','')
+              row=dict(name=p['name'],version=p['version'],source=source,license='',evidence='',status='REVIEW')
+              if source.startswith('registry+https://github.com/rust-lang/crates.io-index'):
+                  url=f"https://crates.io/api/v1/crates/{p['name']}/{p['version']}"
+                  row['evidence']=url
+                  try:
+                      req=urllib.request.Request(url,headers={'User-Agent':'Z-Link-license-audit (https://github.com/zaldyrs/zlink-rt950pro)'})
+                      with urllib.request.urlopen(req,timeout=20) as r:
+                          row['license']=json.load(r)['version'].get('license') or ''
+                      row['status']='METADATA_FOUND' if row['license'] else 'MISSING_LICENSE'
+                  except Exception as e:
+                      row['status']='FETCH_ERROR'
+                      row['license']=str(e)
+                  time.sleep(1.1)
+              rows.append(row)
+          with open('audit/licenses.csv','w') as f:
+              w=csv.DictWriter(f,fieldnames=rows[0].keys());w.writeheader();w.writerows(rows)
+          Path('audit/summary.json').write_text(json.dumps({s:sum(r['status']==s for r in rows) for s in set(r['status'] for r in rows)},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: license-audit
+          path: audit/
+      - name: Prevent false clearance
+        run: |
+          echo "Registry metadata is evidence only. Source notices, compatibility and binary assets require review."
+          exit 1
