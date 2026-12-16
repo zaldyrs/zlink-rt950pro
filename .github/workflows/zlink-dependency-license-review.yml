@@ -14,7 +14,8 @@ jobs:
       - name: Install audit tools
         run: |
           cargo +stable install cargo-deny --locked
-          cargo +stable install cargo-about --locked
+          cargo +stable install cargo-about --version 0.9.3 --locked --features cli
+          cargo +stable about --version
       - name: Prepare audit workspace
         run: |
           mkdir -p audit
@@ -33,7 +34,9 @@ jobs:
         if: always()
         working-directory: audit-source
         run: |
-          cargo about generate about.hbs > ../audit/third-party-notices.txt
+          set -o pipefail
+          cargo about generate about.hbs > ../audit/third-party-notices.txt 2> ../audit/about.log
+          test -s ../audit/third-party-notices.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
