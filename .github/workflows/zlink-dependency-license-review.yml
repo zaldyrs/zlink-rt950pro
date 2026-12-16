@@ -42,8 +42,8 @@ jobs:
       - name: Collect locked metadata
         run: |
           node tools/license-audit.mjs --source-root audit-source --output-dir audit
-          test "$(node -p \"require('./audit/license-audit-summary.json').lockfile_packages\")" = "182"
-          test "$(node -p \"require('./audit/license-audit-summary.json').unresolved_entries\")" = "0"
+          test "$(node -p "require('./audit/license-audit-summary.json').lockfile_packages")" = "182"
+          test "$(node -p "require('./audit/license-audit-summary.json').unresolved_entries")" = "0"
       - name: Cargo deny
         working-directory: audit-source
         run: |
