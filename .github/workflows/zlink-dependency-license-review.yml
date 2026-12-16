@@ -9,34 +9,41 @@ jobs:
   review:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      FERRITE_TAG: v0.9.15
+      FERRITE_COMMIT: c7c0f7de1b9c0c5036e7ecf422fdc937f35d73d0
+      CARGO_DENY_VERSION: 0.18.3
+      CARGO_ABOUT_VERSION: 0.9.3
     steps:
       - uses: actions/checkout@v4
       - name: Install audit tools
         run: |
-          cargo +stable install cargo-deny --locked
-          cargo +stable install cargo-about --version 0.9.3 --locked --features cli
+          cargo +stable install cargo-deny --version "$CARGO_DENY_VERSION" --locked
+          cargo +stable install cargo-about --version "$CARGO_ABOUT_VERSION" --locked --features cli
+          cargo deny --version
           cargo +stable about --version
       - name: Prepare audit workspace
         run: |
           mkdir -p audit
-          git clone --depth 1 --branch v0.9.15 https://github.com/FerriteFW/ferrite.git audit-source
+          git clone --depth 1 --branch "$FERRITE_TAG" https://github.com/FerriteFW/ferrite.git audit-source
+          test "$(git -C audit-source rev-parse HEAD)" = "$FERRITE_COMMIT"
           cmp upstream/ferrite/Cargo.lock audit-source/Cargo.lock
           cp -a upstream/ferrite/. audit-source/
-          printf '%s\n' '[licenses]' 'allow = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Unicode-3.0", "Unicode-DFS-2016", "Zlib", "PolyForm-Noncommercial-1.0.0"]' > audit-source/deny.toml
-          printf '%s\n' 'accepted = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Unicode-3.0", "Unicode-DFS-2016", "Zlib", "PolyForm-Noncommercial-1.0.0"]' > audit-source/about.toml
-          printf '%s\n' '{{#each licenses}}{{name}}: {{id}}' '{{text}}' '{{/each}}' > audit-source/about.hbs
+          cp license-audit/deny.toml audit-source/deny.toml
+          node tools/license-audit.mjs --source-root audit-source --output-dir audit
+          test "$(node -p \"require('./audit/license-audit-summary.json').lockfile_packages\")" = "182"
+          test "$(node -p \"require('./audit/license-audit-summary.json').unresolved_entries\")" = "0"
       - name: Cargo deny
         working-directory: audit-source
         run: |
           set -o pipefail
-          cargo deny check licenses 2>&1 | tee ../audit/deny.log
+          cargo deny check licenses --config deny.toml 2>&1 | tee ../audit/deny.log
       - name: Cargo about
-        if: always()
         working-directory: audit-source
         run: |
           set -o pipefail
-          cargo about generate about.hbs > ../audit/third-party-notices.txt 2> ../audit/about.log
-          test -s ../audit/third-party-notices.txt
+          cargo about generate --config ../license-audit/about.toml --locked --offline --workspace --fail ../license-audit/THIRD_PARTY_LICENSES.hbs --output-file ../audit/THIRD_PARTY_LICENSES.html 2> ../audit/about.log
+          test -s ../audit/THIRD_PARTY_LICENSES.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:

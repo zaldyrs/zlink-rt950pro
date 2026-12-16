@@ -1,0 +1,12 @@
+Z-Link OS includes a partial source snapshot from Ferrite v0.9.15.
+
+Required Notice: Copyright 2026 Alex Harvey (https://ferritefw.dev)
+
+Ferrite-derived material is licensed under the PolyForm Noncommercial License
+1.0.0.  A copy of its terms is in LICENSE.  A changed build must not use the
+Ferrite, Ferrite Console, Ferrite Pocket, or FerriteFW names or logo, and must
+identify itself as an unofficial derivative not supported by FerriteFW.
+
+The Z-Link project has not received the approved Z-Link logo asset.  This
+repository does not include the Silicon Labs SI4732 SSB patch or any stock
+firmware, calibration dump, bootloader, signing key, or device identity data.

@@ -1,4 +1,4 @@
 # Z-Link OS Alpha 0.1
 Target: Ferrite v0.9.15, RT950 Pro, noncommercial unofficial derivative, not supported by Ferrite project.
-Imported: LICENSE.md, TRADEMARKS.md, Cargo.toml, rust-toolchain.toml. Partial snapshot only, not buildable. Full upstream tree and exact commit verification pending.
+Imported: LICENSE.md, TRADEMARKS.md, Cargo.toml, rust-toolchain.toml and selected source files. Partial snapshot only, not buildable. The exact upstream tag has now been verified as `v0.9.15` commit `c7c0f7de1b9c0c5036e7ecf422fdc937f35d73d0`; full source import remains pending.
 Before build: import complete tree preserving notices, audit Cargo.lock and third-party assets/licenses, verify latest existing Z-Link logo and replace upstream branding. Use pinned Rust toolchain; run host tests and cargo fw after verifying upstream build instructions. Implement and test fail-closed TX inhibit. Preserve calibration and bootloader, verify flash regions, hashes and rollback. No flashing until all gates pass. First trial: boot, LCD, keypad, RX, audio, volume, squelch. Main branch unchanged.

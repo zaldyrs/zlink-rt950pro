@@ -1,0 +1,15 @@
+# License expressions accepted for the exact Ferrite v0.9.15 lockfile.
+# This list is a compliance policy, not a declaration that every non-Cargo
+# asset or distribution right has been cleared.
+accepted = [
+  "0BSD",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "MIT",
+  "PolyForm-Noncommercial-1.0.0",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "Zlib",
+]

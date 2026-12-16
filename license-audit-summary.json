@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "source_root": ".",
+  "lockfile_packages": 182,
+  "cargo_metadata_packages": 182,
+  "status_counts": {
+    "LICENSE_DECLARED": 182
+  },
+  "unresolved_entries": 0,
+  "result": "METADATA_COMPLETE_NOT_LEGAL_CLEARANCE"
+}

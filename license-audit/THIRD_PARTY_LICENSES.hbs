@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Z-Link OS third-party licenses</title>
+    <style>
+      body { font-family: system-ui, sans-serif; line-height: 1.45; margin: 2rem auto; max-width: 72rem; padding: 0 1rem; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; background: #f5f5f5; }
+      h2 { margin-top: 2.5rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Z-Link OS third-party licenses</h1>
+    <p>This file is generated from the locked Ferrite v0.9.15 dependency graph by cargo-about 0.9.3. It covers Cargo packages only. See <code>license-audit-report.md</code> for asset, trademark, SSB-patch and release-status limits.</p>
+    <h2>License overview</h2>
+    <ul>
+      {{#each overview}}
+      <li><a href="#{{id}}">{{name}}</a> ({{count}} packages)</li>
+      {{/each}}
+    </ul>
+    <h2>Full texts and package attribution</h2>
+    {{#each licenses}}
+    <section>
+      <h2>{{name}}</h2>
+      <p>SPDX identifier: <code>{{id}}</code></p>
+      <h3>Used by</h3>
+      <ul>
+        {{#each used_by}}
+        <li>{{crate.name}} {{crate.version}}</li>
+        {{/each}}
+      </ul>
+      <pre>{{text}}</pre>
+    </section>
+    {{/each}}
+  </body>
+</html>
