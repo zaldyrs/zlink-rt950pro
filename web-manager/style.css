@@ -33,6 +33,8 @@ a { color: var(--aqua); }
 .skip-link:focus { top: 1rem; }
 .masthead, main, footer { width: min(1440px, calc(100% - 2rem)); margin-inline: auto; }
 .masthead { display: flex; justify-content: space-between; gap: 1.5rem; align-items: center; padding: 2.4rem 0 1.5rem; }
+.brand-lockup { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.brand-mark { width: 4.6rem; height: 4.6rem; flex: 0 0 auto; border-radius: 1rem; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 .65rem 1.8rem rgba(255, 89, 36, .24); }
 h1, h2, p { margin-top: 0; }
 h1 { margin-bottom: .35rem; font-size: clamp(2rem, 6vw, 3.35rem); letter-spacing: -.055em; line-height: .95; }
 h2 { font-size: 1.12rem; line-height: 1.2; margin-bottom: 0; }
@@ -209,6 +211,7 @@ footer { display: flex; flex-wrap: wrap; gap: .55rem; padding: 1rem 0 2rem; colo
 }
 @media (max-width: 670px) {
   .masthead, .profile-bar { align-items: flex-start; flex-direction: column; }
+  .brand-mark { width: 3.75rem; height: 3.75rem; border-radius: .82rem; }
   .profiles { width: 100%; }
   .profile-button { flex: 1; min-width: 0; }
   .radar-controls { justify-content: flex-start; }
