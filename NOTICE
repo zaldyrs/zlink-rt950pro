@@ -7,6 +7,7 @@ Ferrite-derived material is licensed under the PolyForm Noncommercial License
 Ferrite, Ferrite Console, Ferrite Pocket, or FerriteFW names or logo, and must
 identify itself as an unofficial derivative not supported by FerriteFW.
 
-The Z-Link project has not received the approved Z-Link logo asset.  This
-repository does not include the Silicon Labs SI4732 SSB patch or any stock
-firmware, calibration dump, bootloader, signing key, or device identity data.
+The project owner has approved the Z-Link logo asset used by the Web Manager.
+This repository does not include the Silicon Labs SI4732 SSB patch or any
+stock firmware, calibration dump, bootloader, signing key, or device identity
+data.

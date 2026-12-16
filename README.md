@@ -1,10 +1,11 @@
 # Z-Link OS for RT-950 Pro
 
-Z-Link OS is an **independent, non-flashing early-stage project** for exploring a
-future RT-950 Pro experience. Version `0.6.0-alpha.0` contains a browser
-simulator and a GitHub Pages Web Manager prototype; it does not contain a
-firmware image, a radio transport, a bootloader implementation, or any code
-that writes to a radio.
+Z-Link OS is a **noncommercial, early-stage experimental derivative** for
+exploring a future RT-950 Pro experience. It contains a browser simulator, a
+GitHub Pages Web Manager prototype, and an exact Ferrite `v0.9.15` source
+baseline for review and host-side tests. It does not contain a Z-Link firmware
+image, radio transport, bootloader implementation, or code that writes to a
+radio.
 
 ## What is here now
 
@@ -25,7 +26,8 @@ that writes to a radio.
   export/import. Version 2 imports legacy version 1 simulator backups.
 - A hard-disabled firmware-update area. There is deliberately no WebUSB,
   WebSerial or flashing code.
-- A pinned M0 audit of Ferrite `v0.9.10` as a hardware reference only.
+- A complete, provenance-recorded Ferrite `v0.9.15` source baseline in
+  `firmware/`, with Ferrite logo and promotion assets excluded.
 - An original, hardware-independent Rust core modelling three profiles and
   rejecting every transmit request. It now includes an abstract startup and
   failure sequence; neither is a firmware image or electrical safety proof.
@@ -42,13 +44,15 @@ used to flash an RT-950 Pro. Flashing remains disabled until the stock
 bootloader framing, signed-package validation, full-chip backup/recovery and
 on-radio acceptance tests have each passed and been recorded.
 
-## Upstream reference and licensing
+## Upstream source and licensing
 
-The M0 reference is [FerriteFW/ferrite `v0.9.10`](https://github.com/FerriteFW/ferrite/releases/tag/v0.9.10),
-commit `b5fd2a7baa71a3cea2b58ac99e045617849b8c73`. Ferrite is licensed
-under PolyForm Noncommercial 1.0.0 and reserves its names and logo for
-FerriteFW releases. No Ferrite source, binaries, assets, signing keys or
-trademarks are included here; see [the audit](docs/M0_HARDWARE_REFERENCE_AUDIT.md).
+The checked-in source baseline is [FerriteFW/ferrite
+`v0.9.15`](https://github.com/FerriteFW/ferrite/tree/v0.9.15), commit
+`c7c0f7de1b9c0c5036e7ecf422fdc937f35d73d0`. Ferrite is licensed under
+PolyForm Noncommercial 1.0.0 and reserves its names and logo for FerriteFW
+releases. The retained source licence and required notice apply to this
+derivative; see `firmware/ZLINK_NOTICE.md`. Ferrite logo and promotion assets,
+stock binaries, signing keys and trademarks as a product identity are excluded.
 
 The original Z-Link work has no distribution licence yet. Public visibility
 does not itself grant a licence. Do not represent it as a Ferrite release.
