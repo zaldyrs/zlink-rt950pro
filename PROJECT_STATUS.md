@@ -8,7 +8,7 @@ complete** and the project is not release-ready.
 ## Evidence recorded on this branch
 
 - Branch: `dev/ferrite-baseline-0.9.15`.
-- Z-Link commit inspected: `011e7270820f00d4abf58e1c08ea43b075fac878`.
+- Latest audited implementation commit: `7ee4a5f5db9b3c66f05507139d35d05ee61157b3`.
 - Verified upstream tag: `v0.9.15`, annotated tag `b06b06106b5a386dc51b2f48f88d149fc5f2b94f`, target commit `c7c0f7de1b9c0c5036e7ecf422fdc937f35d73d0`.
 - The checked-in `upstream/ferrite` snapshot has 78 files: 73 are byte-identical to that source commit, 5 are project audit files, and 1,012 upstream files are absent.
 - Exact Cargo.lock count: 182 packages. `cargo metadata --locked --offline` resolves all 182 and every entry has a declared SPDX expression. This is metadata completion, not legal clearance.
@@ -26,7 +26,7 @@ complete** and the project is not release-ready.
 | Cargo metadata entries unresolved | 0 |
 | Cargo license policy | Passes for the full upstream source tree |
 | Non-Cargo asset / trademark / binary-patch audit | Open |
-| License-audit completion | Not eligible for a percentage or a 100% claim |
+| Overall completion percentage | Not meaningful while hard source, rights, safety and hardware gates remain open; no 100% claim is permitted |
 
 ## Build and test status
 
@@ -48,8 +48,8 @@ or hardware test result exists for Z-Link OS Alpha 0.1.
 
 ## GitHub Actions
 
-- Latest passing dependency-review evidence before this update: <https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49827528307>
-- Latest inventory run before this update: <https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49827528321>. It failed intentionally because the former workflow forced exit 1 after collection; the workflow is now changed to produce explicit incomplete/complete-metadata results instead.
+- Latest successful exact-version inventory: <https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49905446111>. It verified the tag commit, collected the 182-entry offline metadata inventory, uploaded `license-audit`, and recorded the remaining gates.
+- Latest successful dependency review: <https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49905446150>. It verified the same source, ran `cargo-deny` and `cargo-about`, and uploaded `dependency-license-review`.
 
 ## Firmware readiness
 
