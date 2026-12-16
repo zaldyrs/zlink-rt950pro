@@ -30,6 +30,9 @@ jobs:
           cmp upstream/ferrite/Cargo.lock audit-source/Cargo.lock
           cp -a upstream/ferrite/. audit-source/
           cp license-audit/deny.toml audit-source/deny.toml
+          # Populate the exact lockfile's registry entries before the audit
+          # commands deliberately switch to Cargo offline mode.
+          (cd audit-source && cargo fetch --locked)
           node tools/license-audit.mjs --source-root audit-source --output-dir audit
           test "$(node -p \"require('./audit/license-audit-summary.json').lockfile_packages\")" = "182"
           test "$(node -p \"require('./audit/license-audit-summary.json').unresolved_entries\")" = "0"
