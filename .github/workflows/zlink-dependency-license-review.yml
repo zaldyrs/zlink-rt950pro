@@ -22,7 +22,7 @@ jobs:
           cargo +stable install cargo-about --version "$CARGO_ABOUT_VERSION" --locked --features cli
           cargo deny --version
           cargo +stable about --version
-      - name: Prepare audit workspace
+      - name: Verify exact audit source
         run: |
           mkdir -p audit
           git clone --depth 1 --branch "$FERRITE_TAG" https://github.com/FerriteFW/ferrite.git audit-source
@@ -30,12 +30,17 @@ jobs:
           cmp upstream/ferrite/Cargo.lock audit-source/Cargo.lock
           cp -a upstream/ferrite/. audit-source/
           cp license-audit/deny.toml audit-source/deny.toml
+      - name: Initialize Ferrite toolchain and fetch locked dependencies
+        working-directory: audit-source
+        run: |
           # Match Ferrite's CI: honor its pinned nightly and components before
           # asking Cargo to resolve the lockfile.
-          (cd audit-source && rustup show active-toolchain || rustup toolchain install)
+          rustup show active-toolchain || rustup toolchain install
           # Populate the exact lockfile's registry entries before the audit
           # commands deliberately switch to Cargo offline mode.
-          (cd audit-source && cargo fetch --locked)
+          cargo fetch --locked
+      - name: Collect locked metadata
+        run: |
           node tools/license-audit.mjs --source-root audit-source --output-dir audit
           test "$(node -p \"require('./audit/license-audit-summary.json').lockfile_packages\")" = "182"
           test "$(node -p \"require('./audit/license-audit-summary.json').unresolved_entries\")" = "0"
