@@ -34,6 +34,10 @@ incomplete.
   projection checks. The module has no radio, storage, display or device-I/O
   dependency; `ZLINK-1` enforces that narrow boundary. It is not exposed in a
   device UI and is not a hardware validation result.
+- `ferrite-app::zlink::track` now supplies in-memory track-record validation,
+  CRC encoding/decoding and admission rules. Its three tests pass. It has no
+  persistent-storage, UI, simulator or radio-task integration; the archive's
+  flash-region patch remains deliberately unported.
 
 ## Audit status
 

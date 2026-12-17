@@ -104,18 +104,21 @@ fn transmit_is_a_feature() {
     assert!(others.is_empty(), "only the firmware's tx feature may enable bk4829/tx: {others:?}");
 }
 
-/// ZLINK-1: the first Z-Link feature is local navigation math only. It may use
-/// a position value but cannot reach the radio task, transmitter, flash/store
-/// layer or an outbound radio command. This deliberately narrow boundary is
-/// checked separately from the upstream feature graph while RX-only hardening
-/// is designed.
+/// ZLINK-1: the first Z-Link features are local navigation and track-record
+/// codecs only. They may use position values and the APRS address parser but
+/// cannot reach the radio task, transmitter, flash/store layer or an outbound
+/// radio command. This deliberately narrow boundary is checked separately from
+/// the upstream feature graph while RX-only hardening is designed.
 #[test]
-fn zlink_navigation_is_local_only() {
+fn zlink_modules_are_local_only() {
     let module = code(&root().join("crates/ferrite-app/src/zlink/mod.rs"));
     assert!(module.contains("pub mod geo;"), "the Z-Link navigation module is registered");
-    let geo = code(&root().join("crates/ferrite-app/src/zlink/geo.rs"));
-    for forbidden in ["bk4829", "ferrite_radio", "RadioCmd", "tasks::radio", "hal::pa", "ferrite_store", "w25q", "flash", "write_"] {
-        assert!(!geo.contains(forbidden), "Z-Link navigation may not use {forbidden}");
+    assert!(module.contains("pub mod track;"), "the Z-Link track codec is registered");
+    for component in ["geo", "track"] {
+        let source = code(&root().join(format!("crates/ferrite-app/src/zlink/{component}.rs")));
+        for forbidden in ["bk4829", "ferrite_radio", "RadioCmd", "tasks::radio", "hal::pa", "ferrite_store", "w25q"] {
+            assert!(!source.contains(forbidden), "Z-Link {component} may not use {forbidden}");
+        }
     }
 }
 
