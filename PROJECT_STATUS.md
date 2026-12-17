@@ -3,8 +3,9 @@
 ## Current phase
 
 Phase B — approved Z-Link branding, local SSB-input verification and exact
-source-baseline import. Z-Link feature integration, RX-only safety validation
-and release packaging are still incomplete.
+source-baseline import. A local-only navigation-math module is integrated and
+host-tested; RX-only safety validation and release packaging are still
+incomplete.
 
 ## Evidence recorded on this branch
 
@@ -27,6 +28,12 @@ and release packaging are still incomplete.
   source baseline. Its target feature graph contains the default `bk4829` and
   `ferrite-radio` features, not their `tx` features. These are baseline
   observations, not Z-Link compatibility or hardware-safety proof.
+- The v0.5 archive's self-contained fixed-point navigation math is now in
+  `ferrite-app::zlink::geo`. Five host tests passed, including 2,000
+  deterministic comparisons to a spherical reference and widest-input
+  projection checks. The module has no radio, storage, display or device-I/O
+  dependency; `ZLINK-1` enforces that narrow boundary. It is not exposed in a
+  device UI and is not a hardware validation result.
 
 ## Audit status
 

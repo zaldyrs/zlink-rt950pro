@@ -104,6 +104,21 @@ fn transmit_is_a_feature() {
     assert!(others.is_empty(), "only the firmware's tx feature may enable bk4829/tx: {others:?}");
 }
 
+/// ZLINK-1: the first Z-Link feature is local navigation math only. It may use
+/// a position value but cannot reach the radio task, transmitter, flash/store
+/// layer or an outbound radio command. This deliberately narrow boundary is
+/// checked separately from the upstream feature graph while RX-only hardening
+/// is designed.
+#[test]
+fn zlink_navigation_is_local_only() {
+    let module = code(&root().join("crates/ferrite-app/src/zlink/mod.rs"));
+    assert!(module.contains("pub mod geo;"), "the Z-Link navigation module is registered");
+    let geo = code(&root().join("crates/ferrite-app/src/zlink/geo.rs"));
+    for forbidden in ["bk4829", "ferrite_radio", "RadioCmd", "tasks::radio", "hal::pa", "ferrite_store", "w25q", "flash", "write_"] {
+        assert!(!geo.contains(forbidden), "Z-Link navigation may not use {forbidden}");
+    }
+}
+
 /// TERM-38 (decision 151): the bench commands are the `bench` cargo feature, never a default. The firmware's
 /// `bringup` and `tx-bench` turn it on and its plain `tx` doesn't, so the receive and tx images a user installs have
 /// none of it; no other manifest turns it on but by forwarding a `bench` feature of its own (the sims' is off), and

@@ -54,6 +54,7 @@ pub mod text;
 pub mod words;
 pub mod term;
 pub mod uistate;
+pub mod zlink;
 
 use crate::chan::ZoneId;
 use chan::{ChanWrite, Channel, ChannelStore};
