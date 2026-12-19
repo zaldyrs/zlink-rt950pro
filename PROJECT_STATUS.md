@@ -5,7 +5,7 @@
 
 ## A1.1 — Navigation First (2026-12-19, owner approved)
 Supersedes A1 release ordering and satellite deferral only; retain Rust no_std, existing UI, safety, storage, bootloader and independent implementation. P0 recovery/CI remains mandatory. Alpha 01 startup/LCD/watchdog/GPS/USB/guarded BTF; Alpha 02 APRS RX/AX.25/KISS/station list; Alpha 03 original Garmin-style radar/waypoints/breadcrumb/GPX; Alpha 04 satellite TLE/SGP4/pass prediction/Doppler; Alpha 05 VHF/UHF FM RX/TX/VFO/memory; Alpha 06 scan/spectrum; Alpha 07 HF/AM/SSB/USB/LSB/CW RX; Alpha 08 CW/FT8/FT4 DSP; Alpha 09 DMR/YSF lab; v1.0 gate-passed release. APRS requires minimum VHF RX/AFSK before full radio milestone; TX separately gated. Preserve all earlier acceptance criteria by capability, not old alpha number. See [satellite specification](docs/SATELLITE_TRACKING_SPEC.md).
-P0 recovery is in progress: the candidate-review CI failure is fixed on a new branch from the frozen anchor; hosted full CI remains required. No physical startup or flash.
+P0 recovery CI is green on the new branch from the frozen anchor; PR review remains required before any merge. No physical startup or flash.
 
 Updated 2026-12-19 (Asia/Jakarta) | Architecture baseline A1 | **NO-GO for physical installation**
 
@@ -19,7 +19,7 @@ This is the single current cross-branch status. Read [architecture](docs/ARCHITE
 | recovery/independent-alpha01-20261219 @ 7b7a167d5e4ebf05d6815a4fa69e4c500e0fa62b | Frozen complete tree d054d57426cb9aea42fbfe79bc581ee31b494d95 (231 entries), green [CI 49024888987](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49024888987) | Independent development recovery anchor; create a new working branch from this SHA after review; do not alter anchor |
 | Independent commit 065cd30e3684ffd3fde254da2063d4cd87482231 | Complete tree (233 entries) but [CI 49025994680](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49025994680) and [49025990362](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49025990362) failed at Inspect guarded Alpha 01; job 150798505042 log: ValueError: invalid source_commit | Review candidate manifest work, not as green baseline |
 | dev/rx-alpha-calibration @ d16c2dfffcef71c61edabbd3bcf1da618eb05e1d | Same tree as pre-doc main | Historical |
-| codex/first-boot-sprint @ cba8654d8c409b2443c59b196b3568991785c6bd | New branch from 7b7a167; adds only the candidate-review workflow, reviewer and its tests. The failing regex escaped its end anchor twice; all three unresolved whole-path findings are now required explicitly. | Local reviewer tests (2) and independent-boundary scan pass; complete Rust/ARM/ELF validation awaits hosted CI because this Cloud image has no Cargo, Rust target, or ARM objdump. |
+| codex/first-boot-sprint @ cdd141ee78e27536625cc2c279688fb65de353b4 | New branch from 7b7a167; cba8654 adds only the candidate-review workflow, reviewer and tests, and cdd141e documents the raw-regex anchor. The failing regex escaped its end anchor twice; all three unresolved whole-path findings are now required explicitly. | Hosted [CI 50475434947](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/50475434947) PASS: core and Windows mocked bindings. Qualification-report artifact: 48,578 B, sha256 360e30075dcfd823b594467579403e761e9c8f46a99f62d4b535efdbd16807e6. No physical startup. |
 | dev/rx-alpha-operation @ f12e41eb76b089ab34a16d4a78fca4f827aaf451 | RX audio, routes, seek and private reference build experiment; PR #2 open | Preserve separately; selectively review original independent code, no wholesale merge |
 | dev/ferrite-baseline-0.9.15 @ c9bd0bf8b2627660d7e84cf8ce212525ca1a10a7 | Full Ferrite source imported in firmware/ under upstream licence; isolated geo/track modules; no integrated Z-Link release | Reference quarantine; no merge into independent target |
 
@@ -41,7 +41,7 @@ PR #3 warning posted; recovery branch created without resetting original refs. D
 | Product release | BLOCKED | No valid independent flashable candidate. No physical operation; no TX. Do not replace release gate with percent-complete. |
 
 ## Immediate next work (in order)
-1. P0: Run the existing hosted full core CI for cba8654, inspect its complete PR diff, and record the run URL before merge. Preserve history and exact CI; no forced ref change.
+1. P0: Inspect the complete 113-file recovery PR #4 diff and obtain merge review; CI 50475434947 is green. Preserve history and exact CI; no forced ref change or merge without review.
 2. P1: Recover and hash the original zlink-boot.png from the reported 6350b86 source or a local historical artifact, then record its verified path, full source commit and SHA-256. Do not create an alternative logo. Refresh [reference register](docs/REFERENCE_EVIDENCE.md) only for unresolved startup facts.
 3. P2: Close pre-installation gate evidence (handoff/clock/watchdog, stack/fault, RF inhibit timing, protected map, monitored bench and recovery); bring-up plan and package review only. User has cable/limited bench; lack of necessary monitoring is a blocker, not permission to infer safety.
 4. P3: Reuse existing browser manager, replay helpers and core for read-only console foundation; first RX, scan, APRS, navigation and HF features follow roadmap. DSP offline first; DMR/YSF isolated research.

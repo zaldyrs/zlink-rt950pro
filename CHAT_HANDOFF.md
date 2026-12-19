@@ -17,7 +17,7 @@ Continue independent RX-first Rust firmware and existing Web Manager + local Con
 
 ### P0 recovery checkpoint — 2026-12-19
 
-codex/first-boot-sprint at cba8654d8c409b2443c59b196b3568991785c6bd was created from the frozen 7b7a167 anchor. It restores only the reviewed candidate-manifest workflow additions and fixes the exact invalid source_commit CI cause: the SHA regex had double-escaped its end anchor. The reviewer now also requires all three already-recorded unresolved whole-path entries, so no safety evidence is hidden. Two focused reviewer tests and the independent-boundary scan pass locally. Rust/ARM/ELF validation is pending hosted CI because this Cloud image has no Cargo, Rust target or ARM objdump.
+codex/first-boot-sprint at cdd141ee78e27536625cc2c279688fb65de353b4 was created from the frozen 7b7a167 anchor. Its functional fix is cba8654: the SHA regex had double-escaped its end anchor, and the reviewer now requires all three already-recorded unresolved whole-path entries, so no safety evidence is hidden. Local focused reviewer tests and the independent-boundary scan pass. Hosted [CI 50475434947](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/50475434947) passed core and Windows mocked bindings; qualification-report is 48,578 B with sha256 360e30075dcfd823b594467579403e761e9c8f46a99f62d4b535efdbd16807e6. The recovery PR remains open for diff review and is not merged.
 
 ### Current physical device report — preserve BARA
 
