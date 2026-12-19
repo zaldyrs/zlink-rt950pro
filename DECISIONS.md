@@ -1,5 +1,13 @@
 # Decisions
 
+**Current execution priority (owner approved): [First Boot Sprint](docs/FIRST_BOOT_SPRINT.md).** Logo and basic menu first; GPS and functional features follow. Preserve A1.1 and all physical safety gates. Token-efficient handoff and canonical GitHub status updates mandatory.
+
+
+## A1.1 — Navigation First (2026-12-19, owner approved)
+Supersedes A1 release ordering and satellite deferral only; retain Rust no_std, existing UI, safety, storage, bootloader and independent implementation. P0 recovery/CI remains mandatory. Alpha 01 startup/LCD/watchdog/GPS/USB/guarded BTF; Alpha 02 APRS RX/AX.25/KISS/station list; Alpha 03 original Garmin-style radar/waypoints/breadcrumb/GPX; Alpha 04 satellite TLE/SGP4/pass prediction/Doppler; Alpha 05 VHF/UHF FM RX/TX/VFO/memory; Alpha 06 scan/spectrum; Alpha 07 HF/AM/SSB/USB/LSB/CW RX; Alpha 08 CW/FT8/FT4 DSP; Alpha 09 DMR/YSF lab; v1.0 gate-passed release. APRS requires minimum VHF RX/AFSK before full radio milestone; TX separately gated. Preserve all earlier acceptance criteria by capability, not old alpha number. See [satellite specification](docs/SATELLITE_TRACKING_SPEC.md).
+D-026: Owner approved Navigation First sequence; no runtime architecture rewrite. D-027: Satellite reference versions pinned; native dependency approval remains pending.
+
+
 | ID | Decision | Status | Rationale |
 | --- | --- | --- | --- |
 | D-001 | Use a new private repository, `zaldyrs/zlink-rt950pro`. | Accepted | Keeps Z-Link work separate from Ferrite and existing experiments. |
@@ -30,3 +38,17 @@ owner subsequently chose a public repository and Pages is enabled.
 - Enabling a physical connection requires a read-only protocol proof first.
 - Enabling flashing requires the M8/M9 safety gates in the roadmap to pass,
   and installation still requires the user's explicit authorization.
+
+
+## 2026-12-19 — architecture A1 decision log
+| ID | Decision | Status | Rationale / impact |
+|---|---|---|---|
+| D-019 | Main is the canonical cross-branch design/status/roadmap record. Update after each development cycle. | Accepted (owner direction) | Eliminates searching old chats/branches; evidence links pinned, prior snapshots preserved. |
+| D-020 | Preserve original Rust no_std core and existing layout/build/test harness; use external working firmware and RE notes for independently authored implementation. No Ferrite runtime or source merge. | Accepted (owner direction; consistent with prior independent direction) | Avoid rework/licence coupling. C/RTOS/bootloader rewrites require ADR. Ferrite reference branch remains subject to upstream terms. |
+| D-021 | Freeze broken independent HEAD; keep original PR #3 on hold; recovery anchor from last complete green 7b7a167. | Audit action completed; working-branch recovery pending | Full-tree loss/9572 deleted lines and later CI failure observed. No reset, force push, deletion or merge. Review manifest-only fix on new branch. |
+| D-022 | Keep existing approved UI and browser manager, local Python adapter for independent Console protocol proposed after read-only/replay proof. | Accepted design direction; transport not implemented | Minimize new frontend effort; no live status claims. Installer isolated and blocked by gate. |
+| D-023 | GPX/WGS84 and original relative radar as initial Garmin-compatible tracking; Garmin device-specific binary/FMI deferred pending model/permission. FT8/FT4 Console-first; DMR/YSF research only. | Accepted planning assumption; confirm exact Garmin model later | Portable data and MCU RAM/audio limits; no native digital voice or HF TX guarantee. |
+| D-024 | New upstream release never automatically changes reference baseline. Use ADR with competing evidence, risk, licence, rollback, tests and owner review for architecture changes. | Accepted (owner direction) | Prevent trial-and-error. Ferrite v0.9.16 seen; retain pinned v0.9.15 reference and separate v0.9.10 recovery candidate. |
+| D-025 | Guarded Alpha 01 offline BTF is not installable, no tags changed, no TX/flash without gate evidence and explicit approval of exact image. | Accepted; safety gate remains blocked | Supersedes older no-artifact statement only: guarded artifact exists, not a release. |
+
+For future architecture decisions append an ADR: ID/date, problem, existing design/decision, alternative(s), pinned evidence, licence/provenance, compatibility/safety impact, test acceptance, rollback, owner approval/status. Never silently change accepted decisions.

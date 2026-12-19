@@ -1,5 +1,12 @@
 # Z-Link OS for RT-950 Pro
 
+## A1.1 — Navigation First (2026-12-19, owner approved)
+Supersedes A1 release ordering and satellite deferral only; retain Rust no_std, existing UI, safety, storage, bootloader and independent implementation. P0 recovery/CI remains mandatory. Alpha 01 startup/LCD/watchdog/GPS/USB/guarded BTF; Alpha 02 APRS RX/AX.25/KISS/station list; Alpha 03 original Garmin-style radar/waypoints/breadcrumb/GPX; Alpha 04 satellite TLE/SGP4/pass prediction/Doppler; Alpha 05 VHF/UHF FM RX/TX/VFO/memory; Alpha 06 scan/spectrum; Alpha 07 HF/AM/SSB/USB/LSB/CW RX; Alpha 08 CW/FT8/FT4 DSP; Alpha 09 DMR/YSF lab; v1.0 gate-passed release. APRS requires minimum VHF RX/AFSK before full radio milestone; TX separately gated. Preserve all earlier acceptance criteria by capability, not old alpha number. See [satellite specification](docs/SATELLITE_TRACKING_SPEC.md).
+
+
+> **Current development record (19 Dec 2026):** Read [Project status](PROJECT_STATUS.md), [Architecture A1](docs/ARCHITECTURE_BASELINE.md), [Roadmap](ROADMAP.md), [Reference evidence](docs/REFERENCE_EVIDENCE.md) and [Chat handoff](CHAT_HANDOFF.md) before work. The independent branch HEAD is incomplete; do not merge PR #3. Frozen complete CI-green recovery anchor: [recovery/independent-alpha01-20261219](https://github.com/zaldyrs/zlink-rt950pro/tree/recovery/independent-alpha01-20261219). Guarded offline BTF exists historically, but no valid installable independent firmware; physical startup NOT TESTED. The description below reflects the older main prototype.
+
+
 Z-Link OS is an **independent, non-flashing early-stage project** for exploring a
 future RT-950 Pro experience. Version `0.6.0-alpha.0` contains a browser
 simulator and a GitHub Pages Web Manager prototype; it does not contain a

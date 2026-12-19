@@ -8,6 +8,37 @@ See [INDEPENDENT_DIRECTION.md](docs/INDEPENDENT_DIRECTION.md). This supersedes a
 
 # Z-Link OS RT-950 Pro — handoff for ChatGPT
 
+**Current execution priority (owner approved): [First Boot Sprint](docs/FIRST_BOOT_SPRINT.md).** Logo and basic menu first; GPS and functional features follow. Preserve A1.1 and all physical safety gates. Token-efficient handoff and canonical GitHub status updates mandatory.
+
+
+## A1.1 — Navigation First (2026-12-19, owner approved)
+Supersedes A1 release ordering and satellite deferral only; retain Rust no_std, existing UI, safety, storage, bootloader and independent implementation. P0 recovery/CI remains mandatory. Alpha 01 startup/LCD/watchdog/GPS/USB/guarded BTF; Alpha 02 APRS RX/AX.25/KISS/station list; Alpha 03 original Garmin-style radar/waypoints/breadcrumb/GPX; Alpha 04 satellite TLE/SGP4/pass prediction/Doppler; Alpha 05 VHF/UHF FM RX/TX/VFO/memory; Alpha 06 scan/spectrum; Alpha 07 HF/AM/SSB/USB/LSB/CW RX; Alpha 08 CW/FT8/FT4 DSP; Alpha 09 DMR/YSF lab; v1.0 gate-passed release. APRS requires minimum VHF RX/AFSK before full radio milestone; TX separately gated. Preserve all earlier acceptance criteria by capability, not old alpha number. See [satellite specification](docs/SATELLITE_TRACKING_SPEC.md).
+
+
+## CURRENT — 2026-12-19 (Asia/Jakarta)
+
+Start here: [PROJECT_STATUS.md](PROJECT_STATUS.md) on main, then [Architecture A1](docs/ARCHITECTURE_BASELINE.md), [ROADMAP.md](ROADMAP.md), [Reference evidence](docs/REFERENCE_EVIDENCE.md), [DECISIONS.md](DECISIONS.md) and [AGENTS.md](AGENTS.md). This updated section supersedes conflicting historical status below.
+
+**Do not merge PR #3 or use its two-file HEAD.** The frozen intact independent recovery branch is recovery/independent-alpha01-20261219 @ 7b7a167d5e4ebf05d6815a4fa69e4c500e0fa62b, CI 49024888987 green. The later complete candidate-review commit 065cd30 failed at invalid source_commit; selectively review fix, do not weaken guardrails. Create a work branch from green anchor, do not rewrite refs or rebuild verified parts. Full prior handoff lives at [pinned recovery source](https://github.com/zaldyrs/zlink-rt950pro/blob/7b7a167d5e4ebf05d6815a4fa69e4c500e0fa62b/CHATGPT_CONTINUATION_LATEST.md).
+
+Continue independent RX-first Rust firmware and existing Web Manager + local Console. Use JKI757/Hertzz58/Nicsure documented working evidence, Ferrite reference only (do not merge), BARA behavior, open specs. No deep RE unless a documented blocker requires it. Keep current architecture stable; owner approves material changes via ADR. Update canonical status, evidence, design and roadmap in GitHub each cycle. Guarded BTF is offline-only; physical startup NOT TESTED, flash BLOCKED, no device action or TX. Historical COM15 UID match, backup consistency and replay already recorded; don't repeat offline. Current hardware session must be revalidated only when needed.
+
+### P0 recovery checkpoint — 2026-12-19
+
+codex/first-boot-sprint at cdd141ee78e27536625cc2c279688fb65de353b4 was created from the frozen 7b7a167 anchor. Its functional fix is cba8654: the SHA regex had double-escaped its end anchor, and the reviewer now requires all three already-recorded unresolved whole-path entries, so no safety evidence is hidden. Local focused reviewer tests and the independent-boundary scan pass. Hosted [CI 50475434947](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/50475434947) passed core and Windows mocked bindings; qualification-report is 48,578 B with sha256 360e30075dcfd823b594467579403e761e9c8f46a99f62d4b535efdbd16807e6. The recovery PR remains open for diff review and is not merged.
+
+### Current physical device report — preserve BARA
+
+User report only; no port was opened in this task: Radtel RT-950 Pro running BARA v2.0.0, reported build date 2026-12-03, CH340 previously COM12. Existing SPI/calibration backups remain private. Preserve BARA until the Z-Link candidate, OEM bootloader compatibility, external-SPI protection and recovery procedure are validated. Do not flash, transmit or repeat completed hardware analysis.
+
+### Original logo gate
+
+Use only the original zlink-boot.png reported from RX experiment 6350b86. The current clone and remote cannot resolve that commit, so the asset path and SHA-256 are not yet verified. Do not redesign or replace it; recover the original artifact/commit before native LCD-logo integration.
+
+---
+
+## Historical handoff — 5 December 2026
+
 Status snapshot: 5 December 2026. Project code was at commit `669efe4` when
 this handoff was written; later commits may exist. Check the repository before
 making claims about current state.
