@@ -28,7 +28,7 @@ pub fn decode(usd:u32, div:u32, rld:u32, sts:u32, reset_flags:u32)->Observation 
 /// independently supported oscillator frequency range. Invalid/busy settings
 /// yield no estimate. Lower bound is rounded down, upper bound up.
 pub fn reload_interval_us(o:Observation, min_hz:u32,max_hz:u32)->Option<(u64,u64)> {
-    if !o.stable_settings || min_hz==0 || min_hz>max_hz {return None;}
+    if o.auto_start == AutoStart::InvalidOptionData || !o.stable_settings || min_hz==0 || min_hz>max_hz {return None;}
     let ticks=(u64::from(o.reload)+1)*u64::from(o.divider?)*1_000_000;
     Some((ticks/u64::from(max_hz),ticks.div_ceil(u64::from(min_hz))))
 }
@@ -50,6 +50,9 @@ mod tests {
     }
     #[test]
     fn uncertain_configuration_rejects_estimate() {
+        assert_eq!(reload_interval_us(decode(5,4,4095,0,0),30_000,60_000),None);
+        assert_eq!(reload_interval_us(decode(1,4,4095,0,0),30_000,60_000),None);
+        assert_eq!(reload_interval_us(decode(4,4,4095,0,0),60_000,30_000),None);
         assert_eq!(reload_interval_us(decode(4,7,4095,0,0),30_000,60_000),None);
         assert_eq!(reload_interval_us(decode(4,4,4095,1,0),30_000,60_000),None);
         assert_eq!(reload_interval_us(decode(4,4,4095,0,0),0,60_000),None);

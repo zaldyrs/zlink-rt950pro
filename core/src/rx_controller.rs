@@ -56,6 +56,8 @@ impl<B:RxBackend> Controller<B>{
             }
             State::Ready{plan,last}=>{
                 if now<last{self.fault();return Err(Error::ClockReversed);}
+                // A receiver losing tune-complete must not yield a stale sample.
+                match self.bus.ready(){Ok(true)=>{},Ok(false)=>{self.fault();return Err(Error::Timeout);},Err(e)=>{self.fault();return Err(Error::Backend(e));}}
                 self.state=State::Ready{plan,last:now};plan
             }
         };
@@ -114,6 +116,12 @@ mod tests{
         }
         let mut c=Controller::new(Fake{ready:true,wrong:true,..Fake::default()},20,100).unwrap();
         c.start(p(),0).unwrap();assert_eq!(c.poll(20),Err(Error::WrongMetric));
+    }
+    #[test]fn loss_of_ready_after_tune_isolates(){
+        let mut c=Controller::new(Fake{ready:true,..Fake::default()},20,100).unwrap();
+        c.start(p(),0).unwrap();assert!(c.poll(20).unwrap().is_some());
+        c.bus.ready=false;assert_eq!(c.poll(21),Err(Error::Timeout));
+        assert!(c.faulted());assert!(c.bus.calls.ends_with(&[4,1,2]));
     }
     #[test]fn cancellation_and_reversed_clock(){
         let mut c=Controller::new(Fake::default(),20,100).unwrap();

@@ -77,6 +77,16 @@ mod tests {
         assert!(m.calls.is_empty());
     }
     #[test]
+    fn all_row_transfer_failures_stop_immediately() {
+        let mut good=Mock::default();
+        send_tile(&mut good,0,1,&[0;WIDTH]).unwrap();
+        for fail in 0..good.calls.len(){
+            let mut m=Mock{fail_at:Some(fail),..Mock::default()};
+            assert_eq!(send_tile(&mut m,0,1,&[0;WIDTH]),Err(PanelError::Bus(())));
+            assert_eq!(m.calls.len(),fail);
+        }
+    }
+    #[test]
     fn bus_failure_stops_transfer() {
         let mut m = Mock { fail_at: Some(6), ..Mock::default() };
         assert_eq!(send_tile(&mut m, 0, 1, &[0; WIDTH]), Err(PanelError::Bus(())));

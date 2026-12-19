@@ -55,6 +55,51 @@
 Passing simulator tests is not evidence of radio safety, receiver performance,
 transmit behaviour, APRS RF operation, satellite operation or flashing safety.
 
+## Offline timing validation — 2026-12-05
+
+An intermediate Rust run failed to compile because the test-fixture helper had
+an accidental extra argument; the fixture was corrected. The subsequent full
+local run passed 210 Rust and 31 Python tests. Counter/trace disable, post-read
+clock failure, slow sampling and timed-watch behavior used simulated hardware.
+Both ARM reference flavors retained invalid model tags and passed their layout
+checks. No hardware timing or radio behavior was measured.
+
+## Fresh recovery bundle verification — 2026-12-05
+
+A read-only local check compared the user's two fresh SPI files and separate
+calibration files with saved evidence and the historical post-recovery report.
+The marker length and recovery package's previously recorded checksum matched.
+Five new synthetic regression tests cover mismatch, alias and privacy errors.
+No fresh signature check, marker-content validation, live radio read or restore
+was performed. Failed historical backup files were not used.
+
+## Offline core-vector package checks — 2026-12-05
+
+Synthetic decoded and BTF fixtures passed new core exception-vector checks.
+Tests reject 36 invalid required-vector combinations, five nonzero reserved
+entries, an incomplete final halfword and one invalid BTF vector despite
+matching hashes. After replaying onto remote RX safety changes, the full local suite passed
+212 Rust and 40 Python tests. No radio, live fault or flash was tested.
+
+## BK gain invalid-input CI fix — 2026-12-06
+
+GitHub run 47561196064 failed one native receiver-gain test because its invalid
+input list included 99.5 MHz NFM, which the current RX plan permits on the BK
+VHF path. The case now uses an unsupported BK HF path, and a simulated 99.5 MHz
+NFM gain-cycle regression was added. The combined local suite passed 226 Rust
+and 40 Python tests; both reference ARM flavors built and remained invalid-tagged.
+These are simulated receiver operations; no radio, speaker or RF was exercised.
+
+## Guarded ELF segment-mapping verification — 2026-12-06
+
+Before the fix, four mutation assertions failed because malformed load
+mappings were accepted. The verifier was corrected and seven malformed-load
+scenarios now reject. The subsequent local suite passed 226 Rust and 45 Python
+tests and both invalid-tagged ARM variants. No target execution was performed.
+
+## Offline runtime supervision - 2026-12-06
+
+Code commit 1e8582fd3ea294651c6c840e62f66303ff27707d passed GitHub run 47564673611: 236 Rust and 45 Python tests, with both non-installable ARM variants verified. The new supervisor is a simulated policy only; no watchdog, radio, RF or physical safety behavior was tested.
 
 ## Cross-branch audit â€” 2026-12-19
 Inspected existing results (not fresh local or physical tests).
@@ -67,4 +112,11 @@ Inspected existing results (not fresh local or physical tests).
 | cdd141ee78e27536625cc2c279688fb65de353b4 | P0 candidate-review recovery, [hosted CI 50475434947](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/50475434947) | PASS: core and Windows mocked-binding jobs. The functional fix at cba8654 and raw-anchor clarification at cdd141e preserve the valid SHA check and all-three-unresolved guard. Qualification-report artifact 48,578 B, sha256 360e30075dcfd823b594467579403e761e9c8f46a99f62d4b535efdbd16807e6; no device access or physical startup. |
 | 2026-12-19 | User-directed Z-Link logo reconstruction | PASS, file integrity only: docs/visual-references/zlink-boot.png is 1254 x 1254 RGB PNG; SHA-256 e889af29e5637668ec8c06872f5cc28a2934316f63471a6c1d807570181164a6. GitHub did not contain the reported historical file/commit. This is a reconstruction from the owner-supplied visual, not native LCD, RGB565, BTF, or radio validation. |
 
+| 2026-12-19 | Offline RGB565 boot-logo preparation | PASS, host-only: `tools/prepare_boot_logo.py` produced docs/visual-references/zlink-boot-240x320.rgb565 from the preserved source. The raw 240 x 320 big-endian RGB565 reference is 153,600 B with SHA-256 80108afe0a0cac228b4ddae43e900531ee4ba8e20bd80ccfb0ffa16d49b38f97; manifest docs/visual-references/zlink-boot-240x320.json binds source, geometry and digest. Focused verifier tests: 2/2 pass. No native firmware, BTF, LCD panel, device, flash or radio test occurred. |
+| 2fc95a6cb6f58ec6c5f0c1099f1cf07bd49ca73f | Offline logo evidence, [hosted CI 50478583872](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/50478583872) | PASS: core and Windows mocked-binding jobs, including checked RGB565 logo verification. Qualification-report artifact: 48,580 B; GitHub artifact digest sha256:5354b591c63291f9b5da284136ececbf7c0a8a53a06a7f583496940456d15c74. No device access, native startup, firmware installation or radio validation. |
+| 2026-12-19 | Bootloader/storage offline preflight | PASS, reference-envelope evidence only: 13 decoded-image, 6 zero-key-BTF, 2 guarded-candidate-review and 12 private-recovery tests passed; independent-boundary scan passed. The checks retain invalid tags and `flash_authorized=false`, reject malformed vectors/transfers and protected-overlap assumptions. They do not access BARA, the OEM bootloader, SPI, USB or a device; compatibility, actual storage protection and non-booting-app recovery remain NOT VERIFIED. |
+| 2026-12-19 | OEM bootloader compatibility | OWNER-REPORTED VERIFIED: owner reports compatibility with the installed BARA/OEM bootloader. No method, device log, candidate/package hash or recovery outcome was supplied; this task neither reproduced nor independently validated it. No authorization, flash, radio or storage-protection claim follows. |
+| 2026-12-19 | P2 private-recovery material availability | BLOCKED: no private recovery-material mount is available in this Cloud workspace. The existing read-only verifier was inspected but not run against SPI, calibration or recovery files; no file names, contents or private values were read. This is not a recovery-test failure and does not change flash authorization. |
+| 2026-12-19 | Local safe-suite rerun | PASS with declared prerequisites: tools 13/13 passed; experiment discovery has 112 passes and 17 expected skips (one Windows-only plus 16 generated-ARM-ELF checks). Artifact-dependent test classes skip only when their local ELF is absent; hosted CI builds the artifacts before running them. Independent-boundary scan passed. |
+| 2512312d608323614cf78980591c2deec74eafff | Artifact-prerequisite correction, [hosted CI 50483368545](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/50483368545) | PASS: CI built the required ARM ELF before its dependent tests, which then passed alongside core, guarded Alpha 01, BTF/qualification, logo verification and Windows mocked bindings. Qualification-report artifact: 48,580 B; GitHub artifact digest sha256:008030347adc2de6627218142b96b089e695e09c6c27ef7ef6c7c2d0da9c28d1. No device access or physical startup. |
 Historical operator evidence is preserved at the pinned recovery handoff. Do not report device access, native physical startup, RF measurement or independent rollback as passed. See PROJECT_STATUS.md.

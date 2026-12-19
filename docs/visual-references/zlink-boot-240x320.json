@@ -1,0 +1,26 @@
+{
+  "limitations": [
+    "offline display preparation only",
+    "not included in native firmware or BTF",
+    "not physical panel or radio validation"
+  ],
+  "provenance": "user-directed reconstruction; not historical source bytes",
+  "schema": 1,
+  "source": {
+    "path": "docs/visual-references/zlink-boot.png",
+    "sha256": "e889af29e5637668ec8c06872f5cc28a2934316f63471a6c1d807570181164a6"
+  },
+  "target": {
+    "background_rgb888": "#ffffff",
+    "bytes": 153600,
+    "fit": "contain",
+    "height": 320,
+    "pixel_format": "RGB565_BE",
+    "placement": [
+      0,
+      40
+    ],
+    "sha256": "80108afe0a0cac228b4ddae43e900531ee4ba8e20bd80ccfb0ffa16d49b38f97",
+    "width": 240
+  }
+}

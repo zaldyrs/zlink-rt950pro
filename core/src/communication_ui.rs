@@ -5,7 +5,7 @@
 
 use crate::generated_font as font;
 use crate::surface::{Rgb565, Surface, SurfaceError};
-use crate::{Mode, ProfileId, RadioState};
+use crate::{ProfileId, RadioState};
 
 pub const WIDTH: usize = 240;
 pub const HEIGHT: usize = 320;
@@ -33,6 +33,57 @@ pub fn render_tile(
     top: usize,
     height: usize,
 ) -> Result<(), RenderError> {
+    let ids=[ProfileId::A,ProfileId::B,ProfileId::C];
+    let entries=ids.map(|id|{
+        let p=state.profile(id);
+        (p.frequency.get(), crate::rx_plan::RxMode::from(p.mode))
+    });
+    render_profiles(entries,Some(state.active_id()),pixels,top,height)
+}
+
+/// Compact snapshot of only the fields visible on the communication screen.
+#[derive(Clone,Copy,Debug,Eq,PartialEq)]
+pub struct CommView {
+    entries:[(u32,crate::rx_plan::RxMode);3],
+    active:Option<ProfileId>,
+}
+impl CommView{
+    pub fn capture<B:crate::rx_session::Backend>(app:&crate::rx_app::App<B>)->Self{
+        Self{entries:[ProfileId::A,ProfileId::B,ProfileId::C].map(|id|{
+            let p=app.profile(id);(p.frequency.get(),p.mode)
+        }),active:app.active()}
+    }
+    pub fn render(&self,pixels:&mut [u16],top:usize,height:usize)->Result<(),RenderError>{
+        render_profiles(self.entries,self.active,pixels,top,height)
+    }
+    /// Each dirty region includes its complete profile band. No framebuffer
+    /// or allocation is needed; first paint or unknown panel state is full.
+    pub fn dirty_rows(&self,previous:Option<&Self>)->[Option<(usize,usize)>;3]{
+        let Some(old)=previous else{return [Some((0,HEIGHT)),None,None];};
+        let ids=[ProfileId::A,ProfileId::B,ProfileId::C];
+        core::array::from_fn(|i|{
+            if self.entries[i]!=old.entries[i]||
+                (self.active==Some(ids[i]))!=(old.active==Some(ids[i])){
+                Some((31+i*54,31+(i+1)*54))
+            }else{None}
+        })
+    }
+}
+
+/// Render the actual application's volatile profile data without inventing
+/// signal measurements or highlighting a receiver that failed to start.
+/// Geometry, colors, typography and softkeys match the existing prototype.
+pub fn render_rx_app_tile<B:crate::rx_session::Backend>(
+    app:&crate::rx_app::App<B>, pixels:&mut [u16], top:usize,height:usize
+)->Result<(),RenderError>{
+    CommView::capture(app).render(pixels,top,height)
+}
+
+fn render_profiles(
+    entries:[(u32,crate::rx_plan::RxMode);3], active_id:Option<ProfileId>,
+    pixels:&mut [u16],top:usize,height:usize
+)->Result<(),RenderError>{
+    use crate::rx_plan::RxMode;
     if height == 0 || top.checked_add(height).is_none_or(|end| end > HEIGHT) {
         return Err(RenderError::InvalidTile);
     }
@@ -54,7 +105,7 @@ pub fn render_tile(
         .enumerate()
     {
         let y = 31 + i * 54;
-        let active = id == state.active_id();
+        let active = Some(id) == active_id;
         p.rect(6, y, 228, 48, if active { SELECTED_BG } else { PANEL });
         p.rect(6, y, 30, 48, if active { SELECTED } else { PANEL });
         p.text(
@@ -65,8 +116,8 @@ pub fn render_tile(
             if active { BG } else { WHITE },
             if active { SELECTED } else { PANEL },
         );
-        let profile = state.profile(id);
-        let (frequency, len) = frequency_label(profile.frequency.get());
+        let (hz, rx_mode) = entries[i];
+        let (frequency, len) = frequency_label(hz);
         p.text(
             42,
             y + 8,
@@ -75,12 +126,13 @@ pub fn render_tile(
             WHITE,
             if active { SELECTED_BG } else { PANEL },
         );
-        let mode = match profile.mode {
-            Mode::Fm => &b"FM"[..],
-            Mode::Am => &b"AM"[..],
-            Mode::Usb => &b"USB"[..],
-            Mode::Lsb => &b"LSB"[..],
-            Mode::Cw => &b"CW"[..],
+        let mode = match rx_mode {
+            RxMode::Nfm => &b"FM"[..],
+            RxMode::Wfm => &b"WFM"[..],
+            RxMode::Am => &b"AM"[..],
+            RxMode::Usb => &b"USB"[..],
+            RxMode::Lsb => &b"LSB"[..],
+            RxMode::Cw => &b"CW"[..],
         };
         p.text(
             203,
@@ -149,9 +201,19 @@ pub fn render_diagnostic_tile(
         p.text(100,222,b"SW:",FontSize::Small,MUTED,BG);
         p.text(135,222,&sw,FontSize::Small,WHITE,BG);
     }
-    p.text(12,250,b"1: SW SUCCESS",FontSize::Small,MUTED,BG);
-    p.text(12,270,b"RF: NO LIVE",FontSize::Small,WHITE,BG);
-    p.text(12,290,b"NO SAVE",FontSize::Small,WHITE,BG);
+    // Font subset has no K, D, T, X. B0/B1/SI are explicit chip labels.
+    for (i,(label,status)) in [(&b"B0"[..],report.receivers[0]),(&b"B1"[..],report.receivers[1]),(&b"SI"[..],report.receivers[2])].into_iter().enumerate() {
+        let x=8+i*78;
+        let (label_status,color)=match status {
+            Status::Wait=>(&b"..."[..],MUTED),
+            Status::Ack=>(&b"1"[..],SELECTED),
+            Status::Fail=>(&b"FAIL"[..],Rgb565::from_rgb888(255,100,90)),
+        };
+        p.rect(x,248,72,34,PANEL);
+        p.text(x+4,249,label,FontSize::Small,WHITE,PANEL);
+        p.text(x+4,265,label_status,FontSize::Small,color,PANEL);
+    }
+    p.text(8,291,b"RF OFF: NO SAVE",FontSize::Small,MUTED,BG);
     Ok(())
 }
 
@@ -273,10 +335,29 @@ impl Painter<'_> {
 mod tests {
     extern crate std;
     use super::*;
-    use crate::{FrequencyHz, Profile};
+    use crate::{FrequencyHz, Profile, Mode};
     use std::vec;
 
 
+    #[test]
+    fn partial_refresh_matches_full_render(){
+        use crate::rx_plan::RxMode;
+        let mut old=CommView{entries:[(145_500_000,RxMode::Nfm),(433_500_000,RxMode::Nfm),(99_500_000,RxMode::Wfm)],active:None};
+        let mut frame=vec![0;WIDTH*HEIGHT];
+        old.render(&mut frame,0,HEIGHT).unwrap();
+        assert_eq!(old.dirty_rows(None),[Some((0,HEIGHT)),None,None]);
+        assert_eq!(old.dirty_rows(Some(&old)),[None;3]);
+        let mut full=vec![0;WIDTH*HEIGHT];
+        for (active,hz) in [(Some(ProfileId::A),145_500_000),(Some(ProfileId::B),145_512_500),(Some(ProfileId::C),145_512_500),(None,145_500_000)]{
+            let mut next=old;next.active=active;next.entries[0].0=hz;
+            for (top,end) in next.dirty_rows(Some(&old)).into_iter().flatten(){
+                next.render(&mut frame[top*WIDTH..end*WIDTH],top,end-top).unwrap();
+            }
+            next.render(&mut full,0,HEIGHT).unwrap();
+            assert_eq!(frame,full);
+            old=next;
+        }
+    }
     #[test]
     fn diagnostic_tiles_match_full_frame_and_report_changes() {
         use crate::diagnostic_flow::{Report, Status};
@@ -406,4 +487,35 @@ mod tests {
         // The longest representable frequency must not overlap the mode label.
         assert!(42 + font::FREQUENCY_WIDTH * 11 <= 203);
     }
+}
+
+
+/// One scanline for the guarded startup diagnostic. No live RF claim.
+pub fn alpha01_row(row: &mut [u16], top: usize, flags: u32) -> Result<(), RenderError> {
+    if top >= HEIGHT { return Err(RenderError::InvalidTile); }
+    let surface = Surface::new(row, WIDTH, 1, WIDTH).map_err(RenderError::Buffer)?;
+    let mut p = Painter { surface, top, height: 1 };
+    p.rect(0, 0, WIDTH, HEIGHT, BG);
+    let option: &[u8] = match flags & 3 {
+        1 => b"AUTO ON", 2 => b"AUTO OFF", _ => b"OPTION ERROR",
+    };
+    let settings: &[u8] = if flags & 4 == 0 { b"UPDATING" } else { b"STABLE" };
+    let history: &[u8] = match (flags >> 3) & 3 {
+        1 => b"WDT", 2 => b"WWDT", 3 => b"BOTH", _ => b"NONE",
+    };
+    for (i, label) in [b"Z LINK ALPHA 01" as &[u8], b"RF GPIO ACK", b"WDT OPTION",
+                       option, settings, b"RESET FLAGS", history, b"OFFLINE ONLY"].iter().enumerate() {
+        p.text(8, 12 + i * 36, label, FontSize::Small, SELECTED, BG);
+    }
+    Ok(())
+}
+
+#[test]
+fn alpha01_scanlines() {
+    let mut row = [0u16; WIDTH];
+    for flags in 0..32 {
+        for y in 0..HEIGHT { alpha01_row(&mut row, y, flags).unwrap(); }
+    }
+    assert!(alpha01_row(&mut row, HEIGHT, 0).is_err());
+    assert!(alpha01_row(&mut row[..WIDTH-1], 0, 0).is_err());
 }
