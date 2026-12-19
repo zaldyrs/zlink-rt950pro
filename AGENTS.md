@@ -1,5 +1,9 @@
 # Z-Link OS project operating instructions
 
+## A1.1 — Navigation First (2026-12-19, owner approved)
+Supersedes A1 release ordering and satellite deferral only; retain Rust no_std, existing UI, safety, storage, bootloader and independent implementation. P0 recovery/CI remains mandatory. Alpha 01 startup/LCD/watchdog/GPS/USB/guarded BTF; Alpha 02 APRS RX/AX.25/KISS/station list; Alpha 03 original Garmin-style radar/waypoints/breadcrumb/GPX; Alpha 04 satellite TLE/SGP4/pass prediction/Doppler; Alpha 05 VHF/UHF FM RX/TX/VFO/memory; Alpha 06 scan/spectrum; Alpha 07 HF/AM/SSB/USB/LSB/CW RX; Alpha 08 CW/FT8/FT4 DSP; Alpha 09 DMR/YSF lab; v1.0 gate-passed release. APRS requires minimum VHF RX/AFSK before full radio milestone; TX separately gated. Preserve all earlier acceptance criteria by capability, not old alpha number. See [satellite specification](docs/SATELLITE_TRACKING_SPEC.md).
+
+
 Before acting, read canonical main: PROJECT_STATUS.md, docs/ARCHITECTURE_BASELINE.md, ROADMAP.md, DECISIONS.md, docs/REFERENCE_EVIDENCE.md, TEST_HISTORY.md and CHAT_HANDOFF.md. On development branches, retrieve these from main rather than relying on stale branch copies. Check the actual remote HEAD/tree and last green CI. No assumptions that a successful upstream release or a past host check proves hardware capability.
 
 - Preserve verified code, documentation, CI, backup evidence and approved 240x320 UI. **PR #3 at db99a6e is HOLD: only two files in HEAD.** Keep frozen recovery branch at 7b7a167 and create a new working branch when recovering. No force-push, git reset on shared branches, wholesale tree replacement, delete/rewrite history or unreviewed merge. Before pushing, check complete tree and diff for unintended deletions, and protected items.

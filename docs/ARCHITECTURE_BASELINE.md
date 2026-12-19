@@ -1,4 +1,8 @@
 # Z-Link OS architecture baseline A1
+
+## A1.1 — Navigation First (2026-12-19, owner approved)
+Supersedes A1 release ordering and satellite deferral only; retain Rust no_std, existing UI, safety, storage, bootloader and independent implementation. P0 recovery/CI remains mandatory. Alpha 01 startup/LCD/watchdog/GPS/USB/guarded BTF; Alpha 02 APRS RX/AX.25/KISS/station list; Alpha 03 original Garmin-style radar/waypoints/breadcrumb/GPX; Alpha 04 satellite TLE/SGP4/pass prediction/Doppler; Alpha 05 VHF/UHF FM RX/TX/VFO/memory; Alpha 06 scan/spectrum; Alpha 07 HF/AM/SSB/USB/LSB/CW RX; Alpha 08 CW/FT8/FT4 DSP; Alpha 09 DMR/YSF lab; v1.0 gate-passed release. APRS requires minimum VHF RX/AFSK before full radio milestone; TX separately gated. Preserve all earlier acceptance criteria by capability, not old alpha number. See [satellite specification](SATELLITE_TRACKING_SPEC.md).
+
 Recorded 2026-12-19 following owner's direction. Canonical status: [PROJECT_STATUS](../PROJECT_STATUS.md). Baseline is intentionally evolutionary and not a wholesale rewrite.
 
 ## Non-negotiable architecture

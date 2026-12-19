@@ -1,5 +1,9 @@
 # Z-Link OS RT-950 Pro — handoff for ChatGPT
 
+## A1.1 — Navigation First (2026-12-19, owner approved)
+Supersedes A1 release ordering and satellite deferral only; retain Rust no_std, existing UI, safety, storage, bootloader and independent implementation. P0 recovery/CI remains mandatory. Alpha 01 startup/LCD/watchdog/GPS/USB/guarded BTF; Alpha 02 APRS RX/AX.25/KISS/station list; Alpha 03 original Garmin-style radar/waypoints/breadcrumb/GPX; Alpha 04 satellite TLE/SGP4/pass prediction/Doppler; Alpha 05 VHF/UHF FM RX/TX/VFO/memory; Alpha 06 scan/spectrum; Alpha 07 HF/AM/SSB/USB/LSB/CW RX; Alpha 08 CW/FT8/FT4 DSP; Alpha 09 DMR/YSF lab; v1.0 gate-passed release. APRS requires minimum VHF RX/AFSK before full radio milestone; TX separately gated. Preserve all earlier acceptance criteria by capability, not old alpha number. See [satellite specification](docs/SATELLITE_TRACKING_SPEC.md).
+
+
 ## CURRENT — 2026-12-19 (Asia/Jakarta)
 
 Start here: [PROJECT_STATUS.md](PROJECT_STATUS.md) on main, then [Architecture A1](docs/ARCHITECTURE_BASELINE.md), [ROADMAP.md](ROADMAP.md), [Reference evidence](docs/REFERENCE_EVIDENCE.md), [DECISIONS.md](DECISIONS.md) and [AGENTS.md](AGENTS.md). This updated section supersedes conflicting historical status below.
