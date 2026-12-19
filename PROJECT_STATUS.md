@@ -56,6 +56,8 @@ The owner subsequently ran that archive-only check against one manifest-bound 4 
 
 [Ghidra P2 static-analysis worksheet](docs/GHIDRA_P2_WORKSHEET.md) is prepared under D-030. It bounds offline analysis to package/write/reader/protected-storage/reset questions and requires redacted, independently reviewed conclusions. It cannot create a valid package, bypass a check, access the radio, or close a physical gate.
 
+G-01 is currently BLOCKED in Cloud: no bootloader/updater binary, BTF/FFW, or private recovery export is mounted. The owner must complete the worksheet locally against a lawfully held static input and return only its redacted conclusion; do not upload the binary or decompilation.
+
 ## Immediate next work (in order)
 1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.
 2. P2A: Preserve the failed pair unchanged. Rerun only with an owner-identified, evidence-backed duplicate-snapshot pair; do not try arbitrary pairings. Its false historical/physical/authorization fields remain mandatory.

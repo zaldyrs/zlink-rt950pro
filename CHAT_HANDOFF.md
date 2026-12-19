@@ -45,6 +45,8 @@ The owner requested preparation of a future physical P2B evidence track. D-029 a
 
 The owner also requested a bounded offline Ghidra track. D-030 and [GHIDRA_P2_WORKSHEET.md](docs/GHIDRA_P2_WORKSHEET.md) limit it to static, redacted evidence about package/write/reader/protected-storage/reset paths in lawfully held files. It forbids patching, bypasses, secret extraction, image generation, source import, device access, and any physical-gate claim.
 
+G-01 cannot run in Cloud: no bootloader/updater binary, BTF/FFW, or private recovery export is mounted. The owner must perform the static analysis locally and return only the worksheet's redacted conclusion; no binary, archive, path, hash, decompilation, or Ghidra database may be uploaded.
+
 The same Cloud image passes all 13 tools tests. Its full experiment discovery is clean: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). Artifact-dependent tests skip only when the required local ELF is absent; hosted CI builds it before executing them, so its ARM coverage remains required.
 
 ### Original logo gate
