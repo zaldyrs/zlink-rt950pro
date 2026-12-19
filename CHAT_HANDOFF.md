@@ -1,5 +1,17 @@
 # Z-Link OS RT-950 Pro — handoff for ChatGPT
 
+## CURRENT — 2026-12-19 (Asia/Jakarta)
+
+Start here: [PROJECT_STATUS.md](PROJECT_STATUS.md) on main, then [Architecture A1](docs/ARCHITECTURE_BASELINE.md), [ROADMAP.md](ROADMAP.md), [Reference evidence](docs/REFERENCE_EVIDENCE.md), [DECISIONS.md](DECISIONS.md) and [AGENTS.md](AGENTS.md). This updated section supersedes conflicting historical status below.
+
+**Do not merge PR #3 or use its two-file HEAD.** The frozen intact independent recovery branch is recovery/independent-alpha01-20261219 @ 7b7a167d5e4ebf05d6815a4fa69e4c500e0fa62b, CI 49024888987 green. The later complete candidate-review commit 065cd30 failed at invalid source_commit; selectively review fix, do not weaken guardrails. Create a work branch from green anchor, do not rewrite refs or rebuild verified parts. Full prior handoff lives at [pinned recovery source](https://github.com/zaldyrs/zlink-rt950pro/blob/7b7a167d5e4ebf05d6815a4fa69e4c500e0fa62b/CHATGPT_CONTINUATION_LATEST.md).
+
+Continue independent RX-first Rust firmware and existing Web Manager + local Console. Use JKI757/Hertzz58/Nicsure documented working evidence, Ferrite reference only (do not merge), BARA behavior, open specs. No deep RE unless a documented blocker requires it. Keep current architecture stable; owner approves material changes via ADR. Update canonical status, evidence, design and roadmap in GitHub each cycle. Guarded BTF is offline-only; physical startup NOT TESTED, flash BLOCKED, no device action or TX. Historical COM15 UID match, backup consistency and replay already recorded; don't repeat offline. Current hardware session must be revalidated only when needed.
+
+---
+
+## Historical handoff — 5 December 2026
+
 Status snapshot: 5 December 2026. Project code was at commit `669efe4` when
 this handoff was written; later commits may exist. Check the repository before
 making claims about current state.

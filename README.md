@@ -1,5 +1,8 @@
 # Z-Link OS for RT-950 Pro
 
+> **Current development record (19 Dec 2026):** Read [Project status](PROJECT_STATUS.md), [Architecture A1](docs/ARCHITECTURE_BASELINE.md), [Roadmap](ROADMAP.md), [Reference evidence](docs/REFERENCE_EVIDENCE.md) and [Chat handoff](CHAT_HANDOFF.md) before work. The independent branch HEAD is incomplete; do not merge PR #3. Frozen complete CI-green recovery anchor: [recovery/independent-alpha01-20261219](https://github.com/zaldyrs/zlink-rt950pro/tree/recovery/independent-alpha01-20261219). Guarded offline BTF exists historically, but no valid installable independent firmware; physical startup NOT TESTED. The description below reflects the older main prototype.
+
+
 Z-Link OS is an **independent, non-flashing early-stage project** for exploring a
 future RT-950 Pro experience. Version `0.6.0-alpha.0` contains a browser
 simulator and a GitHub Pages Web Manager prototype; it does not contain a

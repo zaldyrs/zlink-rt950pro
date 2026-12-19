@@ -54,3 +54,15 @@
 
 Passing simulator tests is not evidence of radio safety, receiver performance,
 transmit behaviour, APRS RF operation, satellite operation or flashing safety.
+
+
+## Cross-branch audit — 2026-12-19
+Inspected existing results (not fresh local or physical tests).
+| Exact source | Run / job | Result / limits |
+|---|---|---|
+| 7b7a167d5e4ebf05d6815a4fa69e4c500e0fa62b | [49024888987](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49024888987), jobs 150794986679 and 150794986410 | PASS; independent boundary, host Rust, ARM build/link, offline BTF export and guarded USB checks, Windows mocked bindings; no physical startup |
+| 065cd30e3684ffd3fde254da2063d4cd87482231 | [49025994680](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49025994680), job 150798505042 and [49025990362](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/49025990362), job 151022762088 | FAIL at Inspect guarded Alpha 01; first log ValueError: invalid source_commit. Prior steps incl Rust/ARM passed but full workflow failed. Windows mocked test job passed. |
+| db99a6ea81eb14489232643d32b94b7ddb9d6b80 | GitHub tree 4ac22769c26565e0e23e722090b12df8410447d6, PR #3 | INCOMPLETE tree (two files only); no complete CI demonstrated for that HEAD |
+| c9bd0bf8b2627660d7e84cf8ce212525ca1a10a7 | [50172086556](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/50172086556), [50172086658](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/50172086658) | PASS metadata, Cargo-deny and Cargo-about; 182/182 declared licences, not release or legal clearance |
+
+Historical operator evidence is preserved at the pinned recovery handoff. Do not report device access, native physical startup, RF measurement or independent rollback as passed. See PROJECT_STATUS.md.
