@@ -23,6 +23,8 @@ P2A owner-local result: the verifier was run against two candidate archives and 
 
 The owner also ran the pinned Ferrite archive-only checksum method against one manifest-bound archive and reported a nonblank-sector PASS; its CRC remains private. This is an individual archive observation, not missing historic P2B evidence, proof of current BARA calibration, a repair for the failed P2A pair, or a reason to install Ferrite. No radio interface was opened.
 
+Under D-029, [the P2B physical qualification plan](P2B_PHYSICAL_QUALIFICATION_PLAN.md) is prepared for a possible future capture-only evidence track. It is not a radio procedure or authorization: BARA remains preserved, and reader loading, firmware installation, recovery, BTF transfer, and TX remain prohibited unless later approved as an exact operation.
+
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 
 Mission: first native Z-Link logo and basic menu on RT-950 Pro. Stable boot, keypad/encoder, power cycle and TX inhibited; recovery readiness mandatory. GPS and all functional APRS/navigation/satellite/radio/DSP features deferred until first boot; menu placeholders permitted. A1.1 Navigation First remains subsequent roadmap.
