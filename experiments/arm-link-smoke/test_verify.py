@@ -5,8 +5,12 @@ import unittest
 from verify_elf import verify
 
 ELF = pathlib.Path(__file__).parent / "target/thumbv7em-none-eabihf/release/zlink-arm-link-smoke"
+REFERENCE_ELF = pathlib.Path(__file__).parent / "target/thumbv7em-none-eabihf/release/zlink-reference-layout"
+REQUIRES_LINK_ELF = "requires generated ARM link-smoke ELF"
+REQUIRES_REFERENCE_ELF = "requires generated ARM reference-layout ELF"
 
 
+@unittest.skipUnless(ELF.is_file(), REQUIRES_LINK_ELF)
 class SyntheticElfTests(unittest.TestCase):
     def setUp(self):
         self.data = ELF.read_bytes()
@@ -35,8 +39,7 @@ class SyntheticElfTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(data)
 
-
-
+@unittest.skipUnless(REFERENCE_ELF.is_file(), REQUIRES_REFERENCE_ELF)
 class ReferenceLayoutTests(unittest.TestCase):
     def setUp(self):
         from verify_reference_layout import ELF, inspect

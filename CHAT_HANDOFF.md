@@ -35,7 +35,7 @@ User report only; no port was opened in this task: Radtel RT-950 Pro running BAR
 
 On 2026-12-19, 33 targeted offline checks passed (13 decoded-envelope, 6 zero-key BTF, 2 guarded-candidate-review, 12 private-recovery); the independent-boundary scan also passed. They confirm a reference application/marker envelope and enforce invalid tags plus `flash_authorized=false`; they do not access BARA or the OEM bootloader. The owner later reported OEM bootloader compatibility verified; without supporting method/log/hash/recovery evidence, that closes no independent safety claim. The existing signed Ferrite v0.9.10 fallback package is retained as historical recovery material. The present Cloud P2 session has no private recovery-material mount, so the existing read-only verifier was not run against the private files. Reference SPI exclusions are calibration `0x00F000–0x00FFFF` and update area `0x300000+`; actual protection and recovery after a non-booting Z-Link application remain unverified physical gates.
 
-The same Cloud image passes all 13 tools tests. Its full experiment discovery has 112 passes, one Windows-only skip and 16 errors that solely require generated ARM ELFs; Cargo, the ARM target and arm-none-eabi-objdump are absent. Use hosted CI for that build-dependent portion; this limitation is not a firmware failure.
+The same Cloud image passes all 13 tools tests. Its full experiment discovery is clean: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). Artifact-dependent tests skip only when the required local ELF is absent; hosted CI builds it before executing them, so its ARM coverage remains required.
 
 ### Original logo gate
 
