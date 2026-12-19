@@ -33,7 +33,9 @@ User report only; no port was opened in this task: Radtel RT-950 Pro running BAR
 
 ### Original logo gate
 
-The current clone, GitHub commit lookup, and public code search cannot recover zlink-boot.png from RX experiment 6350b86. On explicit owner direction, the supplied logo image was faithfully reconstructed and stored as docs/visual-references/zlink-boot.png (1254 x 1254 RGB PNG, SHA-256 e889af29e5637668ec8c06872f5cc28a2934316f63471a6c1d807570181164a6). This is user-directed reconstruction provenance, not a claim of the unavailable original bytes or physical-display validation. Preserve it unchanged; no alternate logo and no LCD conversion is authorized without its own review.
+The current clone, GitHub commit lookup, and public code search cannot recover zlink-boot.png from RX experiment 6350b86. On explicit owner direction, the supplied logo image was faithfully reconstructed and stored as docs/visual-references/zlink-boot.png (1254 x 1254 RGB PNG, SHA-256 e889af29e5637668ec8c06872f5cc28a2934316f63471a6c1d807570181164a6). This is user-directed reconstruction provenance, not a claim of the unavailable original bytes or physical-display validation. Preserve it unchanged; no alternate logo.
+
+The checked offline display reference is docs/visual-references/zlink-boot-240x320.rgb565 (240 x 320 big-endian RGB565, 153,600 B, SHA-256 80108afe0a0cac228b4ddae43e900531ee4ba8e20bd80ccfb0ffa16d49b38f97). Its manifest is docs/visual-references/zlink-boot-240x320.json; `tools/verify_boot_logo.py` verifies both asset hashes and the geometry/format contract. It is host-only evidence, not native firmware/BTF or a panel/radio test. Do not alter Alpha 01's one-frame diagnostic for a menu loop until watchdog, pre-inhibit, panel and recovery P2 gates are closed.
 
 ---
 
