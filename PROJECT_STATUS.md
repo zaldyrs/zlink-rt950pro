@@ -44,6 +44,10 @@ PR #3 warning posted; recovery branch created without resetting original refs. D
 
 The owner ran the D-028 archive-consistency verifier against two candidate archives. It returned `FAIL: archive SPI copies differ`. This fails P2A for that pair only; it does not establish archive corruption, calibration preservation, post-recovery state, external-SPI protection, physical recovery, restore, or flash authorization. Both archives remain untouched and no private values or device interface were retained or accessed.
 
+### Ferrite archive-only calibration rule
+
+Pinned Ferrite v0.9.15 source at `c9bd0bf` verifies an existing `.fbin` manifest's SPI hash and calculates CRC-32 over its 4 KiB calibration slice. An owner may record that result privately as an archive-derived checksum, but it is not the missing historical expected CRC, current BARA evidence, or admissible P2B input. The separate Ferrite reader's source-level read-only behavior does not make bootloader loading non-writing. No private archive, port, or device was accessed in this review.
+
 ## Immediate next work (in order)
 1. P2A: Preserve the failed pair unchanged. Rerun only with an owner-identified, evidence-backed duplicate-snapshot pair; do not try arbitrary pairings. Its false historical/physical/authorization fields remain mandatory. P2B remains blocked until the original report and calibration record permit the existing strict verifier.
 2. P1: Preserve the checked 240 x 320 RGB565 logo evidence and do not alter the guarded Alpha 01 one-frame diagnostic or BTF for logo/menu work. Refresh [reference register](docs/REFERENCE_EVIDENCE.md) only for unresolved startup facts.

@@ -61,6 +61,12 @@ be restored. It does not produce a backup, connect to hardware or modify the
 files. No calibration capture was supplied or tested; automated tests use
 synthetic bytes only. A real capture must remain local and private.
 
+## Pinned Ferrite archive check — archival only
+
+The quarantined [Ferrite v0.9.15 source at c9bd0bf](https://github.com/zaldyrs/zlink-rt950pro/blob/c9bd0bf8b2627660d7e84cf8ce212525ca1a10a7/firmware/tools/flash.py#L165-L207) defines a read-only check for an existing `.fbin`: it validates `manifest.json`'s SPI SHA-256, rejects a blank sector, and computes CRC-32 over `spi.bin[0x00F000:0x010000]`. This is the source-backed method for an owner to record an **archive-derived** calibration checksum privately, without opening a serial port, extracting a file, or touching the radio.
+
+It is not a replacement for the missing historic expected CRC, and must not be fed back into the strict P2B verifier as newly manufactured evidence. It says neither that the archived snapshot is current BARA state nor that it is authentic, restorable, or calibration-preserving. Ferrite's separate reader image can read that address, but reaching it requires bootloader loading; its source-level read-only behavior does not prove loading the image is non-writing. No private archive was processed in this source review.
+
 Firmware installation remains blocked until calibration preservation, target
 compatibility and recovery are adequately established, an actual Z-Link image
 is built and tested, and the user authorizes that installation.

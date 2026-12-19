@@ -37,6 +37,8 @@ On 2026-12-19, 33 targeted offline checks passed (13 decoded-envelope, 6 zero-ke
 
 The owner then ran the D-028 verifier against two candidate archives. It returned `FAIL: archive SPI copies differ`; P2A is failed for that pair only. Both archives remain untouched, and this says nothing about corruption or any physical/calibration/recovery gate. Do not try arbitrary pairings.
 
+Pinned Ferrite v0.9.15 source at `c9bd0bf` shows a private, archive-only checksum method: validate an existing `.fbin` manifest's SPI hash, then CRC-32 its 4 KiB `0x00F000–0x00FFFF` slice. That can record an archive-derived checksum locally, but cannot reconstruct P2B's missing historic expected CRC, prove current BARA state, or close a physical gate. Ferrite's reader source permits an SPI read only after bootloader loading, which remains a separate non-writing safety question. No private archive or device was accessed in this review.
+
 The same Cloud image passes all 13 tools tests. Its full experiment discovery is clean: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). Artifact-dependent tests skip only when the required local ELF is absent; hosted CI builds it before executing them, so its ARM coverage remains required.
 
 ### Original logo gate
