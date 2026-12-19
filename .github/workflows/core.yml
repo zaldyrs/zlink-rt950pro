@@ -29,6 +29,7 @@ jobs:
       - run: cargo build --manifest-path experiments/arm-link-smoke/Cargo.toml --release --locked --offline --target thumbv7em-none-eabihf
       - run: python3 -B experiments/arm-link-smoke/verify_elf.py experiments/arm-link-smoke/target/thumbv7em-none-eabihf/release/zlink-arm-link-smoke
       - run: python3 -B -m unittest discover -s experiments/arm-link-smoke -p 'test_verify.py' 2>&1 | tee "$RUNNER_TEMP/elf-tests.log"
+      - run: python3 -B -m unittest discover -s experiments/arm-link-smoke -p 'test_verify_archive_recovery.py' 2>&1 | tee "$RUNNER_TEMP/archive-recovery-tests.log"
       - run: python3 -B -m unittest discover -s tools -p 'test_qualification_report.py' 2>&1 | tee "$RUNNER_TEMP/report-tests.log"
       - run: python3 -B -c "import sys; sys.path.insert(0, 'experiments/arm-link-smoke'); import verify_reference_layout as v; v.inspect(v.ELF.read_bytes()); print('Native reference ELF layout verified (non-installable)')"
       - name: Record native diagnostic image extent and digest
@@ -80,7 +81,7 @@ jobs:
           grep -E 'bl.*<candidate_cable_observe>' cable-reset.txt
           arm-none-eabi-objdump -d --disassemble=candidate_cable_observe "$elf" >> cable-reset.txt
       - name: Generate machine-readable software qualification
-        run: python3 -B tools/qualification_report.py --rust "$RUNNER_TEMP/rust-tests.log" --python "$RUNNER_TEMP/partial-tests.log" --python "$RUNNER_TEMP/calibration-tests.log" --python "$RUNNER_TEMP/logo-tests.log" --python "$RUNNER_TEMP/elf-tests.log" --python "$RUNNER_TEMP/report-tests.log" --python "$RUNNER_TEMP/alpha-tests.log" --python "$RUNNER_TEMP/cable-tests.log" --sha "$GITHUB_SHA" --output qualification.json
+        run: python3 -B tools/qualification_report.py --rust "$RUNNER_TEMP/rust-tests.log" --python "$RUNNER_TEMP/partial-tests.log" --python "$RUNNER_TEMP/calibration-tests.log" --python "$RUNNER_TEMP/logo-tests.log" --python "$RUNNER_TEMP/elf-tests.log" --python "$RUNNER_TEMP/archive-recovery-tests.log" --python "$RUNNER_TEMP/report-tests.log" --python "$RUNNER_TEMP/alpha-tests.log" --python "$RUNNER_TEMP/cable-tests.log" --sha "$GITHUB_SHA" --output qualification.json
       - run: cat qualification.json
       - uses: actions/upload-artifact@v4
         with:
