@@ -7,6 +7,14 @@ not a flashing guide, package-format implementation, radio test procedure, or
 authorization to use a cable, bootloader, reader, Ferrite, BARA updater, or
 Z-Link image.
 
+## Current G-01 execution blocker
+
+The Cloud workspace has no mounted bootloader/updater binary, BTF/FFW, or
+private recovery export. G-01 is therefore **BLOCKED here**. Do not upload a
+binary, backup, or Ghidra database to GitHub or chat to remove this blocker.
+Run the worksheet locally with a lawfully held static input and return only the
+redacted conclusion below.
+
 ## Non-negotiable boundaries
 
 - Analyse only lawfully held, static files. Never acquire a binary from the
@@ -86,6 +94,28 @@ Independent reviewer:
 An answer is admissible only when it includes a negative conclusion as readily
 as a positive one. For example, `unresolved` is the required result when a
 candidate path cannot be shown free of program/erase/reset behavior.
+
+### G-01 redacted return form
+
+After local analysis, return only this completed form; omit all addresses,
+disassembly, hashes, paths, strings, function names, package bytes, and tool
+screenshots:
+
+```text
+G-01 input role: bootloader / updater / package parser / unknown
+Provenance and analysis right checked: yes / no
+Architecture/base justified: yes / no
+Parser-to-write-capable path observed: yes / no / unresolved
+Validation-condition categories observed: length / target-model / integrity / other / none / unresolved
+Conclusion: write-capable / no static path found / unresolved
+Confidence: high / medium / low
+Independent reviewer: yes / no
+What this does NOT prove: [plain-language limitation]
+```
+
+`write-capable` or `unresolved` disqualifies that input from any future
+capture-only method. `no static path found` is not physical approval and must
+be independently reviewed.
 
 ## Review rules
 
