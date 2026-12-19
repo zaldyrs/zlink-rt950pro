@@ -31,6 +31,10 @@ codex/first-boot-sprint at 2fc95a6cb6f58ec6c5f0c1099f1cf07bd49ca73f was created 
 
 User report only; no port was opened in this task: Radtel RT-950 Pro running BARA v2.0.0, reported build date 2026-12-03, CH340 previously COM12. Existing SPI/calibration backups remain private. Preserve BARA until the Z-Link candidate, OEM bootloader compatibility, external-SPI protection and recovery procedure are validated. Do not flash, transmit or repeat completed hardware analysis.
 
+### Bootloader/storage preflight — offline only
+
+On 2026-12-19, 33 targeted offline checks passed (13 decoded-envelope, 6 zero-key BTF, 2 guarded-candidate-review, 12 private-recovery); the independent-boundary scan also passed. They confirm a reference application/marker envelope and enforce invalid tags plus `flash_authorized=false`; they do not access BARA or the OEM bootloader. The existing signed Ferrite v0.9.10 fallback package is retained as historical recovery material, not compatibility evidence for installed BARA. Reference SPI exclusions are calibration `0x00F000–0x00FFFF` and update area `0x300000+`; actual protection, bootloader acceptance and recovery after a non-booting Z-Link application are still unverified physical gates.
+
 ### Original logo gate
 
 The current clone, GitHub commit lookup, and public code search cannot recover zlink-boot.png from RX experiment 6350b86. On explicit owner direction, the supplied logo image was faithfully reconstructed and stored as docs/visual-references/zlink-boot.png (1254 x 1254 RGB PNG, SHA-256 e889af29e5637668ec8c06872f5cc28a2934316f63471a6c1d807570181164a6). This is user-directed reconstruction provenance, not a claim of the unavailable original bytes or physical-display validation. Preserve it unchanged; no alternate logo.
