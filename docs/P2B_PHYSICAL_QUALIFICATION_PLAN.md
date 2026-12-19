@@ -54,6 +54,10 @@ payload is described as a reader. They do **not** establish a shared,
 non-writing, current-BARA calibration path. That unresolved gap is the Stage 0
 admission criterion, not a reason to try multiple firmware tools.
 
+The optional [Ghidra P2 static-analysis worksheet](GHIDRA_P2_WORKSHEET.md)
+may reduce uncertainty about candidate write surfaces before Stage 0. It is
+offline-only and cannot turn a static conclusion into capture approval.
+
 ## Stage 0 — offline admission package
 
 Before the radio is touched, the operator must prepare a private package

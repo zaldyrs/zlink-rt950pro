@@ -54,8 +54,10 @@ The owner subsequently ran that archive-only check against one manifest-bound 4 
 
 [P2B physical qualification plan](docs/P2B_PHYSICAL_QUALIFICATION_PLAN.md) is prepared under D-029. It defines only the admission, monitoring, abort, private-evidence, and review conditions for a possible future capture-only session. It explicitly excludes radio operation until a later exact-operation authorization and cannot release historic P2B, install Ferrite/Z-Link, load a reader, run recovery, or permit TX.
 
+[Ghidra P2 static-analysis worksheet](docs/GHIDRA_P2_WORKSHEET.md) is prepared under D-030. It bounds offline analysis to package/write/reader/protected-storage/reset questions and requires redacted, independently reviewed conclusions. It cannot create a valid package, bypass a check, access the radio, or close a physical gate.
+
 ## Immediate next work (in order)
-1. P2B: Complete the offline admission package and obtain the missing bench controls for the prepared physical qualification plan. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.
+1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.
 2. P2A: Preserve the failed pair unchanged. Rerun only with an owner-identified, evidence-backed duplicate-snapshot pair; do not try arbitrary pairings. Its false historical/physical/authorization fields remain mandatory.
 3. P1: Preserve the checked 240 x 320 RGB565 logo evidence and do not alter the guarded Alpha 01 one-frame diagnostic or BTF for logo/menu work. Refresh [reference register](docs/REFERENCE_EVIDENCE.md) only for unresolved startup facts.
 4. P2: Close pre-installation gate evidence (handoff/clock/watchdog, stack/fault, RF inhibit timing, protected map, monitored bench and recovery); bring-up plan and package review only. User has cable/limited bench; lack of necessary monitoring is a blocker, not permission to infer safety.
