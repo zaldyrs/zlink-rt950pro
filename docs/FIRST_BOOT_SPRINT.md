@@ -2,9 +2,9 @@
 
 ## P0 recovery checkpoint — 2026-12-19
 
-- Working branch: codex/first-boot-sprint from recovery anchor 7b7a167d5e4ebf05d6815a4fa69e4c500e0fa62b; candidate-review fix cba8654d8c409b2443c59b196b3568991785c6bd, validated head cdd141ee78e27536625cc2c279688fb65de353b4.
+- Working branch: codex/first-boot-sprint from recovery anchor 7b7a167d5e4ebf05d6815a4fa69e4c500e0fa62b; candidate-review fix cba8654d8c409b2443c59b196b3568991785c6bd, raw-anchor clarification cdd141ee78e27536625cc2c279688fb65de353b4, and checked offline-logo evidence at 2fc95a6cb6f58ec6c5f0c1099f1cf07bd49ca73f.
 - Scope: the existing guarded-review workflow, manifest reviewer and focused tests only. The reviewer now accepts a valid 40/64-character lowercase digest and requires all three existing unresolved whole-path entries. Invalid model tags, offline_only=true, flash_authorized=false, release=NO-GO, physical_startup=NOT TESTED, and non-installability remain mandatory.
-- Evidence: local focused reviewer tests (2) and independent-boundary scan passed. Hosted [CI 50475434947](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/50475434947) passed the complete core and Windows mocked-binding jobs at cdd141e. Qualification-report artifact is 48,578 B with sha256 360e30075dcfd823b594467579403e761e9c8f46a99f62d4b535efdbd16807e6. This Cloud image still lacks cargo, Rust target and arm-none-eabi-objdump; no local ARM/ELF build was claimed.
+- Evidence: local focused reviewer tests (2), offline-logo verifier tests (2), source/converted digest equality, and independent-boundary scan passed. Hosted [CI 50478583872](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/50478583872) passed the complete core and Windows mocked-binding jobs at 2fc95a6, including the checked offline RGB565 logo verifier. Qualification-report artifact is 48,580 B with GitHub artifact digest sha256:5354b591c63291f9b5da284136ececbf7c0a8a53a06a7f583496940456d15c74. This Cloud image still lacks cargo, Rust target and arm-none-eabi-objdump; no local ARM/ELF build was claimed.
 - Physical device report, not re-probed here: RT-950 Pro, BARA v2.0.0, reported build date 2026-12-03; CH340 previously COM12. Preserve BARA and private SPI/calibration backups. OEM bootloader compatibility, external-SPI protection, exact recovery procedure and all first-flash gates remain open.
 
 ## Original logo preservation gate

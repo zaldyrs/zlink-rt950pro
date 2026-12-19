@@ -25,7 +25,7 @@ Continue independent RX-first Rust firmware and existing Web Manager + local Con
 
 ### P0 recovery checkpoint — 2026-12-19
 
-codex/first-boot-sprint at cdd141ee78e27536625cc2c279688fb65de353b4 was created from the frozen 7b7a167 anchor. Its functional fix is cba8654: the SHA regex had double-escaped its end anchor, and the reviewer now requires all three already-recorded unresolved whole-path entries, so no safety evidence is hidden. Local focused reviewer tests and the independent-boundary scan pass. Hosted [CI 50475434947](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/50475434947) passed core and Windows mocked bindings; qualification-report is 48,578 B with sha256 360e30075dcfd823b594467579403e761e9c8f46a99f62d4b535efdbd16807e6. The recovery PR remains open for diff review and is not merged.
+codex/first-boot-sprint at 2fc95a6cb6f58ec6c5f0c1099f1cf07bd49ca73f was created from the frozen 7b7a167 anchor. Its functional P0 fix is cba8654: the SHA regex had double-escaped its end anchor, and the reviewer now requires all three already-recorded unresolved whole-path entries, so no safety evidence is hidden. cdd141e documents the raw anchor; 2fc95a6 adds checked host-only RGB565 logo evidence and no native firmware/BTF. Local focused reviewer tests, offline-logo verifier tests and the independent-boundary scan pass. Hosted [CI 50478583872](https://github.com/zaldyrs/zlink-rt950pro/actions/runs/50478583872) passed core and Windows mocked bindings; qualification-report is 48,580 B with GitHub artifact digest sha256:5354b591c63291f9b5da284136ececbf7c0a8a53a06a7f583496940456d15c74. The recovery PR remains open for diff review and is not merged.
 
 ### Current physical device report — preserve BARA
 
