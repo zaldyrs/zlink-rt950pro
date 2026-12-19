@@ -33,7 +33,7 @@ User report only; no port was opened in this task: Radtel RT-950 Pro running BAR
 
 ### Original logo gate
 
-Use only the original zlink-boot.png reported from RX experiment 6350b86. The current clone and remote cannot resolve that commit, so the asset path and SHA-256 are not yet verified. Do not redesign or replace it; recover the original artifact/commit before native LCD-logo integration.
+The current clone, GitHub commit lookup, and public code search cannot recover zlink-boot.png from RX experiment 6350b86. On explicit owner direction, the supplied logo image was faithfully reconstructed and stored as docs/visual-references/zlink-boot.png (1254 x 1254 RGB PNG, SHA-256 e889af29e5637668ec8c06872f5cc28a2934316f63471a6c1d807570181164a6). This is user-directed reconstruction provenance, not a claim of the unavailable original bytes or physical-display validation. Preserve it unchanged; no alternate logo and no LCD conversion is authorized without its own review.
 
 ---
 
