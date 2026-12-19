@@ -41,6 +41,8 @@ Pinned Ferrite v0.9.15 source at `c9bd0bf` shows a private, archive-only checksu
 
 The owner subsequently reported a nonblank-sector PASS from that method on one manifest-bound archive; the CRC remains private. This is not historic P2B evidence, does not repair the failed P2A pair, and is not a reason to install Ferrite. No radio interface was opened.
 
+The owner requested preparation of a future physical P2B evidence track. D-029 and [P2B_PHYSICAL_QUALIFICATION_PLAN.md](docs/P2B_PHYSICAL_QUALIFICATION_PLAN.md) provide a non-executable admission/bench/abort/review plan only. They do not authorize a device connection, reader loading, BARA replacement, recovery, firmware install, or TX, and cannot release historic P2B without the original record or a later ADR/owner decision.
+
 The same Cloud image passes all 13 tools tests. Its full experiment discovery is clean: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). Artifact-dependent tests skip only when the required local ELF is absent; hosted CI builds it before executing them, so its ARM coverage remains required.
 
 ### Original logo gate
