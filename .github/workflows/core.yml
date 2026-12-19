@@ -57,7 +57,9 @@ jobs:
           cargo build --manifest-path "$dir/Cargo.toml" --bin zlink-reference-layout --release --locked --offline --target thumbv7em-none-eabihf --features alpha01 --target-dir target/alpha01
           elf=target/alpha01/thumbv7em-none-eabihf/release/zlink-reference-layout
           python3 -B -m unittest discover -s "$dir" -p 'test_alpha01.py' 2>&1 | tee "$RUNNER_TEMP/alpha-tests.log"
+          python3 -B -m unittest discover -s "$dir" -p 'test_candidate_review.py' 2>&1 | tee -a "$RUNNER_TEMP/alpha-tests.log"
           python3 -B "$dir/alpha01.py" "$elf" "$GITHUB_SHA" | tee alpha01.json
+          python3 -B "$dir/candidate_review.py" alpha01.json --output alpha01-candidate-review.json
           # Capture every linked callee for offline stack review, including compiler builtins.
           arm-none-eabi-objdump -d -j .text "$elf" > alpha01-disassembly.txt
       - name: Check isolated cable observer without exporting firmware
@@ -86,6 +88,7 @@ jobs:
             diagnostic-stack-evidence.json
             native-diagnostic-evidence.json
             alpha01.json
+            alpha01-candidate-review.json
             alpha01-disassembly.txt
             cable-evidence.json
             cable-reset.txt
