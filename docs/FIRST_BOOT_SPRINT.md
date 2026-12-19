@@ -25,6 +25,8 @@ The owner also ran the pinned Ferrite archive-only checksum method against one m
 
 Under D-029, [the P2B physical qualification plan](P2B_PHYSICAL_QUALIFICATION_PLAN.md) is prepared for a possible future capture-only evidence track. It is not a radio procedure or authorization: BARA remains preserved, and reader loading, firmware installation, recovery, BTF transfer, and TX remain prohibited unless later approved as an exact operation.
 
+Under D-030, [the Ghidra P2 worksheet](GHIDRA_P2_WORKSHEET.md) is prepared for offline, redacted evidence only. It may resolve documented package/write/reader/protected-storage/reset questions, but it cannot patch, bypass, generate an image, contact the radio, or release P2.
+
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 
 Mission: first native Z-Link logo and basic menu on RT-950 Pro. Stable boot, keypad/encoder, power cycle and TX inhibited; recovery readiness mandatory. GPS and all functional APRS/navigation/satellite/radio/DSP features deferred until first boot; menu placeholders permitted. A1.1 Navigation First remains subsequent roadmap.
