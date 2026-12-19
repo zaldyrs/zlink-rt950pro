@@ -9,6 +9,7 @@ import json
 import re
 from pathlib import Path
 
+# Raw strings need one backslash for the regex end anchor; two match a literal backslash.
 SHA1 = re.compile(r"[0-9a-f]{40}\Z")
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 REQUIRED_MANUAL_GATES = (
