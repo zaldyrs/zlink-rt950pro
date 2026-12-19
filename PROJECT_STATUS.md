@@ -40,8 +40,12 @@ PR #3 warning posted; recovery branch created without resetting original refs. D
 | UI / console | PROTOTYPE | Existing web-manager + 240x320 approved image; independent live protocol, installer, actual RF/PCM/GPS and display hardware unverified. |
 | Product release | BLOCKED | No valid independent flashable candidate. No physical operation; no TX. Do not replace release gate with percent-complete. |
 
+### P2A owner-local archive result
+
+The owner ran the D-028 archive-consistency verifier against two candidate archives. It returned `FAIL: archive SPI copies differ`. This fails P2A for that pair only; it does not establish archive corruption, calibration preservation, post-recovery state, external-SPI protection, physical recovery, restore, or flash authorization. Both archives remain untouched and no private values or device interface were retained or accessed.
+
 ## Immediate next work (in order)
-1. P2A: Run `experiments/arm-link-smoke/verify_archive_recovery.py` locally against two distinct archive backups and the verified fallback package. Record only its non-secret output; its false historical/physical/authorization fields are mandatory. P2B remains blocked until the original report and calibration record permit the existing strict verifier.
+1. P2A: Preserve the failed pair unchanged. Rerun only with an owner-identified, evidence-backed duplicate-snapshot pair; do not try arbitrary pairings. Its false historical/physical/authorization fields remain mandatory. P2B remains blocked until the original report and calibration record permit the existing strict verifier.
 2. P1: Preserve the checked 240 x 320 RGB565 logo evidence and do not alter the guarded Alpha 01 one-frame diagnostic or BTF for logo/menu work. Refresh [reference register](docs/REFERENCE_EVIDENCE.md) only for unresolved startup facts.
 3. P2: Close pre-installation gate evidence (handoff/clock/watchdog, stack/fault, RF inhibit timing, protected map, monitored bench and recovery); bring-up plan and package review only. User has cable/limited bench; lack of necessary monitoring is a blocker, not permission to infer safety.
 4. P3: After P2, separately review bounded logo/menu integration against the existing UI and its render/watchdog budget; first RX, scan, APRS, navigation and HF features follow roadmap. DSP offline first; DMR/YSF isolated research.
