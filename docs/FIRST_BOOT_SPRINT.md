@@ -98,11 +98,16 @@ Record implementation: `d80b30770cd2bfb323d6bda6ba529325ebbd098a` on
 The owner later located a local Windows desktop-console executable and used
 prepare-only mode with role `unknown`. The controller recorded private local
 identity/checkpoint data and emitted `Headless run prepared`; it did not start
-Ghidra, execute the candidate, access a device, or operate the radio.
-Provenance/analysis-right attestation is still required. The current mapping
-report applies only to an ARM reference candidate, so it must not be run or
-interpreted for this host executable. G-01 awaits an attested, separately
-reviewed host-tool redacted-analysis route; P2 remains BLOCKED.
+Ghidra, execute the candidate, access a device, or operate the radio. The
+owner subsequently attested lawful acquisition, analysis permission, and
+offline-only authorization. The ARM reference mapping report remains
+inapplicable. D-031 now adds a read-only `host` preflight that can establish
+only a low-confidence host-program import result; independent review is
+required before G-01 tags/report. It cannot identify a protocol, access a
+device, or release P2.
+Host-tool preflight implementation:
+`1f165299698ea0d6591c28781f1dc4aa1a259803` on
+`codex/add-host-tool-preflight`.
 Record implementation: `9b5a52ebaf1bcec033de0731d29626f1ad50db21` on
 `codex/record-host-input-preparation`.
 

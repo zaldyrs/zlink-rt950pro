@@ -88,11 +88,15 @@ The public-input availability record is `d80b30770cd2bfb323d6bda6ba529325ebbd098
 The owner later located a local Windows desktop-console executable and prepared
 an import with role `unknown`, without `--execute`. The controller recorded
 private local identity/checkpoint data and did not start Ghidra, execute the
-candidate, access a device, or operate the radio. Provenance/analysis-right
-attestation remains required. The current mapping report only checks an ARM
-reference candidate and is not a host-tool classifier. G-01 awaits an
-attested, separately reviewed host-tool redacted-analysis route; all P2
-physical gates remain BLOCKED.
+candidate, access a device, or operate the radio. The owner subsequently
+attested lawful acquisition, analysis permission, and offline-only
+authorization. The ARM reference mapping report is not a host-tool classifier.
+D-031 now adds a read-only `host` preflight that can establish only a
+low-confidence host-program import result; independent review is required
+before G-01 tags/report. It cannot identify a protocol, touch a device, or
+release P2; all physical gates remain BLOCKED.
+The host-tool preflight implementation is `1f165299698ea0d6591c28781f1dc4aa1a259803` on
+`codex/add-host-tool-preflight`.
 The host-tool preparation record is `9b5a52ebaf1bcec033de0731d29626f1ad50db21` on
 `codex/record-host-input-preparation`.
 

@@ -9,11 +9,13 @@ It automates evidence handling, not reverse-engineering conclusions. Read the
 - `tools/ghidra_research.py`: standard-library controller. It makes a local
   layout/checkpoint database, validates a ZIP manifest in place, and prepares
   or runs Headless without ever echoing a private-path command.
-- `tools/ghidra-scripts/P2RedactedMapping.java` and
-  `tools/ghidra-scripts/P2RedactedG01.java`: read-only scripts. The former
-  classifies the imported ARM candidate mapping against the documented
-  reference; the latter reads only local Ghidra function tags. Neither emits
-  names, addresses, bytes, hashes, strings, disassembly, or decompiler output.
+- `tools/ghidra-scripts/P2RedactedMapping.java`,
+  `tools/ghidra-scripts/P2RedactedHostTool.java`, and
+  `tools/ghidra-scripts/P2RedactedG01.java`: read-only scripts. The first
+  classifies an imported ARM candidate against the documented reference; the
+  second performs a bounded host-tool import preflight; the third reads only
+  local Ghidra function tags. None emits names, addresses, bytes, hashes,
+  strings, disassembly, or decompiler output.
 - `RESEARCH_STATUS.md` and `RESEARCH_ROADMAP.md`: current public-safe state
   and sequence. Do not copy local SQLite, logs, project databases, package
   files, or raw results into the repository.
@@ -101,6 +103,31 @@ interpret it for a Windows/macOS/Linux desktop console or other host executable:
 an unresolved ARM result would not classify host package/write behavior. Keep
 such a file at role `unknown` until its provenance/analysis right is attested
 and a bounded host-tool-specific redacted route is reviewed.
+
+### Attested desktop host-tool preflight
+
+For an owner-attested local desktop executable only, use the `host` report with
+role `unknown`. It imports the file into a separate access-controlled Ghidra
+project for static analysis; it does not run the executable, open a device,
+extract a package, or contact the radio. Do not use this route for BTF/FFW,
+recovery, SPI, calibration, or backup material.
+
+```powershell
+py -3 -B .\tools\ghidra_research.py headless `
+  --root $research --ghidra-home $ghidra `
+  --project-location "$research\Projects" --project-name ZLinkP2HostConsole `
+  --mode import --input '<attested-local-desktop-executable>' `
+  --role unknown --report host `
+  --log-file "$research\Logs\host-tool-import.log" --execute
+```
+
+Return only the resulting redacted conclusion and limitation. A
+`host-tool-imported` result establishes only that Ghidra imported a non-ARM
+host program; it does not identify a protocol, package parser, write path, or
+safe device behavior. `host-tool-unresolved` is a blocker—do not retry with a
+different loader or infer an architecture. In either case, do not apply local
+G-01 tags or run the G-01 report until an independent reviewer accepts the
+preflight result and confirms the next bounded static question.
 
 For an existing project/program, use `--mode resume --program-name
 '<local-program-name>'`. Resume uses Ghidra `-noanalysis` and has no overwrite

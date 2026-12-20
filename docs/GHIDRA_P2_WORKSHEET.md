@@ -10,21 +10,22 @@ Z-Link image.
 ## Current G-01 execution blocker
 
 The Cloud workspace has no mounted bootloader/updater binary, BTF/FFW, or
-private recovery export. G-01 is therefore **BLOCKED here**. Owner-local
-read-only inventory also found no `.exe`, `.dll`, `.elf`, or `.axf` in the
-declared Firmware directory or Ferrite ZIP central directory; it extracted
-nothing. Do not upload a binary, backup, or Ghidra database to GitHub or chat
-to remove this blocker, and do not transform a BTF/FFW container to do so. Run
-the worksheet locally only with a lawfully held directly analyzable static
-input or separately documented container format, then return only the redacted
-conclusion below.
+private recovery export, so G-01 remains **BLOCKED here**. Owner-local
+inventory found no direct executable in the originally declared references, but
+the owner has now attested a separate local desktop-console executable for
+offline analysis. It is registered privately as `unknown`; its only authorized
+next action is the redacted `host` import preflight in
+[GHIDRA_AUTOMATION.md](../GHIDRA_AUTOMATION.md). Do not upload a binary,
+backup, or Ghidra database to GitHub or chat, transform a BTF/FFW container, or
+run the ARM mapping report for the desktop host tool.
 
 The local-only controller, read-only report script, and operating procedure are
 at [tools/ghidra_research.py](../tools/ghidra_research.py),
+[tools/ghidra-scripts/P2RedactedHostTool.java](../tools/ghidra-scripts/P2RedactedHostTool.java),
 [tools/ghidra-scripts/P2RedactedG01.java](../tools/ghidra-scripts/P2RedactedG01.java),
 and [GHIDRA_AUTOMATION.md](../GHIDRA_AUTOMATION.md). They implement D-031;
-they do not remove this blocker until the owner runs them locally and an
-independent reviewer accepts a redacted conclusion.
+the host preflight does not remove this blocker until an independent reviewer
+accepts its redacted conclusion and the next bounded static question.
 
 ## Non-negotiable boundaries
 
