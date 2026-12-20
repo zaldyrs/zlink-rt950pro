@@ -137,6 +137,17 @@ The public-input availability record is
 `d80b30770cd2bfb323d6bda6ba529325ebbd098a` on
 `codex/record-public-input-availability`.
 
+The owner subsequently located a local Windows desktop-console executable and
+ran the controller's prepare-only import under role `unknown`. It recorded only
+private local identity/checkpoint data and emitted `Headless run prepared`; it
+did not start Ghidra, execute the candidate, open a device interface, or touch
+the radio. Provenance/analysis-right attestation remains absent from this
+workflow. The existing mapping report checks an ARM reference candidate and is
+not applicable to classify a host executable, so do not run it or treat an ARM
+mapping result as a G-01 conclusion. G-01 is now pending that attestation and
+a separately reviewed host-tool redacted-analysis route; all P2 physical gates
+remain BLOCKED.
+
 ## Immediate next work (in order)
 1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.
 2. P2A: Preserve the failed pair unchanged. Rerun only with an owner-identified, evidence-backed duplicate-snapshot pair; do not try arbitrary pairings. Its false historical/physical/authorization fields remain mandatory.

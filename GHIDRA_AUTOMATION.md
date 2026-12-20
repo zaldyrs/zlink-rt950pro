@@ -96,6 +96,11 @@ py -3 -B .\tools\ghidra_research.py headless `
 The mapping output can only be
 `mapping-consistent` or `mapping-unresolved`, with low confidence. It cannot
 validate a bootloader, vector table, actual memory map, or radio behaviour.
+It is specifically an ARM reference-candidate check. Do not execute or
+interpret it for a Windows/macOS/Linux desktop console or other host executable:
+an unresolved ARM result would not classify host package/write behavior. Keep
+such a file at role `unknown` until its provenance/analysis right is attested
+and a bounded host-tool-specific redacted route is reviewed.
 
 For an existing project/program, use `--mode resume --program-name
 '<local-program-name>'`. Resume uses Ghidra `-noanalysis` and has no overwrite

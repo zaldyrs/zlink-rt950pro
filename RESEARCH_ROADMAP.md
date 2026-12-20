@@ -8,7 +8,7 @@ result stops the candidate capture route rather than causing broader analysis.
 |---|---|---|---|
 | R0 | Research boundaries, controller, redacted script, checkpoint design | Prepared | Local tool availability confirmed without opening Ghidra or a device. |
 | R1 | Public-reference package manifest integrity check | PASS, owner-local | A local redacted PASS summary was produced without extraction/publication; `.fbin` and recovery material remain excluded. |
-| R2 | G-01 static path classification | Blocked on directly analyzable input | The permitted BTF reached Ghidra but has no load specification; owner-local and current-repository read-only inventories found no `.exe`/`.dll`/`.elf`/`.axf`, release asset, or BTF-format document. Obtain a lawfully held updater/bootloader executable or separately documented container format; do not extract or guess a payload. |
+| R2 | G-01 static path classification | Host-tool candidate prepared; attestation/review pending | The BTF remains a container blocker. An owner-local Windows desktop executable was registered privately as `unknown` through prepare-only mode; no Ghidra import or runtime occurred. Obtain provenance/analysis-right attestation, then review a host-tool-specific redacted route. Do not run ARM mapping, extract containers, or guess a payload. |
 | R3 | G-02 and G-03 validation/reader boundaries | Not started | Each result is redacted and conflicts are recorded; a possible write/reset/load path is disqualifying. |
 | R4 | G-04 and G-05 storage/reset/watchdog/RF facts | Not started | Reference comparison includes confidence and limits, with no electrical claim. |
 | R5 | G-06 six-source reconciliation | Not started | Existing source matrix is updated only with redaction-safe facts and licence status. |
