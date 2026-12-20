@@ -21,6 +21,9 @@ The Windows batch-safe import correction is
 The BTF container blocker record is
 `5304459802baf0fdddf34ea25acaeebc37e37515` on
 `codex/record-btf-import-blocker`.
+The executable-input blocker record is
+`094bce997d0d9705140764bd1ec0d6705ab6ec36` on
+`codex/record-executable-input-blocker`.
 
 ## Scope and current state
 

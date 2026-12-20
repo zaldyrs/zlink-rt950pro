@@ -123,6 +123,10 @@ or processor/base/offset inference. G-01 and all P2 physical gates remain
 BLOCKED pending a lawfully held updater/bootloader executable or separately
 documented container format.
 
+The executable-input blocker record is
+`094bce997d0d9705140764bd1ec0d6705ab6ec36` on
+`codex/record-executable-input-blocker`.
+
 ## Immediate next work (in order)
 1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.
 2. P2A: Preserve the failed pair unchanged. Rerun only with an owner-identified, evidence-backed duplicate-snapshot pair; do not try arbitrary pairings. Its false historical/physical/authorization fields remain mandatory.

@@ -84,6 +84,8 @@ extraction, loader selection, processor/base/offset inference, package work,
 or physical action. G-01 and all P2 physical gates remain BLOCKED pending a
 lawfully held updater/bootloader executable or separately documented container
 format.
+Record implementation: `094bce997d0d9705140764bd1ec0d6705ab6ec36` on
+`codex/record-executable-input-blocker`.
 
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 

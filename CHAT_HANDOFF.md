@@ -75,6 +75,9 @@ loader, or guessed processor/base/offset work. G-01 and all physical gates
 remain BLOCKED pending a lawfully held updater/bootloader executable or a
 separately documented container format.
 
+The executable-input blocker record is `094bce997d0d9705140764bd1ec0d6705ab6ec36` on
+`codex/record-executable-input-blocker`.
+
 The same Cloud image passes all 13 tools tests. Its full experiment discovery is clean: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). Artifact-dependent tests skip only when the required local ELF is absent; hosted CI builds it before executing them, so its ARM coverage remains required.
 
 ### Original logo gate
