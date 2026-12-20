@@ -100,6 +100,9 @@ path for permitted batch-unsafe inputs; it preserves the original unchanged,
 removes the link after Headless exits, and blocks instead of copying if link
 creation fails. Private recovery/SPI/calibration/backup inputs remain rejected.
 G-01 and all physical gates remain BLOCKED pending one corrected static import.
+The Windows batch-safe import correction is
+`19ad332b1ec186faf83009d9f7b607d30e6dd233` on
+`codex/windows-safe-ghidra-import`.
 
 ## Immediate next work (in order)
 1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.

@@ -61,6 +61,8 @@ The Headless correction is `02a5e83910ffdb6ed9cc8b21520156ce7e515561` on `codex/
 
 The sanitized Windows launcher output then identified parentheses in the permitted BTF filename as the pre-import batch-parser blocker; local project inventory returned no artifact, so there is nothing to resume. The current D-031 correction uses a generated, same-volume hard link with a neutral name only for permitted batch-unsafe inputs, cleans it after Headless stops, and blocks instead of copying if linking fails. Original BTF and private recovery material remain unchanged/excluded. G-01 remains unclassified and physical gates remain blocked.
 
+The batch-safe import correction is `19ad332b1ec186faf83009d9f7b607d30e6dd233` on `codex/windows-safe-ghidra-import`; it changes no firmware or physical gate.
+
 The same Cloud image passes all 13 tools tests. Its full experiment discovery is clean: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). Artifact-dependent tests skip only when the required local ELF is absent; hosted CI builds it before executing them, so its ARM coverage remains required.
 
 ### Original logo gate

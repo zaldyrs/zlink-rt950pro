@@ -14,6 +14,9 @@ The Windows Git-detector correction is
 The Headless logging correction is
 `02a5e83910ffdb6ed9cc8b21520156ce7e515561` on
 `codex/fix-ghidra-headless-logging`.
+The Windows batch-safe import correction is
+`19ad332b1ec186faf83009d9f7b607d30e6dd233` on
+`codex/windows-safe-ghidra-import`.
 
 ## Scope and current state
 
