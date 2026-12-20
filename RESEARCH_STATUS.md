@@ -101,6 +101,11 @@ The executable-input blocker record is
 | G-05 reset/watchdog/early RF | NOT STARTED | Record static limits; do not infer electrical safety. |
 | G-06 six-source comparison | NOT STARTED | Reconcile only redacted conclusions against the existing evidence register. |
 
+The host-tool preflight implementation is
+`1f165299698ea0d6591c28781f1dc4aa1a259803` on
+`codex/add-host-tool-preflight`; it adds only the controller report selection,
+read-only redacted script, tests, and bounded documentation.
+
 ## Local evidence handling
 
 The local checkpoint database stores immutable input identity and run state

@@ -105,6 +105,9 @@ inapplicable. D-031 now adds a read-only `host` preflight that can establish
 only a low-confidence host-program import result; independent review is
 required before G-01 tags/report. It cannot identify a protocol, access a
 device, or release P2.
+Host-tool preflight implementation:
+`1f165299698ea0d6591c28781f1dc4aa1a259803` on
+`codex/add-host-tool-preflight`.
 Record implementation: `9b5a52ebaf1bcec033de0731d29626f1ad50db21` on
 `codex/record-host-input-preparation`.
 

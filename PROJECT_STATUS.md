@@ -149,6 +149,9 @@ now adds a separate read-only `host` import preflight. It can establish only a
 low-confidence host-program import result and requires independent review
 before G-01 tags/report. It cannot execute the candidate, identify a protocol,
 touch a device, or release P2; all physical gates remain BLOCKED.
+The host-tool preflight implementation is
+`1f165299698ea0d6591c28781f1dc4aa1a259803` on
+`codex/add-host-tool-preflight`.
 The host-tool preparation record is
 `9b5a52ebaf1bcec033de0731d29626f1ad50db21` on
 `codex/record-host-input-preparation`.
