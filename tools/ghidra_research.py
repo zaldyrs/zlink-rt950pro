@@ -308,7 +308,12 @@ def build_headless_command(
         if not args.program_name:
             raise ResearchError("--program-name is required for resume mode")
         action = ["-process", args.program_name, "-noanalysis"]
-    script = "P2RedactedG01.java" if args.report == "g01" else "P2RedactedMapping.java"
+    scripts = {
+        "g01": "P2RedactedG01.java",
+        "mapping": "P2RedactedMapping.java",
+        "host": "P2RedactedHostTool.java",
+    }
+    script = scripts[args.report]
     command = [
         str(executable),
         str(args.project_location),
@@ -485,7 +490,7 @@ def parser() -> argparse.ArgumentParser:
     headless.add_argument("--project-location", type=Path, required=True)
     headless.add_argument("--project-name", required=True)
     headless.add_argument("--mode", choices=("import", "resume"), required=True)
-    headless.add_argument("--report", choices=("mapping", "g01"), default="g01")
+    headless.add_argument("--report", choices=("mapping", "g01", "host"), default="g01")
     headless.add_argument("--input", type=Path)
     headless.add_argument("--program-name")
     headless.add_argument("--role", choices=ROLES, required=True)

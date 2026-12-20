@@ -1,11 +1,10 @@
 # Z-Link offline firmware research status
 
-**Status: R0/R1 complete locally; a G-01 host-tool candidate is prepared,
-pending provenance/analysis-right attestation and host-tool scope review.** No
-Ghidra program analysis has run in this repository or Cloud workspace. This is
-the authoritative status for the bounded D-030 research workflow only.
-[PROJECT_STATUS.md](PROJECT_STATUS.md) remains the project-wide authority; the
-current physical gate remains NO-GO.
+**Status: R0/R1 complete locally; an attested G-01 host-tool candidate awaits
+one read-only host-tool import preflight.** No Ghidra program analysis has run
+in this repository or Cloud workspace. This is the authoritative status for the
+bounded D-030 research workflow only. [PROJECT_STATUS.md](PROJECT_STATUS.md)
+remains the project-wide authority; the current physical gate remains NO-GO.
 
 Implementation is pinned at `206f8720abeffb7027892494e5e196e8f481180b` on
 `codex/offline-ghidra-automation`; it adds only the controller, read-only
@@ -83,9 +82,11 @@ The executable-input blocker record is
   Headless import with role `unknown`, without `--execute`. The controller
   recorded its private identity locally and prepared a command only; Ghidra,
   the executable, device interfaces, and radio were not run. The owner has not
-  yet attested to provenance/analysis rights in this workflow. The existing
-  mapping script is an ARM reference-candidate check, so it must not be used to
-  classify a desktop host tool or treated as a failed G-01 conclusion.
+  had not yet attested to provenance/analysis rights when preparation ran. The
+  owner has since attested lawful acquisition, analysis permission, and
+  offline-only authorization. The existing mapping script is an ARM
+  reference-candidate check, so it must not be used to classify a desktop host
+  tool or treated as a failed G-01 conclusion.
   Record: `9b5a52ebaf1bcec033de0731d29626f1ad50db21` on
   `codex/record-host-input-preparation`.
 
@@ -93,7 +94,7 @@ The executable-input blocker record is
 
 | Question | Status | Next admissible action |
 |---|---|---|
-| G-01 package path to write-capable primitive | HOST-TOOL CANDIDATE PREPARED; ATTESTATION/REVIEW PENDING | A local desktop executable is registered privately as `unknown`, but has not been executed or imported. Obtain the owner's provenance/analysis-right attestation, then review a host-tool-specific redacted static-analysis route; do not run the ARM mapping report, extract containers, or guess a target mapping. |
+| G-01 package path to write-capable primitive | HOST-TOOL PREFLIGHT AUTHORIZED; NOT RUN | The owner-attested local desktop executable remains `unknown` and has not been executed or imported. Run only the `host` redacted import preflight, then obtain its redacted outcome and independent review before tagging or G-01. Do not run the ARM mapping report, extract containers, or guess a target mapping. |
 | G-02 validation branches | NOT STARTED | Start only after G-01 has an independently reviewed local conclusion. |
 | G-03 reader path classification | NOT STARTED | Start only after G-01; a write/reset/bootloader-load finding is disqualifying. |
 | G-04 protected-storage references | NOT STARTED | Compare only against reference bounds in `docs/MEMORY_MAP.md`. |
@@ -113,7 +114,7 @@ confidence, limitation, and independent-review status.
 
 - `python3 -B -m py_compile tools/ghidra_research.py tools/test_ghidra_research.py`
   — PASS in Cloud.
-- `python3 -B -m unittest tools/test_ghidra_research.py -v` — PASS, 11 tests.
+- `python3 -B -m unittest tools/test_ghidra_research.py -v` — PASS, 13 tests.
 - Cloud `doctor` — Python/Git PASS; Ghidra Headless BLOCKED because this is not
   the declared Windows research host.
 

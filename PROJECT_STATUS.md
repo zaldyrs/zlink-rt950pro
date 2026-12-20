@@ -141,12 +141,14 @@ The owner subsequently located a local Windows desktop-console executable and
 ran the controller's prepare-only import under role `unknown`. It recorded only
 private local identity/checkpoint data and emitted `Headless run prepared`; it
 did not start Ghidra, execute the candidate, open a device interface, or touch
-the radio. Provenance/analysis-right attestation remains absent from this
-workflow. The existing mapping report checks an ARM reference candidate and is
-not applicable to classify a host executable, so do not run it or treat an ARM
-mapping result as a G-01 conclusion. G-01 is now pending that attestation and
-a separately reviewed host-tool redacted-analysis route; all P2 physical gates
-remain BLOCKED.
+the radio. The owner subsequently attested lawful acquisition, analysis
+permission, and offline-only authorization. The existing mapping report checks
+an ARM reference candidate and is not applicable to classify a host executable,
+so do not run it or treat an ARM mapping result as a G-01 conclusion. D-031
+now adds a separate read-only `host` import preflight. It can establish only a
+low-confidence host-program import result and requires independent review
+before G-01 tags/report. It cannot execute the candidate, identify a protocol,
+touch a device, or release P2; all physical gates remain BLOCKED.
 The host-tool preparation record is
 `9b5a52ebaf1bcec033de0731d29626f1ad50db21` on
 `codex/record-host-input-preparation`.

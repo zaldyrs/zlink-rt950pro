@@ -168,6 +168,46 @@ class ControllerTests(unittest.TestCase):
         self.assertIn("P2RedactedMapping.java", command)
         self.assertNotIn("P2RedactedG01.java", command)
 
+    def test_host_report_uses_redacted_host_script(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            ghidra_home = root / "ghidra"
+            executable = ghidra_home / "support" / "analyzeHeadless"
+            executable.parent.mkdir(parents=True)
+            executable.write_text("placeholder", encoding="utf-8")
+            arguments = argparse.Namespace(
+                ghidra_home=ghidra_home,
+                project_location=root / "Projects",
+                project_name="ZLinkP2HostConsole",
+                mode="resume",
+                report="host",
+                input=None,
+                program_name="ExistingHostProgram",
+                role="unknown",
+                log_file=root / "Logs" / "host.log",
+            )
+            command = research.build_headless_command(arguments, root / "Output" / "result.json")
+        self.assertIn("P2RedactedHostTool.java", command)
+        self.assertNotIn("P2RedactedMapping.java", command)
+        self.assertNotIn("P2RedactedG01.java", command)
+
+    def test_parser_accepts_host_report(self):
+        arguments = research.parser().parse_args(
+            [
+                "headless",
+                "--root", "Research",
+                "--ghidra-home", "Ghidra",
+                "--project-location", "Projects",
+                "--project-name", "ZLinkP2HostConsole",
+                "--mode", "import",
+                "--report", "host",
+                "--input", "console.exe",
+                "--role", "unknown",
+                "--log-file", "Logs/host.log",
+            ]
+        )
+        self.assertEqual(arguments.report, "host")
+
     def test_doctor_accepts_windows_git_executable(self):
         with tempfile.TemporaryDirectory() as temporary:
             ghidra_home = Path(temporary) / "ghidra"
