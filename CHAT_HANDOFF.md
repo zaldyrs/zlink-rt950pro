@@ -53,6 +53,8 @@ The prepared automation is commit `206f8720abeffb7027892494e5e196e8f481180b` on 
 
 Owner-local R0/R1 subsequently reports the research layout/checkpoint database initialized, Ghidra Headless available, and public Ferrite-reference manifest integrity PASS in place. No package extraction/publication, private recovery input, device interface, or radio action occurred. The Windows Git doctor initially false-blocked `git.exe`; the follow-up controller uses Windows-aware `shutil.which` with a regression test. G-01 itself remains unrun; mapping preflight is next.
 
+The Windows detector correction is `9c08e4adcd9e82cc215f5f5375b37d9ae0f3ab21` on `codex/fix-windows-ghidra-doctor`; it makes no firmware or physical-gate change.
+
 The same Cloud image passes all 13 tools tests. Its full experiment discovery is clean: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). Artifact-dependent tests skip only when the required local ELF is absent; hosted CI builds it before executing them, so its ARM coverage remains required.
 
 ### Original logo gate

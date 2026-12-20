@@ -8,6 +8,9 @@ remains the project-wide authority; the current physical gate remains NO-GO.
 Implementation is pinned at `206f8720abeffb7027892494e5e196e8f481180b` on
 `codex/offline-ghidra-automation`; it adds only the controller, read-only
 scripts, tests, and redacted research records listed below.
+The Windows Git-detector correction is
+`9c08e4adcd9e82cc215f5f5375b37d9ae0f3ab21` on
+`codex/fix-windows-ghidra-doctor`.
 
 ## Scope and current state
 

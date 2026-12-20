@@ -78,6 +78,9 @@ radio action occurred. A Windows `git.exe` doctor false negative was identified
 and corrected with a regression test before the next local command. G-01 has
 not run: its local mapping preflight is the next action, and all physical gates
 remain BLOCKED.
+The Windows detector correction is
+`9c08e4adcd9e82cc215f5f5375b37d9ae0f3ab21` on
+`codex/fix-windows-ghidra-doctor`.
 
 ## Immediate next work (in order)
 1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.

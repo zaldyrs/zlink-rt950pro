@@ -47,6 +47,8 @@ check in place. No package was extracted/published, no private recovery input
 was processed, and no device interface or radio action occurred. The initial
 Windows Git doctor false negative is corrected before the next command. G-01
 mapping is next; physical P2 remains BLOCKED.
+Correction implementation: `9c08e4adcd9e82cc215f5f5375b37d9ae0f3ab21` on
+`codex/fix-windows-ghidra-doctor`.
 
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 
