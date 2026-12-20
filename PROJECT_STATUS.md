@@ -82,6 +82,16 @@ The Windows detector correction is
 `9c08e4adcd9e82cc215f5f5375b37d9ae0f3ab21` on
 `codex/fix-windows-ghidra-doctor`.
 
+The first owner-local mapping invocation produced no redacted result and no
+sanitized error signature. This does not classify the BTF or change any gate.
+The Headless runner is being corrected to place its log options before
+post-script arguments and keep Ghidra application/script/launcher logs
+separate. Do not re-import the BTF; after that correction, use local resume
+mode against the existing project. G-01 and all physical gates remain BLOCKED.
+The Headless logging correction is
+`02a5e83910ffdb6ed9cc8b21520156ce7e515561` on
+`codex/fix-ghidra-headless-logging`.
+
 ## Immediate next work (in order)
 1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.
 2. P2A: Preserve the failed pair unchanged. Rerun only with an owner-identified, evidence-backed duplicate-snapshot pair; do not try arbitrary pairings. Its false historical/physical/authorization fields remain mandatory.
