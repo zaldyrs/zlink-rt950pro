@@ -87,6 +87,14 @@ format.
 Record implementation: `094bce997d0d9705140764bd1ec0d6705ab6ec36` on
 `codex/record-executable-input-blocker`.
 
+A further read-only public GitHub inventory found no repository release assets,
+tracked `.exe`/`.dll`/`.elf`/`.axf` on current `main`, or public repository
+code-search result for those extensions or a BTF-format document. Nothing was
+downloaded. It only records current public-repository availability and does not
+release G-01/P2 or rule out a lawful input elsewhere.
+Record implementation: `d80b30770cd2bfb323d6bda6ba529325ebbd098a` on
+`codex/record-public-input-availability`.
+
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 
 Mission: first native Z-Link logo and basic menu on RT-950 Pro. Stable boot, keypad/encoder, power cycle and TX inhibited; recovery readiness mandatory. GPS and all functional APRS/navigation/satellite/radio/DSP features deferred until first boot; menu placeholders permitted. A1.1 Navigation First remains subsequent roadmap.

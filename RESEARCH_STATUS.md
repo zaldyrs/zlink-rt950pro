@@ -71,6 +71,13 @@ The executable-input blocker record is
   analyzable G-01 input is currently available from the declared local
   references; it does not authorize BTF/FFW extraction, loader selection, or
   processor/base inference.
+- A follow-up read-only public GitHub inventory found no release assets, no
+  tracked `.exe`, `.dll`, `.elf`, or `.axf` on `main`, and zero public
+  repository code-search hits for those extensions or a BTF-format document.
+  Nothing was downloaded. This is only a current-repository availability
+  result; it does not establish that no lawful input exists elsewhere.
+  Record: `d80b30770cd2bfb323d6bda6ba529325ebbd098a` on
+  `codex/record-public-input-availability`.
 
 ## Question register
 
