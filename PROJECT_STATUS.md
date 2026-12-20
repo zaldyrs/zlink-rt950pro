@@ -147,6 +147,9 @@ not applicable to classify a host executable, so do not run it or treat an ARM
 mapping result as a G-01 conclusion. G-01 is now pending that attestation and
 a separately reviewed host-tool redacted-analysis route; all P2 physical gates
 remain BLOCKED.
+The host-tool preparation record is
+`9b5a52ebaf1bcec033de0731d29626f1ad50db21` on
+`codex/record-host-input-preparation`.
 
 ## Immediate next work (in order)
 1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.

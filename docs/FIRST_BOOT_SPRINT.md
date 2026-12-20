@@ -103,6 +103,8 @@ Provenance/analysis-right attestation is still required. The current mapping
 report applies only to an ARM reference candidate, so it must not be run or
 interpreted for this host executable. G-01 awaits an attested, separately
 reviewed host-tool redacted-analysis route; P2 remains BLOCKED.
+Record implementation: `9b5a52ebaf1bcec033de0731d29626f1ad50db21` on
+`codex/record-host-input-preparation`.
 
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 

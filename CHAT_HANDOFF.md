@@ -93,6 +93,8 @@ attestation remains required. The current mapping report only checks an ARM
 reference candidate and is not a host-tool classifier. G-01 awaits an
 attested, separately reviewed host-tool redacted-analysis route; all P2
 physical gates remain BLOCKED.
+The host-tool preparation record is `9b5a52ebaf1bcec033de0731d29626f1ad50db21` on
+`codex/record-host-input-preparation`.
 
 The same Cloud image passes all 13 tools tests. Its full experiment discovery is clean: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). Artifact-dependent tests skip only when the required local ELF is absent; hosted CI builds it before executing them, so its ARM coverage remains required.
 

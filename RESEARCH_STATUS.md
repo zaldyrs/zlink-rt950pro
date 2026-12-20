@@ -86,6 +86,8 @@ The executable-input blocker record is
   yet attested to provenance/analysis rights in this workflow. The existing
   mapping script is an ARM reference-candidate check, so it must not be used to
   classify a desktop host tool or treated as a failed G-01 conclusion.
+  Record: `9b5a52ebaf1bcec033de0731d29626f1ad50db21` on
+  `codex/record-host-input-preparation`.
 
 ## Question register
 
