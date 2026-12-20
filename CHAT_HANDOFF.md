@@ -78,6 +78,11 @@ separately documented container format.
 The executable-input blocker record is `094bce997d0d9705140764bd1ec0d6705ab6ec36` on
 `codex/record-executable-input-blocker`.
 
+A further read-only public GitHub inventory found no repository release assets,
+tracked `.exe`/`.dll`/`.elf`/`.axf` on current `main`, or public repository
+code-search result for those extensions or a BTF-format document. Nothing was
+downloaded. This does not rule out a lawful input elsewhere or release G-01/P2.
+
 The same Cloud image passes all 13 tools tests. Its full experiment discovery is clean: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). Artifact-dependent tests skip only when the required local ELF is absent; hosted CI builds it before executing them, so its ARM coverage remains required.
 
 ### Original logo gate

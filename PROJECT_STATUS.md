@@ -127,6 +127,13 @@ The executable-input blocker record is
 `094bce997d0d9705140764bd1ec0d6705ab6ec36` on
 `codex/record-executable-input-blocker`.
 
+A subsequent read-only public GitHub inventory found no repository release
+assets, tracked `.exe`/`.dll`/`.elf`/`.axf` on current `main`, or public
+repository code-search result for those extensions or a BTF-format document.
+Nothing was downloaded. This establishes only the current public repository's
+unavailability; it does not establish that no lawful input exists elsewhere or
+release G-01/P2.
+
 ## Immediate next work (in order)
 1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.
 2. P2A: Preserve the failed pair unchanged. Rerun only with an owner-identified, evidence-backed duplicate-snapshot pair; do not try arbitrary pairings. Its false historical/physical/authorization fields remain mandatory.
