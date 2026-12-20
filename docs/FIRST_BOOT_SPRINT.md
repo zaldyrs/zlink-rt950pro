@@ -92,6 +92,8 @@ tracked `.exe`/`.dll`/`.elf`/`.axf` on current `main`, or public repository
 code-search result for those extensions or a BTF-format document. Nothing was
 downloaded. It only records current public-repository availability and does not
 release G-01/P2 or rule out a lawful input elsewhere.
+Record implementation: `d80b30770cd2bfb323d6bda6ba529325ebbd098a` on
+`codex/record-public-input-availability`.
 
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 

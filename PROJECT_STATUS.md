@@ -133,6 +133,9 @@ repository code-search result for those extensions or a BTF-format document.
 Nothing was downloaded. This establishes only the current public repository's
 unavailability; it does not establish that no lawful input exists elsewhere or
 release G-01/P2.
+The public-input availability record is
+`d80b30770cd2bfb323d6bda6ba529325ebbd098a` on
+`codex/record-public-input-availability`.
 
 ## Immediate next work (in order)
 1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.

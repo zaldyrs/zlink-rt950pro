@@ -76,6 +76,8 @@ The executable-input blocker record is
   repository code-search hits for those extensions or a BTF-format document.
   Nothing was downloaded. This is only a current-repository availability
   result; it does not establish that no lawful input exists elsewhere.
+  Record: `d80b30770cd2bfb323d6bda6ba529325ebbd098a` on
+  `codex/record-public-input-availability`.
 
 ## Question register
 
