@@ -55,6 +55,8 @@ error signature. The bounded runner correction now separates application,
 script, and launcher logs and fixes Headless argument order. Do not re-import
 the BTF; continue only with resume mode after the correction is merged. This is
 an offline tooling blocker, not a BTF, bootloader, recovery, or physical result.
+Correction implementation: `02a5e83910ffdb6ed9cc8b21520156ce7e515561` on
+`codex/fix-ghidra-headless-logging`.
 
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 

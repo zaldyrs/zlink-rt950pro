@@ -88,6 +88,9 @@ The Headless runner is being corrected to place its log options before
 post-script arguments and keep Ghidra application/script/launcher logs
 separate. Do not re-import the BTF; after that correction, use local resume
 mode against the existing project. G-01 and all physical gates remain BLOCKED.
+The Headless logging correction is
+`02a5e83910ffdb6ed9cc8b21520156ce7e515561` on
+`codex/fix-ghidra-headless-logging`.
 
 ## Immediate next work (in order)
 1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.

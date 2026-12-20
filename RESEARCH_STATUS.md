@@ -11,6 +11,9 @@ scripts, tests, and redacted research records listed below.
 The Windows Git-detector correction is
 `9c08e4adcd9e82cc215f5f5375b37d9ae0f3ab21` on
 `codex/fix-windows-ghidra-doctor`.
+The Headless logging correction is
+`02a5e83910ffdb6ed9cc8b21520156ce7e515561` on
+`codex/fix-ghidra-headless-logging`.
 
 ## Scope and current state
 
