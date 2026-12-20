@@ -108,6 +108,44 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(research.sibling_log_path(log_file, "script").name, "mapping.script.log")
         self.assertEqual(research.sibling_log_path(log_file, "launcher").name, "mapping.launcher.log")
 
+    def test_windows_batch_unsafe_import_uses_generated_hard_link(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "ferrite-reader (2).btf"
+            source.write_bytes(b"static input")
+            with patch.object(research.os, "name", "nt"):
+                self.assertTrue(research.requires_windows_batch_staging(source))
+            staged = research.stage_import_hard_link(source, root, "run-id")
+            self.assertEqual(staged.name, "run-id-input.btf")
+            self.assertEqual(staged.read_bytes(), b"static input")
+            self.assertEqual(source.read_bytes(), b"static input")
+            staged.unlink()
+
+    def test_staged_import_path_replaces_unsafe_original_in_command(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            ghidra_home = root / "ghidra"
+            executable = ghidra_home / "support" / "analyzeHeadless"
+            executable.parent.mkdir(parents=True)
+            executable.write_text("placeholder", encoding="utf-8")
+            original = root / "ferrite-reader (2).btf"
+            staged = root / "Output" / "staging" / "run-id-input.btf"
+            arguments = argparse.Namespace(
+                ghidra_home=ghidra_home,
+                project_location=root / "Projects",
+                project_name="ZLinkP2",
+                mode="import",
+                report="mapping",
+                input=original,
+                program_name=None,
+                role="reader",
+                log_file=root / "Logs" / "run.log",
+            )
+            command = research.build_headless_command(arguments, root / "Output" / "result.json", staged)
+        import_index = command.index("-import")
+        self.assertEqual(command[import_index + 1], str(staged))
+        self.assertNotIn(str(original), command)
+
     def test_mapping_report_uses_redacted_mapping_script(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

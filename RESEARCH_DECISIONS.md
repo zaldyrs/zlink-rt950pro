@@ -13,6 +13,7 @@ ADRs.
 | RD-05 | Preserve Ghidra projects and resume them without reanalysis or overwrite. | Accepted | The immutable input is never altered; local project state remains access-controlled. |
 | RD-06 | Use `shutil.which` for the controller's Git availability check. | Accepted | Windows resolves `git.exe` through `PATHEXT`; an extensionless-only lookup caused a false BLOCKED result despite Git being usable. A regression test covers this case. |
 | RD-07 | Keep Headless application, script, and launcher logs separate; place Headless log options before post-script arguments. | Accepted | This prevents the launcher and Ghidra from sharing a Windows log handle and prevents global options being treated as script arguments. The controller reports only non-sensitive exit/log-presence diagnostics. |
+| RD-08 | Stage a permitted Windows batch-unsafe import as a generated same-volume hard link with a neutral filename. | Accepted | The BTF filename's parentheses caused the Ghidra batch launcher to terminate before import. The hard link is not a copy, the original remains unchanged, private recovery inputs remain rejected, and the generated link is removed after the Headless process ends. A failed hard-link creation blocks the run rather than copying the input. |
 
 The corresponding project ADR is D-031. Any change to the target architecture,
 memory map, storage policy, package policy, safety gate, or physical procedure

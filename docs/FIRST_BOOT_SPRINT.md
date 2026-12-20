@@ -58,6 +58,15 @@ an offline tooling blocker, not a BTF, bootloader, recovery, or physical result.
 Correction implementation: `02a5e83910ffdb6ed9cc8b21520156ce7e515561` on
 `codex/fix-ghidra-headless-logging`.
 
+Sanitized launcher output identified Windows batch parsing of parentheses in the
+permitted BTF filename as the pre-import blocker; project inventory confirmed
+no project was created. The next correction stages only this permitted input as
+a generated same-volume hard link with a neutral filename, removes it after the
+offline run, and blocks rather than copying on an error. Private recovery data
+remains excluded. G-01 is still not a static or physical conclusion.
+Correction implementation: `19ad332b1ec186faf83009d9f7b607d30e6dd233` on
+`codex/windows-safe-ghidra-import`.
+
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 
 Mission: first native Z-Link logo and basic menu on RT-950 Pro. Stable boot, keypad/encoder, power cycle and TX inhibited; recovery readiness mandatory. GPS and all functional APRS/navigation/satellite/radio/DSP features deferred until first boot; menu placeholders permitted. A1.1 Navigation First remains subsequent roadmap.

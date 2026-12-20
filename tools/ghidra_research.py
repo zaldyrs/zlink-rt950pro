@@ -14,6 +14,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import shutil
 import sqlite3
@@ -275,14 +276,34 @@ def sibling_log_path(log_file: Path, label: str) -> Path:
     return log_file.with_name(f"{log_file.stem}.{label}{suffix}")
 
 
-def build_headless_command(args: argparse.Namespace, output: Path) -> list[str]:
+def requires_windows_batch_staging(path: Path) -> bool:
+    """Ghidra's Windows batch launcher cannot safely expand these characters."""
+    return os.name == "nt" and any(character in path.name for character in "()&|<>^%!")
+
+
+def stage_import_hard_link(source: Path, root: Path, run_id: str) -> Path:
+    """Create a same-volume, generated hard link without changing the input."""
+    staging = root / "Output" / "staging"
+    staging.mkdir(parents=True, exist_ok=True)
+    suffix = source.suffix.lower() or ".bin"
+    staged = staging / f"{run_id}-input{suffix}"
+    try:
+        os.link(source, staged)
+    except OSError as exc:
+        raise ResearchError("could not create the required local staging hard link") from exc
+    return staged
+
+
+def build_headless_command(
+    args: argparse.Namespace, output: Path, import_input: Path | None = None
+) -> list[str]:
     executable = headless_executable(args.ghidra_home)
     script_path = Path(__file__).resolve().parent / "ghidra-scripts"
     if args.mode == "import":
         if not args.input:
             raise ResearchError("--input is required for import mode")
         ensure_local_input_is_allowed(args.input)
-        action = ["-import", str(args.input)]
+        action = ["-import", str(import_input or args.input)]
     else:
         if not args.program_name:
             raise ResearchError("--program-name is required for resume mode")
@@ -360,6 +381,7 @@ def command_headless(args: argparse.Namespace) -> int:
     args.log_file.parent.mkdir(parents=True, exist_ok=True)
     script_log = sibling_log_path(args.log_file, "script")
     launcher_log = sibling_log_path(args.log_file, "launcher")
+    staged_input: Path | None = None
     with connect_database(database) as connection:
         run_id = start_run(
             connection,
@@ -373,13 +395,20 @@ def command_headless(args: argparse.Namespace) -> int:
                 input_id = register_input(connection, args.input, args.role)
                 checkpoint(connection, run_id, "input_registered", "complete", {"input_id": input_id})
             output = args.root / "Output" / "redacted" / f"{run_id}-{args.report}.json"
-            command = build_headless_command(args, output)
+            if args.execute and args.mode == "import" and requires_windows_batch_staging(args.input):
+                staged_input = stage_import_hard_link(args.input, args.root, run_id)
+            command = build_headless_command(args, output, staged_input)
             checkpoint(
                 connection,
                 run_id,
                 "headless_command",
                 "prepared",
-                {"mode": args.mode, "role": args.role, "report": args.report},
+                {
+                    "mode": args.mode,
+                    "role": args.role,
+                    "report": args.report,
+                    "windows_batch_staging": staged_input is not None,
+                },
             )
             if not args.execute:
                 finish_run(connection, run_id, "prepared")
@@ -397,6 +426,7 @@ def command_headless(args: argparse.Namespace) -> int:
                 "application_log_nonempty": args.log_file.is_file() and args.log_file.stat().st_size > 0,
                 "script_log_nonempty": script_log.is_file() and script_log.stat().st_size > 0,
                 "launcher_log_nonempty": launcher_log.is_file() and launcher_log.stat().st_size > 0,
+                "windows_batch_staging": staged_input is not None,
             }
             checkpoint(
                 connection,
@@ -410,6 +440,14 @@ def command_headless(args: argparse.Namespace) -> int:
             checkpoint(connection, run_id, "headless_command", "blocked", {"reason": str(exc)})
             finish_run(connection, run_id, "blocked")
             raise ResearchError(str(exc)) from exc
+        finally:
+            if staged_input is not None:
+                try:
+                    staged_input.unlink()
+                except OSError as exc:
+                    checkpoint(connection, run_id, "staging_cleanup", "blocked", {"reason": str(exc)})
+                    finish_run(connection, run_id, "blocked")
+                    raise ResearchError("could not remove generated local staging hard link") from exc
     if state != "complete":
         raise ResearchError(
             "Ghidra Headless did not produce the redacted result "
