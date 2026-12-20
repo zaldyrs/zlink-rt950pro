@@ -67,6 +67,8 @@ retains its checkpoint database, logs, project state, input identity, and
 redacted report locally. See [RESEARCH_STATUS.md](RESEARCH_STATUS.md) and
 [GHIDRA_AUTOMATION.md](GHIDRA_AUTOMATION.md). This is process preparation only;
 G-01 and all P2 physical gates remain BLOCKED.
+Implementation is `206f8720abeffb7027892494e5e196e8f481180b` on
+`codex/offline-ghidra-automation`; only research tooling/docs/tests changed.
 
 ## Immediate next work (in order)
 1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.

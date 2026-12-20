@@ -37,6 +37,9 @@ package, updater, archive, recovery material, device interface, or radio was
 accessed. The local tool rejects private recovery/SPI/calibration/backup inputs;
 it cannot change the G-01 or P2 physical BLOCKED state until a local conclusion
 is independently reviewed.
+The prepared automation implementation is
+`206f8720abeffb7027892494e5e196e8f481180b` on
+`codex/offline-ghidra-automation`; it changes no firmware or physical gate.
 
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 

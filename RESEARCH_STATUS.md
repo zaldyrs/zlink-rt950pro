@@ -5,6 +5,10 @@ repository or Cloud workspace.**  This is the authoritative status for the
 bounded D-030 research workflow only. [PROJECT_STATUS.md](PROJECT_STATUS.md)
 remains the project-wide authority; the current physical gate remains NO-GO.
 
+Implementation is pinned at `206f8720abeffb7027892494e5e196e8f481180b` on
+`codex/offline-ghidra-automation`; it adds only the controller, read-only
+scripts, tests, and redacted research records listed below.
+
 ## Scope and current state
 
 - Scope is limited to the six questions in

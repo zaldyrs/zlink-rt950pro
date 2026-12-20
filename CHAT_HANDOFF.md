@@ -49,6 +49,8 @@ G-01 cannot run in Cloud: no bootloader/updater binary, BTF/FFW, or private reco
 
 D-031 prepares the bounded local workflow in [GHIDRA_AUTOMATION.md](GHIDRA_AUTOMATION.md): a standard-library controller with a local checkpoint database and read-only candidate-mapping/G-01 report scripts. It rejects private recovery/SPI/calibration/backup inputs and writes only redacted reports. Seven controller regression tests pass in Cloud, but this host has no Ghidra Headless, Windows research project, or lawful analysis input; it produced no static conclusion and changes no P2 gate.
 
+The prepared automation is commit `206f8720abeffb7027892494e5e196e8f481180b` on `codex/offline-ghidra-automation`; the only changed paths are research docs, controller/scripts/tests, their tool note, and Python-cache ignore rules. No firmware code, package, or device state changed.
+
 The same Cloud image passes all 13 tools tests. Its full experiment discovery is clean: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). Artifact-dependent tests skip only when the required local ELF is absent; hosted CI builds it before executing them, so its ARM coverage remains required.
 
 ### Original logo gate
