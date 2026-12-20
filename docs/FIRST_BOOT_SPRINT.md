@@ -76,6 +76,15 @@ format is available. No physical gate changed.
 Record implementation: `5304459802baf0fdddf34ea25acaeebc37e37515` on
 `codex/record-btf-import-blocker`.
 
+The owner then performed a read-only inventory of the declared local Firmware
+directory and Ferrite ZIP central directory. It found no `.exe`, `.dll`,
+`.elf`, or `.axf`, and extracted no archive. This confirms there is no directly
+analyzable G-01 input among those references. It does not permit container
+extraction, loader selection, processor/base/offset inference, package work,
+or physical action. G-01 and all P2 physical gates remain BLOCKED pending a
+lawfully held updater/bootloader executable or separately documented container
+format.
+
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 
 Mission: first native Z-Link logo and basic menu on RT-950 Pro. Stable boot, keypad/encoder, power cycle and TX inhibited; recovery readiness mandatory. GPS and all functional APRS/navigation/satellite/radio/DSP features deferred until first boot; menu placeholders permitted. A1.1 Navigation First remains subsequent roadmap.
