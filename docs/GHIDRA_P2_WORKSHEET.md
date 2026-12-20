@@ -15,6 +15,13 @@ binary, backup, or Ghidra database to GitHub or chat to remove this blocker.
 Run the worksheet locally with a lawfully held static input and return only the
 redacted conclusion below.
 
+The local-only controller, read-only report script, and operating procedure are
+at [tools/ghidra_research.py](../tools/ghidra_research.py),
+[tools/ghidra-scripts/P2RedactedG01.java](../tools/ghidra-scripts/P2RedactedG01.java),
+and [GHIDRA_AUTOMATION.md](../GHIDRA_AUTOMATION.md). They implement D-031;
+they do not remove this blocker until the owner runs them locally and an
+independent reviewer accepts a redacted conclusion.
+
 ## Non-negotiable boundaries
 
 - Analyse only lawfully held, static files. Never acquire a binary from the

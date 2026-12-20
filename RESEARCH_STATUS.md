@@ -1,0 +1,59 @@
+# Z-Link offline firmware research status
+
+**Status: automation prepared; no local firmware analysis has run in this
+repository or Cloud workspace.**  This is the authoritative status for the
+bounded D-030 research workflow only. [PROJECT_STATUS.md](PROJECT_STATUS.md)
+remains the project-wide authority; the current physical gate remains NO-GO.
+
+Implementation is pinned at `206f8720abeffb7027892494e5e196e8f481180b` on
+`codex/offline-ghidra-automation`; it adds only the controller, read-only
+scripts, tests, and redacted research records listed below.
+
+## Scope and current state
+
+- Scope is limited to the six questions in
+  [GHIDRA_P2_WORKSHEET.md](docs/GHIDRA_P2_WORKSHEET.md). It is static and
+  offline: no radio, serial port, flashing, package construction, validation
+  bypass, signing-material work, or proprietary-source import.
+- The local controller and its read-only Ghidra scripts are prepared at
+  [tools/ghidra_research.py](tools/ghidra_research.py) and
+  [tools/ghidra-scripts/](tools/ghidra-scripts/).
+  Their procedure is [GHIDRA_AUTOMATION.md](GHIDRA_AUTOMATION.md).
+- The controller refuses `.fbin`, raw SPI, calibration, and backup-labelled
+  inputs before automated processing. It never extracts an archive, sends data
+  anywhere, or prints a Ghidra command that could disclose a local path.
+- Cloud verification found Python and Git but no Ghidra Headless executable,
+  research project, legally held package/updater input, or private recovery
+  mount. This is an environment limitation, not evidence about the Windows
+  research host named by the owner.
+
+## Question register
+
+| Question | Status | Next admissible action |
+|---|---|---|
+| G-01 package path to write-capable primitive | BLOCKED | Run the controller locally on a lawfully held static updater/reader/parser and return only its redacted JSON/form conclusion. |
+| G-02 validation branches | NOT STARTED | Start only after G-01 has an independently reviewed local conclusion. |
+| G-03 reader path classification | NOT STARTED | Start only after G-01; a write/reset/bootloader-load finding is disqualifying. |
+| G-04 protected-storage references | NOT STARTED | Compare only against reference bounds in `docs/MEMORY_MAP.md`. |
+| G-05 reset/watchdog/early RF | NOT STARTED | Record static limits; do not infer electrical safety. |
+| G-06 six-source comparison | NOT STARTED | Reconcile only redacted conclusions against the existing evidence register. |
+
+## Local evidence handling
+
+The local checkpoint database stores immutable input identity and run state
+only on the analyst's access-controlled workstation. Keep the project database,
+logs, controller checkpoint database, package, binary, full hash, local path,
+raw strings, decompilation, calibration, and recovery material off GitHub and
+out of chat. A publishable result is the worksheet's redacted conclusion plus
+confidence, limitation, and independent-review status.
+
+## Verification for this automation milestone
+
+- `python3 -B -m py_compile tools/ghidra_research.py tools/test_ghidra_research.py`
+  — PASS in Cloud.
+- `python3 -B -m unittest tools/test_ghidra_research.py -v` — PASS, 7 tests.
+- Cloud `doctor` — Python/Git PASS; Ghidra Headless BLOCKED because this is not
+  the declared Windows research host.
+
+No firmware package, updater, Ghidra database, decompiler output, recovery
+backup, radio interface, or physical device was accessed for this milestone.

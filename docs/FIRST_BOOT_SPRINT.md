@@ -29,6 +29,18 @@ Under D-030, [the Ghidra P2 worksheet](GHIDRA_P2_WORKSHEET.md) is prepared for o
 
 G-01 is BLOCKED in Cloud because no legally held bootloader/updater input is mounted. Complete it locally and return only the worksheet's redacted result; do not upload a binary, archive, or Ghidra project.
 
+D-031 prepares [local-only Ghidra automation](../GHIDRA_AUTOMATION.md): a
+standard-library checkpoint/controller and two read-only redacted scripts for
+candidate mapping and G-01. Its seven Cloud regression tests pass, but this host lacks Ghidra Headless, the
+Windows research project, and a lawfully held analysis input. No firmware
+package, updater, archive, recovery material, device interface, or radio was
+accessed. The local tool rejects private recovery/SPI/calibration/backup inputs;
+it cannot change the G-01 or P2 physical BLOCKED state until a local conclusion
+is independently reviewed.
+The prepared automation implementation is
+`206f8720abeffb7027892494e5e196e8f481180b` on
+`codex/offline-ghidra-automation`; it changes no firmware or physical gate.
+
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 
 Mission: first native Z-Link logo and basic menu on RT-950 Pro. Stable boot, keypad/encoder, power cycle and TX inhibited; recovery readiness mandatory. GPS and all functional APRS/navigation/satellite/radio/DSP features deferred until first boot; menu placeholders permitted. A1.1 Navigation First remains subsequent roadmap.

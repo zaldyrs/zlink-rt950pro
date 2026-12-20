@@ -1,0 +1,17 @@
+# Offline research decision register
+
+This register records workflow decisions for the D-030 research tools. It does
+not supersede [DECISIONS.md](DECISIONS.md), which owns architecture and safety
+ADRs.
+
+| ID | Decision | Status | Boundary |
+|---|---|---|---|
+| RD-01 | Use a standard-library local Python controller for repeatable layout, checkpoint, package-manifest, and Headless orchestration. | Accepted | It has no serial, network, firmware-write, package-build, or flash capability. |
+| RD-02 | Reject private recovery archives, raw SPI, calibration, and backup-labelled inputs before automation. | Accepted | The private radio recovery set stays outside the research workflow. |
+| RD-03 | Use analyst-applied local Ghidra function tags to classify G-01 rather than exporting names, addresses, disassembly, strings, or decompiler output. | Accepted | Tags are local analyst metadata; the script reads them and does not alter the loaded program. |
+| RD-04 | Emit only a redacted JSON conclusion and require independent review before it affects the worksheet. | Accepted | `write-capable` and `unresolved` stop a capture-only candidate; `no static path found` is not physical approval. |
+| RD-05 | Preserve Ghidra projects and resume them without reanalysis or overwrite. | Accepted | The immutable input is never altered; local project state remains access-controlled. |
+
+The corresponding project ADR is D-031. Any change to the target architecture,
+memory map, storage policy, package policy, safety gate, or physical procedure
+requires a new ADR and owner review before adoption.

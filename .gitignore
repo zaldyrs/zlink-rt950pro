@@ -1,2 +1,4 @@
 /target/
 experiments/arm-link-smoke/target/
+__pycache__/
+*.py[cod]

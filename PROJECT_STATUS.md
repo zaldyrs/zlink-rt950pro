@@ -58,6 +58,18 @@ The owner subsequently ran that archive-only check against one manifest-bound 4 
 
 G-01 is currently BLOCKED in Cloud: no bootloader/updater binary, BTF/FFW, or private recovery export is mounted. The owner must complete the worksheet locally against a lawfully held static input and return only its redacted conclusion; do not upload the binary or decompilation.
 
+D-031 adds a local-only, standard-library Ghidra research controller and two
+read-only redacted reporting scripts (candidate mapping and G-01). Cloud validation passed its seven regression
+tests, but this Cloud host has no Ghidra Headless, Windows research project, or
+lawfully held analysis input, so no static binary conclusion was produced.
+The controller rejects private recovery/SPI/calibration/backup inputs and
+retains its checkpoint database, logs, project state, input identity, and
+redacted report locally. See [RESEARCH_STATUS.md](RESEARCH_STATUS.md) and
+[GHIDRA_AUTOMATION.md](GHIDRA_AUTOMATION.md). This is process preparation only;
+G-01 and all P2 physical gates remain BLOCKED.
+Implementation is `206f8720abeffb7027892494e5e196e8f481180b` on
+`codex/offline-ghidra-automation`; only research tooling/docs/tests changed.
+
 ## Immediate next work (in order)
 1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.
 2. P2A: Preserve the failed pair unchanged. Rerun only with an owner-identified, evidence-backed duplicate-snapshot pair; do not try arbitrary pairings. Its false historical/physical/authorization fields remain mandatory.
