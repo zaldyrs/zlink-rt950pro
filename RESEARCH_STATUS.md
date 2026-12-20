@@ -17,6 +17,9 @@ The Headless logging correction is
 The Windows batch-safe import correction is
 `19ad332b1ec186faf83009d9f7b607d30e6dd233` on
 `codex/windows-safe-ghidra-import`.
+The BTF container blocker record is
+`5304459802baf0fdddf34ea25acaeebc37e37515` on
+`codex/record-btf-import-blocker`.
 
 ## Scope and current state
 

@@ -110,6 +110,9 @@ container-type blocker only. Do not extract a payload, infer an ARM processor
 or image offset, choose a different loader, or retry the BTF. G-01 now requires
 a lawfully held directly analyzable updater/bootloader executable or separately
 documented container format. No device interface or physical gate changed.
+The BTF container blocker record is
+`5304459802baf0fdddf34ea25acaeebc37e37515` on
+`codex/record-btf-import-blocker`.
 
 ## Immediate next work (in order)
 1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.
