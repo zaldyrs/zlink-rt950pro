@@ -104,6 +104,13 @@ The Windows batch-safe import correction is
 `19ad332b1ec186faf83009d9f7b607d30e6dd233` on
 `codex/windows-safe-ghidra-import`.
 
+The corrected local reader-BTF import reached Ghidra but returned `No load spec
+found`; Ghidra produced no program or post-script output. This is a static
+container-type blocker only. Do not extract a payload, infer an ARM processor
+or image offset, choose a different loader, or retry the BTF. G-01 now requires
+a lawfully held directly analyzable updater/bootloader executable or separately
+documented container format. No device interface or physical gate changed.
+
 ## Immediate next work (in order)
 1. P2B: Complete the offline Ghidra worksheet and the physical-plan admission package, then obtain the missing bench controls. No radio action occurs without a separate exact-operation authorization. Historic P2B remains blocked until the original report and calibration record permit the existing strict verifier.
 2. P2A: Preserve the failed pair unchanged. Rerun only with an owner-identified, evidence-backed duplicate-snapshot pair; do not try arbitrary pairings. Its false historical/physical/authorization fields remain mandatory.

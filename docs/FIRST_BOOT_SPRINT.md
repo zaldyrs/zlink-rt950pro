@@ -67,6 +67,13 @@ remains excluded. G-01 is still not a static or physical conclusion.
 Correction implementation: `19ad332b1ec186faf83009d9f7b607d30e6dd233` on
 `codex/windows-safe-ghidra-import`.
 
+The corrected static reader-BTF import reached Ghidra but had no load
+specification, so no program/mapping script ran. Treat the BTF as a container,
+not a guessed ARM image: do not extract a payload, select another loader, or
+infer an offset/processor. G-01 is BLOCKED until a lawfully held directly
+analyzable updater/bootloader executable or a separately documented container
+format is available. No physical gate changed.
+
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 
 Mission: first native Z-Link logo and basic menu on RT-950 Pro. Stable boot, keypad/encoder, power cycle and TX inhibited; recovery readiness mandatory. GPS and all functional APRS/navigation/satellite/radio/DSP features deferred until first boot; menu placeholders permitted. A1.1 Navigation First remains subsequent roadmap.
