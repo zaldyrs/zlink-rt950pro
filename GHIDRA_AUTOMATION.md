@@ -118,6 +118,12 @@ private recovery/SPI/calibration/backup inputs. If a project was not created
 because the batch launcher stopped before import, the corrected controller may
 perform one fresh static import; otherwise use resume mode.
 
+If Ghidra reports that no load specification exists for a permitted package,
+stop. A package container is not thereby an ARM program. Do not extract a
+payload, guess an image offset, choose a processor, or retry with a different
+loader. Record the redacted blocker and use a lawfully held directly analyzable
+updater/bootloader executable or separately documented container format.
+
 ## Checkpoints and publication
 
 The controller creates `Output/checkpoints/research.sqlite3` below the local

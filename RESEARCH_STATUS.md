@@ -17,6 +17,9 @@ The Headless logging correction is
 The Windows batch-safe import correction is
 `19ad332b1ec186faf83009d9f7b607d30e6dd233` on
 `codex/windows-safe-ghidra-import`.
+The BTF container blocker record is
+`5304459802baf0fdddf34ea25acaeebc37e37515` on
+`codex/record-btf-import-blocker`.
 
 ## Scope and current state
 
@@ -53,12 +56,17 @@ The Windows batch-safe import correction is
   created. D-031 now stages only this permitted input as a generated local hard
   link with a neutral name, removes the link afterwards, and blocks rather than
   copying on any hard-link error.
+- The corrected import reached Ghidra, but Ghidra reported no load specification
+  for the BTF container. No program or post-script report was produced. This
+  establishes only that the package is not a directly analyzable program under
+  the available loader; it does not establish an ARM mapping, payload offset,
+  or package behavior.
 
 ## Question register
 
 | Question | Status | Next admissible action |
 |---|---|---|
-| G-01 package path to write-capable primitive | BLOCKED ON WINDOWS BATCH-SAFE IMPORT CORRECTION | No project exists from the failed call. Merge the hard-link correction, then perform one static import through the controller and return only its redacted conclusion. |
+| G-01 package path to write-capable primitive | BLOCKED ON DIRECTLY ANALYZABLE INPUT | The BTF has no Ghidra load specification. Supply a lawfully held updater/bootloader executable or a separately documented container format; do not extract/guess a payload. |
 | G-02 validation branches | NOT STARTED | Start only after G-01 has an independently reviewed local conclusion. |
 | G-03 reader path classification | NOT STARTED | Start only after G-01; a write/reset/bootloader-load finding is disqualifying. |
 | G-04 protected-storage references | NOT STARTED | Compare only against reference bounds in `docs/MEMORY_MAP.md`. |

@@ -63,6 +63,10 @@ The sanitized Windows launcher output then identified parentheses in the permitt
 
 The batch-safe import correction is `19ad332b1ec186faf83009d9f7b607d30e6dd233` on `codex/windows-safe-ghidra-import`; it changes no firmware or physical gate.
 
+The corrected local reader-BTF import reached Ghidra but reported `No load spec found`; no program or post-script output was produced. It establishes a container-type blocker only: do not extract a payload, guess an offset/ARM processor, switch loader, or retry the BTF. G-01 requires a lawfully held directly analyzable updater/bootloader executable or separately documented container format. No device interface or physical gate changed.
+
+The BTF container blocker record is `5304459802baf0fdddf34ea25acaeebc37e37515` on `codex/record-btf-import-blocker`.
+
 The same Cloud image passes all 13 tools tests. Its full experiment discovery is clean: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). Artifact-dependent tests skip only when the required local ELF is absent; hosted CI builds it before executing them, so its ARM coverage remains required.
 
 ### Original logo gate
