@@ -47,6 +47,8 @@ The owner also requested a bounded offline Ghidra track. D-030 and [GHIDRA_P2_WO
 
 G-01 cannot run in Cloud: no bootloader/updater binary, BTF/FFW, or private recovery export is mounted. The owner must perform the static analysis locally and return only the worksheet's redacted conclusion; no binary, archive, path, hash, decompilation, or Ghidra database may be uploaded.
 
+D-031 prepares the bounded local workflow in [GHIDRA_AUTOMATION.md](GHIDRA_AUTOMATION.md): a standard-library controller with a local checkpoint database and read-only candidate-mapping/G-01 report scripts. It rejects private recovery/SPI/calibration/backup inputs and writes only redacted reports. Seven controller regression tests pass in Cloud, but this host has no Ghidra Headless, Windows research project, or lawful analysis input; it produced no static conclusion and changes no P2 gate.
+
 The same Cloud image passes all 13 tools tests. Its full experiment discovery is clean: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). Artifact-dependent tests skip only when the required local ELF is absent; hosted CI builds it before executing them, so its ARM coverage remains required.
 
 ### Original logo gate
