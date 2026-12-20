@@ -47,9 +47,13 @@ The owner also requested a bounded offline Ghidra track. D-030 and [GHIDRA_P2_WO
 
 G-01 cannot run in Cloud: no bootloader/updater binary, BTF/FFW, or private recovery export is mounted. The owner must perform the static analysis locally and return only the worksheet's redacted conclusion; no binary, archive, path, hash, decompilation, or Ghidra database may be uploaded.
 
-D-031 prepares the bounded local workflow in [GHIDRA_AUTOMATION.md](GHIDRA_AUTOMATION.md): a standard-library controller with a local checkpoint database and read-only candidate-mapping/G-01 report scripts. It rejects private recovery/SPI/calibration/backup inputs and writes only redacted reports. Seven controller regression tests pass in Cloud, but this host has no Ghidra Headless, Windows research project, or lawful analysis input; it produced no static conclusion and changes no P2 gate.
+D-031 prepares the bounded local workflow in [GHIDRA_AUTOMATION.md](GHIDRA_AUTOMATION.md): a standard-library controller with a local checkpoint database and read-only candidate-mapping/G-01 report scripts. It rejects private recovery/SPI/calibration/backup inputs and writes only redacted reports. Eight controller regression tests pass in Cloud, but this host has no Ghidra Headless, Windows research project, or lawful analysis input; it produced no static conclusion and changes no P2 gate.
 
 The prepared automation is commit `206f8720abeffb7027892494e5e196e8f481180b` on `codex/offline-ghidra-automation`; the only changed paths are research docs, controller/scripts/tests, their tool note, and Python-cache ignore rules. No firmware code, package, or device state changed.
+
+Owner-local R0/R1 subsequently reports the research layout/checkpoint database initialized, Ghidra Headless available, and public Ferrite-reference manifest integrity PASS in place. No package extraction/publication, private recovery input, device interface, or radio action occurred. The Windows Git doctor initially false-blocked `git.exe`; the follow-up controller uses Windows-aware `shutil.which` with a regression test. G-01 itself remains unrun; mapping preflight is next.
+
+The Windows detector correction is `9c08e4adcd9e82cc215f5f5375b37d9ae0f3ab21` on `codex/fix-windows-ghidra-doctor`; it makes no firmware or physical-gate change.
 
 The same Cloud image passes all 13 tools tests. Its full experiment discovery is clean: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). Artifact-dependent tests skip only when the required local ELF is absent; hosted CI builds it before executing them, so its ARM coverage remains required.
 

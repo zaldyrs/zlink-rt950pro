@@ -2,12 +2,15 @@
 """Regression tests for the bounded local Ghidra research controller."""
 
 import argparse
+import contextlib
 import hashlib
+import io
 import json
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -116,6 +119,18 @@ class ControllerTests(unittest.TestCase):
             command = research.build_headless_command(arguments, root / "Output" / "result.json")
         self.assertIn("P2RedactedMapping.java", command)
         self.assertNotIn("P2RedactedG01.java", command)
+
+    def test_doctor_accepts_windows_git_executable(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            ghidra_home = Path(temporary) / "ghidra"
+            executable = ghidra_home / "support" / "analyzeHeadless"
+            executable.parent.mkdir(parents=True)
+            executable.write_text("placeholder", encoding="utf-8")
+            arguments = argparse.Namespace(ghidra_home=ghidra_home)
+            with patch.object(research.shutil, "which", return_value=r"C:\Program Files\Git\cmd\git.exe"):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    result = research.command_doctor(arguments)
+        self.assertEqual(result, 0)
 
 
 if __name__ == "__main__":

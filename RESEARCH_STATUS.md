@@ -1,13 +1,16 @@
 # Z-Link offline firmware research status
 
-**Status: automation prepared; no local firmware analysis has run in this
-repository or Cloud workspace.**  This is the authoritative status for the
+**Status: R0/R1 complete locally; no Ghidra binary analysis has run in this
+repository or Cloud workspace.** This is the authoritative status for the
 bounded D-030 research workflow only. [PROJECT_STATUS.md](PROJECT_STATUS.md)
 remains the project-wide authority; the current physical gate remains NO-GO.
 
 Implementation is pinned at `206f8720abeffb7027892494e5e196e8f481180b` on
 `codex/offline-ghidra-automation`; it adds only the controller, read-only
 scripts, tests, and redacted research records listed below.
+The Windows Git-detector correction is
+`9c08e4adcd9e82cc215f5f5375b37d9ae0f3ab21` on
+`codex/fix-windows-ghidra-doctor`.
 
 ## Scope and current state
 
@@ -26,12 +29,19 @@ scripts, tests, and redacted research records listed below.
   research project, legally held package/updater input, or private recovery
   mount. This is an environment limitation, not evidence about the Windows
   research host named by the owner.
+- Owner-local R0/R1 report: the access-controlled research layout/checkpoint
+  database initialized; Ghidra Headless was found; and the lawfully held public
+  Ferrite reference package's manifest-integrity check passed in place. No
+  archive was extracted or published, no private recovery material was offered
+  to the controller, and no radio/device interface was accessed. The original
+  Windows Git result was a `git.exe` detection false negative; the controller
+  now uses the standard-library Windows-aware lookup and has a regression test.
 
 ## Question register
 
 | Question | Status | Next admissible action |
 |---|---|---|
-| G-01 package path to write-capable primitive | BLOCKED | Run the controller locally on a lawfully held static updater/reader/parser and return only its redacted JSON/form conclusion. |
+| G-01 package path to write-capable primitive | READY FOR LOCAL MAPPING | Run the controller locally on a lawfully held static updater/reader/parser and return only its redacted JSON/form conclusion. |
 | G-02 validation branches | NOT STARTED | Start only after G-01 has an independently reviewed local conclusion. |
 | G-03 reader path classification | NOT STARTED | Start only after G-01; a write/reset/bootloader-load finding is disqualifying. |
 | G-04 protected-storage references | NOT STARTED | Compare only against reference bounds in `docs/MEMORY_MAP.md`. |
@@ -51,7 +61,7 @@ confidence, limitation, and independent-review status.
 
 - `python3 -B -m py_compile tools/ghidra_research.py tools/test_ghidra_research.py`
   — PASS in Cloud.
-- `python3 -B -m unittest tools/test_ghidra_research.py -v` — PASS, 7 tests.
+- `python3 -B -m unittest tools/test_ghidra_research.py -v` — PASS, 8 tests.
 - Cloud `doctor` — Python/Git PASS; Ghidra Headless BLOCKED because this is not
   the declared Windows research host.
 

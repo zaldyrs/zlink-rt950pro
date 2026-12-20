@@ -31,7 +31,7 @@ G-01 is BLOCKED in Cloud because no legally held bootloader/updater input is mou
 
 D-031 prepares [local-only Ghidra automation](../GHIDRA_AUTOMATION.md): a
 standard-library checkpoint/controller and two read-only redacted scripts for
-candidate mapping and G-01. Its seven Cloud regression tests pass, but this host lacks Ghidra Headless, the
+candidate mapping and G-01. Its eight Cloud regression tests pass, but this host lacks Ghidra Headless, the
 Windows research project, and a lawfully held analysis input. No firmware
 package, updater, archive, recovery material, device interface, or radio was
 accessed. The local tool rejects private recovery/SPI/calibration/backup inputs;
@@ -40,6 +40,15 @@ is independently reviewed.
 The prepared automation implementation is
 `206f8720abeffb7027892494e5e196e8f481180b` on
 `codex/offline-ghidra-automation`; it changes no firmware or physical gate.
+
+Owner-local R0/R1 reports PASS for local research-layout initialization, Ghidra
+Headless availability, and the public Ferrite-reference manifest-integrity
+check in place. No package was extracted/published, no private recovery input
+was processed, and no device interface or radio action occurred. The initial
+Windows Git doctor false negative is corrected before the next command. G-01
+mapping is next; physical P2 remains BLOCKED.
+Correction implementation: `9c08e4adcd9e82cc215f5f5375b37d9ae0f3ab21` on
+`codex/fix-windows-ghidra-doctor`.
 
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 

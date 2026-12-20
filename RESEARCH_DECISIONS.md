@@ -11,6 +11,7 @@ ADRs.
 | RD-03 | Use analyst-applied local Ghidra function tags to classify G-01 rather than exporting names, addresses, disassembly, strings, or decompiler output. | Accepted | Tags are local analyst metadata; the script reads them and does not alter the loaded program. |
 | RD-04 | Emit only a redacted JSON conclusion and require independent review before it affects the worksheet. | Accepted | `write-capable` and `unresolved` stop a capture-only candidate; `no static path found` is not physical approval. |
 | RD-05 | Preserve Ghidra projects and resume them without reanalysis or overwrite. | Accepted | The immutable input is never altered; local project state remains access-controlled. |
+| RD-06 | Use `shutil.which` for the controller's Git availability check. | Accepted | Windows resolves `git.exe` through `PATHEXT`; an extensionless-only lookup caused a false BLOCKED result despite Git being usable. A regression test covers this case. |
 
 The corresponding project ADR is D-031. Any change to the target architecture,
 memory map, storage policy, package policy, safety gate, or physical procedure

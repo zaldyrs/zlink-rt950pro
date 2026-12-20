@@ -7,8 +7,8 @@ result stops the candidate capture route rather than causing broader analysis.
 | Stage | Deliverable | State | Exit condition |
 |---|---|---|---|
 | R0 | Research boundaries, controller, redacted script, checkpoint design | Prepared | Local tool availability confirmed without opening Ghidra or a device. |
-| R1 | Public-reference package manifest integrity check | Pending local run | A local redacted PASS/FAIL summary; `.fbin` and recovery material remain excluded. |
-| R2 | G-01 static path classification | Blocked on a lawful local static input | Independently reviewed redacted conclusion: write-capable, no static path found, or unresolved. |
+| R1 | Public-reference package manifest integrity check | PASS, owner-local | A local redacted PASS summary was produced without extraction/publication; `.fbin` and recovery material remain excluded. |
+| R2 | G-01 static path classification | Ready for local mapping preflight | Independently reviewed redacted conclusion: write-capable, no static path found, or unresolved. |
 | R3 | G-02 and G-03 validation/reader boundaries | Not started | Each result is redacted and conflicts are recorded; a possible write/reset/load path is disqualifying. |
 | R4 | G-04 and G-05 storage/reset/watchdog/RF facts | Not started | Reference comparison includes confidence and limits, with no electrical claim. |
 | R5 | G-06 six-source reconciliation | Not started | Existing source matrix is updated only with redaction-safe facts and licence status. |

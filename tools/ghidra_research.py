@@ -14,8 +14,8 @@ import argparse
 import datetime as dt
 import hashlib
 import json
-import os
 from pathlib import Path, PurePosixPath
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -313,7 +313,9 @@ def command_init(args: argparse.Namespace) -> int:
 def command_doctor(args: argparse.Namespace) -> int:
     findings = {
         "python": sys.version_info >= (3, 11),
-        "git": bool(shutil_which("git")),
+        # shutil.which honours PATHEXT on Windows, so git.exe is found without
+        # treating an extensionless POSIX filename as the only valid form.
+        "git": bool(shutil.which("git")),
         "ghidra_headless": False,
     }
     try:
@@ -325,15 +327,6 @@ def command_doctor(args: argparse.Namespace) -> int:
         print(f"{name}: {'PASS' if passed else 'BLOCKED'}")
     print("Doctor checks executable availability only; it does not start Ghidra or access a device.")
     return 0 if all(findings.values()) else 2
-
-
-def shutil_which(command: str) -> str | None:
-    # Kept local to avoid importing a module with unrelated process helpers.
-    for directory in os.environ.get("PATH", "").split(os.pathsep):
-        candidate = Path(directory) / command
-        if candidate.is_file() and os.access(candidate, os.X_OK):
-            return str(candidate)
-    return None
 
 
 def command_package(args: argparse.Namespace) -> int:
