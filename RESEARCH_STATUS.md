@@ -1,7 +1,8 @@
 # Z-Link offline firmware research status
 
-**Status: R0/R1 complete locally; no Ghidra binary analysis has run in this
-repository or Cloud workspace.** This is the authoritative status for the
+**Status: R0/R1 complete locally; G-01 is blocked on a directly analyzable,
+lawfully held static input.** No Ghidra program analysis has run in this
+repository or Cloud workspace. This is the authoritative status for the
 bounded D-030 research workflow only. [PROJECT_STATUS.md](PROJECT_STATUS.md)
 remains the project-wide authority; the current physical gate remains NO-GO.
 
@@ -20,6 +21,9 @@ The Windows batch-safe import correction is
 The BTF container blocker record is
 `5304459802baf0fdddf34ea25acaeebc37e37515` on
 `codex/record-btf-import-blocker`.
+The executable-input blocker record is
+`094bce997d0d9705140764bd1ec0d6705ab6ec36` on
+`codex/record-executable-input-blocker`.
 
 ## Scope and current state
 
@@ -61,12 +65,18 @@ The BTF container blocker record is
   establishes only that the package is not a directly analyzable program under
   the available loader; it does not establish an ARM mapping, payload offset,
   or package behavior.
+- Owner-local, read-only inventory then found no `.exe`, `.dll`, `.elf`, or
+  `.axf` in the declared Firmware directory or in the Ferrite ZIP central
+  directory. No archive was extracted. This confirms that no directly
+  analyzable G-01 input is currently available from the declared local
+  references; it does not authorize BTF/FFW extraction, loader selection, or
+  processor/base inference.
 
 ## Question register
 
 | Question | Status | Next admissible action |
 |---|---|---|
-| G-01 package path to write-capable primitive | BLOCKED ON DIRECTLY ANALYZABLE INPUT | The BTF has no Ghidra load specification. Supply a lawfully held updater/bootloader executable or a separately documented container format; do not extract/guess a payload. |
+| G-01 package path to write-capable primitive | BLOCKED ON DIRECTLY ANALYZABLE INPUT | The permitted BTF has no Ghidra load specification, and the owner-local executable inventory found no `.exe`/`.dll`/`.elf`/`.axf` in the declared local references. Supply a lawfully held updater/bootloader executable or a separately documented container format; do not extract/guess a payload. |
 | G-02 validation branches | NOT STARTED | Start only after G-01 has an independently reviewed local conclusion. |
 | G-03 reader path classification | NOT STARTED | Start only after G-01; a write/reset/bootloader-load finding is disqualifying. |
 | G-04 protected-storage references | NOT STARTED | Compare only against reference bounds in `docs/MEMORY_MAP.md`. |

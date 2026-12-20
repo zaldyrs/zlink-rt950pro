@@ -10,10 +10,14 @@ Z-Link image.
 ## Current G-01 execution blocker
 
 The Cloud workspace has no mounted bootloader/updater binary, BTF/FFW, or
-private recovery export. G-01 is therefore **BLOCKED here**. Do not upload a
-binary, backup, or Ghidra database to GitHub or chat to remove this blocker.
-Run the worksheet locally with a lawfully held static input and return only the
-redacted conclusion below.
+private recovery export. G-01 is therefore **BLOCKED here**. Owner-local
+read-only inventory also found no `.exe`, `.dll`, `.elf`, or `.axf` in the
+declared Firmware directory or Ferrite ZIP central directory; it extracted
+nothing. Do not upload a binary, backup, or Ghidra database to GitHub or chat
+to remove this blocker, and do not transform a BTF/FFW container to do so. Run
+the worksheet locally only with a lawfully held directly analyzable static
+input or separately documented container format, then return only the redacted
+conclusion below.
 
 The local-only controller, read-only report script, and operating procedure are
 at [tools/ghidra_research.py](../tools/ghidra_research.py),

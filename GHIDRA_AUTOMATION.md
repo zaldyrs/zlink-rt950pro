@@ -124,6 +124,11 @@ payload, guess an image offset, choose a processor, or retry with a different
 loader. Record the redacted blocker and use a lawfully held directly analyzable
 updater/bootloader executable or separately documented container format.
 
+The owner-local read-only inventory of the declared Firmware directory and
+Ferrite ZIP central directory found no `.exe`, `.dll`, `.elf`, or `.axf`; no
+archive was extracted. That absence is a G-01 input blocker, not a reason to
+transform BTF/FFW content or relax the preceding stop condition.
+
 ## Checkpoints and publication
 
 The controller creates `Output/checkpoints/research.sqlite3` below the local

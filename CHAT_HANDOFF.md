@@ -67,6 +67,17 @@ The corrected local reader-BTF import reached Ghidra but reported `No load spec 
 
 The BTF container blocker record is `5304459802baf0fdddf34ea25acaeebc37e37515` on `codex/record-btf-import-blocker`.
 
+Owner-local read-only inventory of the declared Firmware directory and Ferrite
+ZIP central directory found no `.exe`, `.dll`, `.elf`, or `.axf`; it extracted
+no archive. This confirms no directly analyzable G-01 input among the declared
+references. Do not turn that absence into BTF/FFW extraction, an alternate
+loader, or guessed processor/base/offset work. G-01 and all physical gates
+remain BLOCKED pending a lawfully held updater/bootloader executable or a
+separately documented container format.
+
+The executable-input blocker record is `094bce997d0d9705140764bd1ec0d6705ab6ec36` on
+`codex/record-executable-input-blocker`.
+
 The same Cloud image passes all 13 tools tests. Its full experiment discovery is clean: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). Artifact-dependent tests skip only when the required local ELF is absent; hosted CI builds it before executing them, so its ARM coverage remains required.
 
 ### Original logo gate
