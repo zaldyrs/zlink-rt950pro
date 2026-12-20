@@ -44,12 +44,18 @@ The Headless logging correction is
   shared-writer ambiguity; D-031 now separates application/script/launcher
   logs and reports non-sensitive diagnostics. Do not re-import the BTF. After
   the correction is merged, resume the existing local project only.
+- A later sanitized launcher line established that Windows batch parsing
+  terminated on the permitted BTF filename's parentheses before Ghidra import
+  or script execution. Project inventory confirmed no project artifacts were
+  created. D-031 now stages only this permitted input as a generated local hard
+  link with a neutral name, removes the link afterwards, and blocks rather than
+  copying on any hard-link error.
 
 ## Question register
 
 | Question | Status | Next admissible action |
 |---|---|---|
-| G-01 package path to write-capable primitive | BLOCKED ON HEADLESS-RUNNER CORRECTION | Do not re-import. Merge the logging correction, identify the existing local program, then use resume mode and return only its redacted conclusion. |
+| G-01 package path to write-capable primitive | BLOCKED ON WINDOWS BATCH-SAFE IMPORT CORRECTION | No project exists from the failed call. Merge the hard-link correction, then perform one static import through the controller and return only its redacted conclusion. |
 | G-02 validation branches | NOT STARTED | Start only after G-01 has an independently reviewed local conclusion. |
 | G-03 reader path classification | NOT STARTED | Start only after G-01; a write/reset/bootloader-load finding is disqualifying. |
 | G-04 protected-storage references | NOT STARTED | Compare only against reference bounds in `docs/MEMORY_MAP.md`. |
@@ -69,7 +75,7 @@ confidence, limitation, and independent-review status.
 
 - `python3 -B -m py_compile tools/ghidra_research.py tools/test_ghidra_research.py`
   — PASS in Cloud.
-- `python3 -B -m unittest tools/test_ghidra_research.py -v` — PASS, 9 tests.
+- `python3 -B -m unittest tools/test_ghidra_research.py -v` — PASS, 11 tests.
 - Cloud `doctor` — Python/Git PASS; Ghidra Headless BLOCKED because this is not
   the declared Windows research host.
 

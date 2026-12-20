@@ -109,6 +109,15 @@ redacted result, the controller reports only exit/log-presence booleans. Do not
 retry import: inspect the local project and continue with resume mode after the
 runner correction has been reviewed.
 
+On Windows, an otherwise permitted input whose filename has batch-control
+characters (including parentheses) is staged only as a generated, same-volume
+hard link below the local research output directory. Ghidra imports that neutral
+link name; the original is never renamed, written, copied, or published, and
+the generated link is removed when Headless exits. This is never available for
+private recovery/SPI/calibration/backup inputs. If a project was not created
+because the batch launcher stopped before import, the corrected controller may
+perform one fresh static import; otherwise use resume mode.
+
 ## Checkpoints and publication
 
 The controller creates `Output/checkpoints/research.sqlite3` below the local
