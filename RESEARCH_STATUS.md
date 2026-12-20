@@ -36,12 +36,17 @@ The Windows Git-detector correction is
   to the controller, and no radio/device interface was accessed. The original
   Windows Git result was a `git.exe` detection false negative; the controller
   now uses the standard-library Windows-aware lookup and has a regression test.
+- The first mapping invocation produced no redacted result and no sanitized
+  error signature. The controller's Headless logging path had a positional and
+  shared-writer ambiguity; D-031 now separates application/script/launcher
+  logs and reports non-sensitive diagnostics. Do not re-import the BTF. After
+  the correction is merged, resume the existing local project only.
 
 ## Question register
 
 | Question | Status | Next admissible action |
 |---|---|---|
-| G-01 package path to write-capable primitive | READY FOR LOCAL MAPPING | Run the controller locally on a lawfully held static updater/reader/parser and return only its redacted JSON/form conclusion. |
+| G-01 package path to write-capable primitive | BLOCKED ON HEADLESS-RUNNER CORRECTION | Do not re-import. Merge the logging correction, identify the existing local program, then use resume mode and return only its redacted conclusion. |
 | G-02 validation branches | NOT STARTED | Start only after G-01 has an independently reviewed local conclusion. |
 | G-03 reader path classification | NOT STARTED | Start only after G-01; a write/reset/bootloader-load finding is disqualifying. |
 | G-04 protected-storage references | NOT STARTED | Compare only against reference bounds in `docs/MEMORY_MAP.md`. |
@@ -61,7 +66,7 @@ confidence, limitation, and independent-review status.
 
 - `python3 -B -m py_compile tools/ghidra_research.py tools/test_ghidra_research.py`
   — PASS in Cloud.
-- `python3 -B -m unittest tools/test_ghidra_research.py -v` — PASS, 8 tests.
+- `python3 -B -m unittest tools/test_ghidra_research.py -v` — PASS, 9 tests.
 - Cloud `doctor` — Python/Git PASS; Ghidra Headless BLOCKED because this is not
   the declared Windows research host.
 

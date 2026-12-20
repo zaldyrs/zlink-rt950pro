@@ -97,6 +97,16 @@ class ControllerTests(unittest.TestCase):
         self.assertIn("-noanalysis", command)
         self.assertNotIn("-overwrite", command)
         self.assertIn("P2RedactedG01.java", command)
+        post_script = command.index("-postScript")
+        self.assertLess(command.index("-log"), post_script)
+        self.assertLess(command.index("-scriptlog"), post_script)
+        self.assertEqual(command[post_script + 1], "P2RedactedG01.java")
+        self.assertEqual(len(command), post_script + 4)
+
+    def test_log_paths_do_not_share_a_writer(self):
+        log_file = Path("C:/Research/Logs/mapping.log")
+        self.assertEqual(research.sibling_log_path(log_file, "script").name, "mapping.script.log")
+        self.assertEqual(research.sibling_log_path(log_file, "launcher").name, "mapping.launcher.log")
 
     def test_mapping_report_uses_redacted_mapping_script(self):
         with tempfile.TemporaryDirectory() as temporary:

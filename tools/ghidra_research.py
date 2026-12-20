@@ -270,6 +270,11 @@ def headless_executable(ghidra_home: Path) -> Path:
     raise ResearchError("Ghidra Headless executable was not found under --ghidra-home")
 
 
+def sibling_log_path(log_file: Path, label: str) -> Path:
+    suffix = log_file.suffix or ".log"
+    return log_file.with_name(f"{log_file.stem}.{label}{suffix}")
+
+
 def build_headless_command(args: argparse.Namespace, output: Path) -> list[str]:
     executable = headless_executable(args.ghidra_home)
     script_path = Path(__file__).resolve().parent / "ghidra-scripts"
@@ -290,12 +295,14 @@ def build_headless_command(args: argparse.Namespace, output: Path) -> list[str]:
         *action,
         "-scriptPath",
         str(script_path),
+        "-log",
+        str(args.log_file),
+        "-scriptlog",
+        str(sibling_log_path(args.log_file, "script")),
         "-postScript",
         script,
         str(output),
         args.role,
-        "-log",
-        str(args.log_file),
     ]
     return command
 
@@ -351,6 +358,8 @@ def command_headless(args: argparse.Namespace) -> int:
     database = initialize_layout(args.root)
     args.project_location.mkdir(parents=True, exist_ok=True)
     args.log_file.parent.mkdir(parents=True, exist_ok=True)
+    script_log = sibling_log_path(args.log_file, "script")
+    launcher_log = sibling_log_path(args.log_file, "launcher")
     with connect_database(database) as connection:
         run_id = start_run(
             connection,
@@ -377,15 +386,24 @@ def command_headless(args: argparse.Namespace) -> int:
                 print("Headless run prepared. Re-run with --execute on the local research host.")
                 print("No command line is echoed because it may contain private local paths.")
                 return 0
-            with args.log_file.open("w", encoding="utf-8", errors="backslashreplace") as log:
+            # Ghidra owns --log and --scriptlog. Keep launcher output separate
+            # so Windows never has two writers holding the same log file.
+            with launcher_log.open("w", encoding="utf-8", errors="backslashreplace") as log:
                 completed = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=False)
             state = "complete" if completed.returncode == 0 and output.is_file() else "failed"
+            diagnostics = {
+                "exit_code": completed.returncode,
+                "redacted_output": output.is_file(),
+                "application_log_nonempty": args.log_file.is_file() and args.log_file.stat().st_size > 0,
+                "script_log_nonempty": script_log.is_file() and script_log.stat().st_size > 0,
+                "launcher_log_nonempty": launcher_log.is_file() and launcher_log.stat().st_size > 0,
+            }
             checkpoint(
                 connection,
                 run_id,
                 "ghidra_" + args.report,
                 state,
-                {"exit_code": completed.returncode, "redacted_output": output.is_file()},
+                diagnostics,
             )
             finish_run(connection, run_id, state)
         except (OSError, ResearchError) as exc:
@@ -393,7 +411,13 @@ def command_headless(args: argparse.Namespace) -> int:
             finish_run(connection, run_id, "blocked")
             raise ResearchError(str(exc)) from exc
     if state != "complete":
-        raise ResearchError("Ghidra Headless did not produce the redacted result; inspect the local log")
+        raise ResearchError(
+            "Ghidra Headless did not produce the redacted result "
+            f"(exit={diagnostics['exit_code']}; application_log={'yes' if diagnostics['application_log_nonempty'] else 'no'}; "
+            f"script_log={'yes' if diagnostics['script_log_nonempty'] else 'no'}; "
+            f"launcher_log={'yes' if diagnostics['launcher_log_nonempty'] else 'no'}). "
+            "Do not retry import; use a sanitized local diagnostic."
+        )
     print("Ghidra completed locally and produced a redacted result.")
     return 0
 

@@ -50,6 +50,12 @@ mapping is next; physical P2 remains BLOCKED.
 Correction implementation: `9c08e4adcd9e82cc215f5f5375b37d9ae0f3ab21` on
 `codex/fix-windows-ghidra-doctor`.
 
+The first local mapping invocation returned no redacted result and no sanitized
+error signature. The bounded runner correction now separates application,
+script, and launcher logs and fixes Headless argument order. Do not re-import
+the BTF; continue only with resume mode after the correction is merged. This is
+an offline tooling blocker, not a BTF, bootloader, recovery, or physical result.
+
 Current Cloud local-suite evidence: all 13 tools tests pass. Experiment discovery runs cleanly: 112 pass and 17 are explicit prerequisite skips (one Windows-only and 16 generated-ARM-ELF tests). The ELF skips occur only when the required local artifact is absent; hosted CI builds the artifacts before running these tests, so it retains full ARM qualification coverage.
 
 Mission: first native Z-Link logo and basic menu on RT-950 Pro. Stable boot, keypad/encoder, power cycle and TX inhibited; recovery readiness mandatory. GPS and all functional APRS/navigation/satellite/radio/DSP features deferred until first boot; menu placeholders permitted. A1.1 Navigation First remains subsequent roadmap.

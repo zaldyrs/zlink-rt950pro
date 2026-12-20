@@ -102,6 +102,13 @@ For an existing project/program, use `--mode resume --program-name
 option; it only runs the redacted report script against existing analysis. Use
 `--report g01` (the default) for the tagged G-01 report.
 
+The controller creates three local-only logs from the requested log filename:
+Ghidra application log, Ghidra script log, and launcher stdout/stderr log. They
+are intentionally separate and no log is a GitHub artifact. On a missing
+redacted result, the controller reports only exit/log-presence booleans. Do not
+retry import: inspect the local project and continue with resume mode after the
+runner correction has been reviewed.
+
 ## Checkpoints and publication
 
 The controller creates `Output/checkpoints/research.sqlite3` below the local
