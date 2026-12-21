@@ -161,6 +161,9 @@ capability, radio behavior, or approval. No executable runtime, device,
 firmware, package, or radio action occurred. The report requires an independent
 reviewer before any local G-01 tag review; G-01 and all P2 physical gates
 remain BLOCKED.
+The host-tool preflight result record is
+`0073c27925d0708006297bbed6ad7fb75649da16` on
+`codex/record-host-preflight-result`.
 The host-tool preparation record is
 `9b5a52ebaf1bcec033de0731d29626f1ad50db21` on
 `codex/record-host-input-preparation`.

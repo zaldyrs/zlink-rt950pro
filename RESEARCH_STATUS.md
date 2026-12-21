@@ -95,6 +95,8 @@ The executable-input blocker record is
   it does not establish tool purpose, package handling, device transport, write
   capability, radio behavior, or approval. No executable runtime, device,
   firmware, package, or radio action occurred.
+  Record: `0073c27925d0708006297bbed6ad7fb75649da16` on
+  `codex/record-host-preflight-result`.
 
 ## Question register
 
