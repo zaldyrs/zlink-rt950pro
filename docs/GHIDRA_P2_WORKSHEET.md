@@ -13,11 +13,13 @@ The Cloud workspace has no mounted bootloader/updater binary, BTF/FFW, or
 private recovery export, so G-01 remains **BLOCKED here**. Owner-local
 inventory found no direct executable in the originally declared references, but
 the owner has now attested a separate local desktop-console executable for
-offline analysis. It is registered privately as `unknown`; its only authorized
-next action is the redacted `host` import preflight in
-[GHIDRA_AUTOMATION.md](../GHIDRA_AUTOMATION.md). Do not upload a binary,
-backup, or Ghidra database to GitHub or chat, transform a BTF/FFW container, or
-run the ARM mapping report for the desktop host tool.
+offline analysis. It is registered privately as `unknown`; the authorized
+redacted `host` import preflight in
+[GHIDRA_AUTOMATION.md](../GHIDRA_AUTOMATION.md) completed locally with only
+low-confidence `host-tool-imported` metadata. Independent review must accept
+or reject that limited result before any G-01 tag review. Do not upload a
+binary, backup, or Ghidra database to GitHub or chat, transform a BTF/FFW
+container, or run the ARM mapping report for the desktop host tool.
 
 The local-only controller, read-only report script, and operating procedure are
 at [tools/ghidra_research.py](../tools/ghidra_research.py),

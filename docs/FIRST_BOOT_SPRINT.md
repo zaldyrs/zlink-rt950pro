@@ -108,6 +108,13 @@ device, or release P2.
 Host-tool preflight implementation:
 `1f165299698ea0d6591c28781f1dc4aa1a259803` on
 `codex/add-host-tool-preflight`.
+
+The authorized owner-local `host` preflight then completed with redacted
+low-confidence `host-tool-imported` and a non-ARM host program observed. This
+establishes static import metadata only, not tool purpose, package handling,
+device transport, write capability, radio behavior, or approval. No executable
+runtime, device, firmware, package, or radio action occurred. Independent
+review is mandatory before any G-01 tag review; P2 remains BLOCKED.
 Record implementation: `9b5a52ebaf1bcec033de0731d29626f1ad50db21` on
 `codex/record-host-input-preparation`.
 
