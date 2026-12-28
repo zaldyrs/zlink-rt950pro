@@ -26,3 +26,9 @@ Owner approved official development prerequisite installation and reported RT950
 - C0 remains **BLOCKED** before unchanged hello build/emulator test; no CPK produced. C1 acceptance contract prepared; app development not started.
 - Next: run the x64 compiler from a normal Windows PowerShell outside the managed execution environment. If it executes, run the unchanged SDK checkenv, hello build and vendor docktest; otherwise diagnose the host issue via official Windows/Arm support without altering SDK or radio.
 - No radio connection, flash, app install, SPI clear, calibration modification or transmission.
+
+## Superseding result on 2026-12-28 - C0 PASS in normal Windows PowerShell
+
+On dev/cec-dock at 81f1baa, the owner ran validate_hello.py in Windows PowerShell. All nine SDK checks passed with GCC 14.2.1. The unmodified Hello build produced 5000 bytes with SHA256 85259adaecadbb902dc42f8b783b05f5aed405411215ce6d16502e6f6f8e8467, independently checked on disk. Vendor tests passed including simulated storage, input, exit, 2092 bytes of unused stack and no CPU fault. Reviewed hello, counter, textin and launcher screenshots. This supersedes the earlier host blocker for normal PowerShell. The managed shell still cannot start the compiler. No CI or hardware qualification follows from this result.
+
+C1 source is in cec/hub. Run cec/validate_hub.py with the same isolated Python interpreter. It checks the pinned SDK, generates and tests a clean app template first, then builds and tests the Hub. Review cec/hub/build/shots and the local hub-validation.log. The manual passed mkmanual. Hub compilation and emulator results remain pending. No physical installation authorized.

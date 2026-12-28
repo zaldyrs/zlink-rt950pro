@@ -356,3 +356,13 @@ See the latest normal-chat handoff for the verified code/CI revision.
 Guarded ELF verification now checks load permissions, alignment, overlap and
 section-to-segment file/address mapping. Seven synthetic malformed cases are
 rejected. This is offline ELF evidence, not bootloader or physical proof.
+
+## CEC Dock continuation - 2026-12-28
+
+The official Hello sample passed in normal PowerShell. From that session run the following command for the template and Hub. The managed shell still fails the compiler check.
+
+```powershell
+& "C:\workspace\cec-tools\venv\Scripts\python.exe" -I "C:\workspace\zlink-rt950pro\cec\validate_hub.py"
+```
+
+Review the log and seven Hub screenshots. The APRS page reads the existing Dock list without changing radio settings. Populated station data, absent modules, PTT handling and physical behavior still need verification. See [C0 status](cec/C0_STATUS.md).

@@ -1,0 +1,30 @@
+{
+  "name": "Z-Link Hub",
+  "version": "0.1",
+  "author": "Z-Link",
+  "desc": "Z-Link menu and read-only APRS heard list",
+  "kind": "app",
+  "categories": [
+    "utility"
+  ],
+  "description": "Select a tile with the arrows or dial. MENU opens a status page or the Dock APRS heard list. EXIT returns or quits. No radio control.",
+  "icon": "../../docs/visual-references/zlink-boot.png",
+  "icon_style": "color",
+  "perms": [],
+  "data_kb": 0,
+  "components": [
+    {
+      "kind": "app",
+      "bin": "build/main.bin"
+    }
+  ],
+  "entries": [
+    {
+      "name": "Z-Link Hub",
+      "comp": 0,
+      "id": 0,
+      "menu": true,
+      "size": "standard"
+    }
+  ]
+}
