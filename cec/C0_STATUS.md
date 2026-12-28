@@ -71,3 +71,8 @@ Owner explicitly approved official SPI Tool installation, new complete 4 MB back
 ## Complete backup checkpoint - 2026-12-29
 
 Owner screenshot confirms official Manager parsed a new Complete 4 MB backup from SPI Tool 1.2, 4096 KiB in one part and explicitly matched the connected radio. Local file present, 4194653 bytes (payload plus container overhead); made a second local copy and verified identical SHA256. Private backup and checksum report are outside Git and must not be uploaded. Restore not tested and no claim of absolute recoverability. With the owner approval already recorded, operator may now use the vendor CEC basic install option only, wait for successful completion, then reinstall the same checksum-verified Dock release. No SPI write was initiated by assistant.
+
+
+## CEC basic initialization completed - 2026-12-29
+
+Owner screenshot of official SPI Tool reports Done: 253 of 477 sectors erased, remaining sectors already blank; VFO shift off; standard fonts and SSB patch written and verified. This is official tool completion evidence, not an independent full SPI or calibration comparison. Same Dock beta0.5 archive SHA256 rechecked against baseline.json. Next: official Manager reinstallation of CECRT950ProBase_Radio.zip in update mode, wait through default-app installs/restarts, then verify channels/settings and free app pool before Hub installation. Preserve both local full backup copies; do not restore old storage wholesale into initialized Dock. No TX authorization.
