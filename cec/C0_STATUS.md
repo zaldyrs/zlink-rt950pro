@@ -96,3 +96,7 @@ Owner provided photo of actual RT950 Pro running Z-Link Hub. All six tiles, head
 ## Physical APRS and Satellite pages confirmed - 2026-12-29
 
 Owner photos of actual RT950 Pro show APRS "No stations heard" with MENU refresh/EXIT back, and Satellite "Dock module present"/"Controls planned" with EXIT back. These confirm physical page navigation/opening and rendered empty APRS list; module presence is not proof of satellite tracking. Both photos stay private; no upload. Foreground exit to Dock and normal RX on exit, encoder versus arrows separately, real APRS reception, long-duration test and PTT remain unconfirmed. No need to reinstall the proven Hub for these checks. Preserve v0.1.1 source at 6e78fde and installed hash from earlier checkpoint. C2 design recorded in cec/C2_ACCEPTANCE.md; next development is separate version, no RF permissions.
+
+## C1 smoke closure - 2026-12-29
+
+Owner confirmed EXIT back to CEC Dock and normal receive after exit. Physical launch, APRS empty page, Satellite module status, install/readback and return-to-radio smoke are accepted. Separate encoder-specific behavior, live APRS reception, long-duration and PTT/RF tests not independently established. Calibration not independently re-read. C1 CPK frozen locally outside repository at C:\workspace\cec-tools\stable\zlinkhub-0.1.1.cpk, SHA256 84b996e00747f436541384ba8ec1941b7280bff823874839dce3a9618cc08cb7 (9896 bytes); original cec/hub remains unchanged. No device write.

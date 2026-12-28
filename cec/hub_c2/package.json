@@ -1,0 +1,30 @@
+{
+  "name": "Z-Link Hub",
+  "version": "0.2.0",
+  "author": "Z-Link",
+  "desc": "Read-only APRS station navigation",
+  "kind": "app",
+  "categories": [
+    "utility"
+  ],
+  "description": "Browse heard stations and view position, observer source, distance and true bearing. No radio control.",
+  "icon": "../../docs/visual-references/zlink-boot.png",
+  "icon_style": "color",
+  "perms": [],
+  "data_kb": 0,
+  "components": [
+    {
+      "kind": "app",
+      "bin": "build/main.bin"
+    }
+  ],
+  "entries": [
+    {
+      "name": "Z-Link Hub",
+      "comp": 0,
+      "id": 0,
+      "menu": true,
+      "size": "standard"
+    }
+  ]
+}

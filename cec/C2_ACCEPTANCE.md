@@ -21,3 +21,13 @@ APRS list: station callsigns, heard age, position/availability status and select
 2. Official pinned SDK build without own warnings; package CRC/size/permission and linker RAM verified. Use unchanged source template gate already passed. Build artifact separately retain 0.1.1 for recovery.
 3. SDK emulator plus exact 2026-12-19 release firmware tests, state logs, empty screen and screenshot checks; only use documented emulator fixtures. If station injection is unsupported, state that limitation and test station data path in mock host tests.
 4. Physical smoke plus real received APRS packet only, compare read-only station data with existing Dock APRS list. No transmit or changes to existing beacon configuration for testing. User approval before actual package update.
+
+## C2 implementation checkpoint - 2026-12-29
+
+C1 owner confirmed EXIT and normal RX; known package archived and hash rechecked. C2 candidate 0.2.0 in hub_c2, separate emulator-only synthetic test package in hub_c2_fixture; never install the fixture on hardware. List is newest-added first, selected callsign retained across explicit refresh; when a selected station disappears it is not silently replaced. No automatic GPS power, tuning, TX, storage or writes. Distance spherical mean-earth radius, true initial bearing, invalid or absent position suppressed, last/fixed source and age (whole minutes when known) clearly labeled. Speed shown only when course known because SDK does not specify a separate speed-valid flag. C2 retains Hub layout and exact permissions.
+
+Validator validate_c2.py checks unchanged template, production and fixture packages, both SDK firmware and exact Dock 1.9 release, package CRC/size/zero permissions, stack, no fault and screenshots. Fixture checks geometry and station data with synthetic SDK modules only in the distinct test executable; does not validate the live Dock APRS engine. Local managed environment cannot launch Arm GCC (Illegal System DLL Relocation); no C2 build, emulator run or physical install yet. Run normal PowerShell command below, review screenshots and logs before separately approving any physical upgrade.
+
+    & "C:\workspace\cec-tools\venv\Scripts\python.exe" -I "C:\workspace\zlink-rt950pro\cec\validate_c2.py"
+
+C1 remains on radio. Do not reflash CEC Dock or initialize SPI for C2.
