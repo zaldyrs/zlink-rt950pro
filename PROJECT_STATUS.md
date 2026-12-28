@@ -183,3 +183,8 @@ On dev/cec-dock, C0 passed in the owner PowerShell session at 81f1baa. See [vali
 
 ## CEC Hub 0.1.1
 All standard emulator navigation, package integrity, and visual checks passed against the pinned SDK image and verified 2026-12-19 CEC Dock release base. See [C0 status](cec/C0_STATUS.md) and [released-base emulator evidence](cec/evidence/hub-0.1.1-dock19/result.log). Physical validation remains pending and requires separate approval. Independent firmware status unchanged.
+
+
+## CEC Dock physical milestone - 2026-12-29
+
+First real-device installation of Z-Link Hub 0.1.1 and full package checksum readback PASS. Dock storage recovery using the official CEC SPI Tool resolved the zero-free-space condition; free app pool 900 KiB after installation, existing packages preserved. See [CEC checkpoint](cec/C0_STATUS.md). First physical UI smoke test pending. Independent OS/recovery branch and TX gates unchanged.
