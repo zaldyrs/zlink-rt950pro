@@ -17,6 +17,38 @@ PIN = "47115b38ff8354b0116bc1a3c13e701db01a58fe"
 
 
 
+def check_screen(image, name):
+    # A 16-row app canvas used to truncate every band despite successful key logs.
+    rgb = image.convert("RGB")
+    if rgb.size != (240, 320):
+        raise ValueError(f"{name}: unexpected screen size")
+    def background(x, y, expected):
+        if any(abs(a-b) > 8 for a, b in zip(rgb.getpixel((x, y)), expected)):
+            raise ValueError(f"{name}: wrong background at {x},{y}")
+    def ink(box):
+        if max(rgb.crop(box).convert("L").getextrema()) < 110:
+            raise ValueError(f"{name}: missing text or icon at {box}")
+    base = (3, 12, 23)
+    background(18, 66, (34, 225, 193))
+    ink((40, 34, 200, 58))
+    if name == "home":
+        for i in range(6):
+            x, y = 80*(i%3), 72+76*(i//3)
+            background(x+8, y+68, (34, 225, 193) if i == 0 else (15, 36, 57))
+            # Check contrast against the selected or unselected tile.
+            for top, bottom in [(8, 43), (48, 60)]:
+                lo, hi = rgb.crop((x+4, y+top, x+76, y+bottom)).convert("L").getextrema()
+                if hi-lo < 80:
+                    raise ValueError(f"{name}: tile {i} missing graphic or label")
+        ink((20, 300, 220, 316))
+    else:
+        for y in (94, 142, 166, 214, 262, 286, 310):
+            background(10, y, base)
+        ink((30, 76, 210, 92))
+        ink((12, 124, 228, 140))
+        ink((20, 292, 220, 308))
+
+
 def main():
     env = os.environ.copy()
     env.update(PATH=os.pathsep.join(map(str, [PY.parent, MAKE, ARM, env["PATH"]])),
@@ -55,6 +87,8 @@ def main():
                     output = run(MAKE / "make.exe", "-B", "-C", folder, "all")
                     if "warning:" in output.lower():
                         raise RuntimeError("Compiler warning requires review")
+                    if folder == hub and "apptop.ld" not in output:
+                        raise RuntimeError("Hub must use the SDK 76-row canvas linker script")
                     package = folder / "build/zlinkhub.cpk"
                     data = package.read_bytes()
                     info = run(PY, "-I", "sdk/tools/mkcpk.py", "--info", package)
@@ -75,6 +109,8 @@ def main():
                                 if image.size != (240, 320):
                                     raise RuntimeError(f"Unexpected size {shot}")
                                 image.verify()
+                            with Image.open(shot) as image:
+                                check_screen(image, name)
                             report(str(shot))
             report("PASS - template and Hub emulator checks completed. Review screenshots before release.")
         except Exception as error:

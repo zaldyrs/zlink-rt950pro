@@ -1,6 +1,6 @@
 {
   "name": "Z-Link Hub",
-  "version": "0.1",
+  "version": "0.1.1",
   "author": "Z-Link",
   "desc": "Z-Link menu and read-only APRS heard list",
   "kind": "app",
