@@ -9,3 +9,20 @@
 - Next gate: obtain pinned SDK checkout, run vendor checkenv, authorize any prerequisite installation, build unchanged hello sample and run vendor emulator tests before C1.
 
 **C0 blocked; no deployable CPK.** The verified baseline is a prerelease; firmware hardware qualification is not claimed.
+
+## Host prerequisite installation - 2026-12-28
+
+Owner approved official development prerequisite installation and reported RT950 Pro running CEC Dock 1.9. Physical firmware/UID/calibration remain unverified during this task.
+
+- SDK checked out at pinned commit 47115b38ff8354b0116bc1a3c13e701db01a58fe in C:\workspace\CECDockSDK; tracked files unchanged.
+- Python 3.14.7, Pillow 13.0.0 (isolated venv), GNU Make 4.4.1 and .NET 8 Desktop Runtime 8.0.34 pass SDK checkenv.
+- GNU Make archive SHA256 (Microsoft winget manifest): fb66a02b530f7466f6222ce53c0b602c5288e601547a034e4156a512dd895ee7
+- Official Arm GNU Toolchain 14.2.rel1 Windows x86 and x64 archives downloaded, extracted and matched vendor checksums:
+  - x86: 6facb152ce431ba9a4517e939ea46f057380f8f1e56b62e8712b3f3b87d994e1
+  - x64: f074615953f76036e9a51b87f6577fdb4ed8e77d3322a6f68214e92e7859888f
+- Windows rejected both compiler executables with "Illegal System DLL Relocation" before compilation. Portable tool folders remain local; no system security settings changed. x64 is the only compiler configured in host-env.ps1.
+- Vendor checkenv after x64 setup: 8 OK, 1 MISS (Arm GNU compiler execution). Emulator and bundled Dock firmware paths detected, but runtime sample testing not performed.
+- Bundled emulator firmware SHA256: 29c95065c3a8567d5326d949f118ccbf2f64ed15b8512fbfbc8c80b270adaf47 (emulator only, not a device image for deployment).
+- C0 remains **BLOCKED** before unchanged hello build/emulator test; no CPK produced. C1 acceptance contract prepared; app development not started.
+- Next: run the x64 compiler from a normal Windows PowerShell outside the managed execution environment. If it executes, run the unchanged SDK checkenv, hello build and vendor docktest; otherwise diagnose the host issue via official Windows/Arm support without altering SDK or radio.
+- No radio connection, flash, app install, SPI clear, calibration modification or transmission.

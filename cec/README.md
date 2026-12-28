@@ -56,3 +56,19 @@ using newpkg.py and copy the nearest documented sample patterns. Keep emulator
 and tool versions and checksums logged; CPK artifacts are not flashable BTFs.
 GPLv3 SDK source obligations apply to distributed linked applications; no
 redistribution of bundled firmware/emulator binaries or private device files.
+
+## Local development activation
+
+See [C0_STATUS.md](C0_STATUS.md) for the latest gate result and [C1_ACCEPTANCE.md](C1_ACCEPTANCE.md) for the preserved Z-Link Hub scope. Local tools live under C:\workspace\cec-tools. From a normal PowerShell terminal:
+
+```powershell
+Set-Location C:\workspace\zlink-rt950pro
+. .\cec\host-env.ps1
+Set-Location C:\workspace\CECDockSDK
+make -C samples/hello
+if ($LASTEXITCODE -ne 0) { throw 'Upstream hello build failed' }
+python -I sdk/tools/docktest.py samples/hello/test.json
+if ($LASTEXITCODE -ne 0) { throw 'Upstream emulator test failed' }
+```
+
+Run these sequentially only after the host compiler runs successfully and host-env.ps1 reports checkenv PASS. C0 must pass before C1; do not flash or install anything on the radio.
