@@ -84,8 +84,22 @@ def main():
     ap.add_argument("--backup", required=True, type=Path)
     a = ap.parse_args()
     data, m = verified_package()
-    require(a.backup.is_file() and a.backup.suffix.lower() == ".cecbak"
-            and a.backup.stat().st_size == 1696488, "Expected existing CEC quick backup not found")
+    # After official initialization require the verified pre-initialization full backup.
+    evidence_dir = TOOLS / "private-backups"
+    evidence = json.loads((evidence_dir / "backup-verification.json").read_text(encoding="utf-8-sig"))
+    require(evidence.get("manager_identity_match_reported") is True
+            and evidence.get("manager_payload_kib") == 4096
+            and evidence.get("manager_parts") == 1
+            and evidence.get("copied_and_hash_verified") is True,
+            "Complete backup verification checkpoint missing")
+    require(a.backup.is_file() and a.backup.name == evidence["file"]
+            and a.backup.stat().st_size == evidence["bytes"]
+            and evidence["bytes"] >= 4 * 1024 * 1024,
+            "Expected verified full CEC backup not found")
+    expected = evidence["sha256"].lower()
+    require(sha(a.backup.read_bytes()) == expected
+            and sha((evidence_dir / evidence["file"]).read_bytes()) == expected,
+            "Full backup or local copy hash differs")
     import serial.tools.list_ports
     ports = [p for p in serial.tools.list_ports.comports() if p.device == a.port]
     require(len(ports) == 1 and (ports[0].vid, ports[0].pid) == (0x1a86, 0x7523),
@@ -110,7 +124,7 @@ def main():
             return
         require(s["running"] < 0, "Exit any foreground Dock app to the main screen before installing")
         require(s["count"] < s["max"] and s["free_kb"] >= cpk.span_of(m)//1024, "Insufficient capacity")
-        print("Preflight passed. Confirm the backup is from this radio, battery is charged, and radio is in normal mode.")
+        print("Preflight passed. Confirm the original channels/settings and normal RX are working after Dock reinstall, battery is charged, and radio is in normal mode.")
         require(input("Type READY to install only Hub 0.1.1: ").strip() == "READY", "Cancelled before write")
         # Re-check the same inventory on the same open port before writing.
         s2, before2 = inventory(r)

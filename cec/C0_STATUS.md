@@ -76,3 +76,8 @@ Owner screenshot confirms official Manager parsed a new Complete 4 MB backup fro
 ## CEC basic initialization completed - 2026-12-29
 
 Owner screenshot of official SPI Tool reports Done: 253 of 477 sectors erased, remaining sectors already blank; VFO shift off; standard fonts and SSB patch written and verified. This is official tool completion evidence, not an independent full SPI or calibration comparison. Same Dock beta0.5 archive SHA256 rechecked against baseline.json. Next: official Manager reinstallation of CECRT950ProBase_Radio.zip in update mode, wait through default-app installs/restarts, then verify channels/settings and free app pool before Hub installation. Preserve both local full backup copies; do not restore old storage wholesale into initialized Dock. No TX authorization.
+
+
+## Owner reports Dock reinstall complete - 2026-12-29
+
+Owner reports official Dock release + CEC Radio reinstall complete. Direct managed serial still denied, so live post-reinstall storage/identity/settings remain unverified. Updated installer to require both exact verified full backup copies, reading private local evidence outside Git, and confirms normal RX/channels/settings before the write. Tested local preflight against actual backup copies and validated Hub hash; access denied at COM15 before any device command. Next owner normal PowerShell run: confirm free pool >=12 KiB and expected installed Basic Skin and CEC Radio; proceed only if healthy. No automatic restore or TX.
