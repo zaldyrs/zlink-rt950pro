@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "release": "v_beta0.5",
+  "dock": "1.9",
+  "manager": "0.6.2",
+  "spi_tool": "1.2",
+  "sdk_commit": "47115b38ff8354b0116bc1a3c13e701db01a58fe",
+  "assets": [
+    {
+      "name": "CECManager-0.6.2-beta-20261219-win-x64.zip",
+      "size": 50912559,
+      "sha256": "f051eb93a76f8de202bb964d80a11731cdba788d26bbe3a987e4f3318583d707",
+      "location": "manager_zip"
+    },
+    {
+      "name": "CECRT950ProBase_Radio.zip",
+      "size": 492809,
+      "sha256": "a0fcf6df58aad1594423fd71ddec463c2fa8a16e9a166c9b84fa6ac577e89113",
+      "location": "firmware"
+    },
+    {
+      "name": "CECSpiTool.BTF",
+      "size": 64512,
+      "sha256": "816424c856e2a55525abc725e29779783bb05fd630231f91a6a9bc58fadb4f74",
+      "location": "firmware"
+    }
+  ]
+}
