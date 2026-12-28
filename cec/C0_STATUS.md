@@ -100,3 +100,7 @@ Owner photos of actual RT950 Pro show APRS "No stations heard" with MENU refresh
 ## C1 smoke closure - 2026-12-29
 
 Owner confirmed EXIT back to CEC Dock and normal receive after exit. Physical launch, APRS empty page, Satellite module status, install/readback and return-to-radio smoke are accepted. Separate encoder-specific behavior, live APRS reception, long-duration and PTT/RF tests not independently established. Calibration not independently re-read. C1 CPK frozen locally outside repository at C:\workspace\cec-tools\stable\zlinkhub-0.1.1.cpk, SHA256 84b996e00747f436541384ba8ec1941b7280bff823874839dce3a9618cc08cb7 (9896 bytes); original cec/hub remains unchanged. No device write.
+
+## C2 emulator and update/rollback verification - 2026-12-29
+
+Production Hub 0.2.0 exact candidate hash 07734ff45abc0b89f0875dd34c1230e8e4f3f90cf5e6358f3af0feb7aab000d8 compiled and passed both emulator firmware suites. Fixture manifest-only correction and both fixture emulator suites passed; screenshot review and Dock 1.9 same-name update/rollback passed. See C2_ACCEPTANCE.md for evidence, limits and installer safety. C1 remains installed physically until owner approves guarded C2 replacement.
