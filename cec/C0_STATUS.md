@@ -91,3 +91,8 @@ Owner installed Hub 0.1.1 on real RT950 Pro in normal PowerShell using guarded i
 ## Physical display launch confirmed - 2026-12-29
 
 Owner provided photo of actual RT950 Pro running Z-Link Hub. All six tiles, header, Dock status bar and bottom key labels visible with no apparent clipping; Comm highlighted. The physical launch and initial screen visual check pass. Photograph is owner material retained privately in chat, no upload to Git. Key/encoder behavior, APRS page, back/exit, normal reception following exit, long-duration behavior and live APRS data still require owner confirmation. No PTT/TX test. Use the verified running C1 as basis for C2 after smoke checks.
+
+
+## Physical APRS and Satellite pages confirmed - 2026-12-29
+
+Owner photos of actual RT950 Pro show APRS "No stations heard" with MENU refresh/EXIT back, and Satellite "Dock module present"/"Controls planned" with EXIT back. These confirm physical page navigation/opening and rendered empty APRS list; module presence is not proof of satellite tracking. Both photos stay private; no upload. Foreground exit to Dock and normal RX on exit, encoder versus arrows separately, real APRS reception, long-duration test and PTT remain unconfirmed. No need to reinstall the proven Hub for these checks. Preserve v0.1.1 source at 6e78fde and installed hash from earlier checkpoint. C2 design recorded in cec/C2_ACCEPTANCE.md; next development is separate version, no RF permissions.
