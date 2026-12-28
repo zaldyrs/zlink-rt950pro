@@ -180,3 +180,6 @@ No firmware code, flash contents, radio settings, or upstream baseline changed i
 ## CEC Dock development track - 2026-12-28
 
 On dev/cec-dock, C0 passed in the owner PowerShell session at 81f1baa. See [validation evidence](cec/C0_STATUS.md) and [Hub acceptance](cec/C1_ACCEPTANCE.md). The Hub source includes six menu entries and a read-only APRS list. C1 emulator validation remains pending. Independent firmware gates remain unchanged.
+
+## CEC Hub 0.1.1
+All standard emulator navigation, package integrity, and visual checks passed against the pinned SDK image and verified 2026-12-19 CEC Dock release base. See [C0 status](cec/C0_STATUS.md) and [released-base emulator evidence](cec/evidence/hub-0.1.1-dock19/result.log). Physical validation remains pending and requires separate approval. Independent firmware status unchanged.
