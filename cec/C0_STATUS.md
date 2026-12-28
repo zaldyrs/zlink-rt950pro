@@ -66,3 +66,8 @@ Owner confirms CEC Dock 1.9 was installed without prior CEC SPI initialization. 
 ## Storage recovery authorized; backup checkpoint pending - 2026-12-29
 
 Owner explicitly approved official SPI Tool installation, new complete 4 MB backup, CEC basic install only after backup verification, and reinstall of same Dock 1.9 release. Both locally cached firmware assets rechecked against baseline.json. Manager process launched via managed shell but exited without usable window; COM15 is enumerated, normal PowerShell required for physical serial and PF1/PF2 requires operator action. Existing quick backup preserved; no fresh complete backup observed. Provide official INSTALL.md Steps 1 and 2 to owner, stop before INIT until complete backup saved and reviewed. No radio command, initialization, calibration change or new install performed. Approval scope does not include Erase only, restore, TX, or independent BTF.
+
+
+## Complete backup checkpoint - 2026-12-29
+
+Owner screenshot confirms official Manager parsed a new Complete 4 MB backup from SPI Tool 1.2, 4096 KiB in one part and explicitly matched the connected radio. Local file present, 4194653 bytes (payload plus container overhead); made a second local copy and verified identical SHA256. Private backup and checksum report are outside Git and must not be uploaded. Restore not tested and no claim of absolute recoverability. With the owner approval already recorded, operator may now use the vendor CEC basic install option only, wait for successful completion, then reinstall the same checksum-verified Dock release. No SPI write was initiated by assistant.
