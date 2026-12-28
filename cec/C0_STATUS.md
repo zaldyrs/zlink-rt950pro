@@ -104,3 +104,7 @@ Owner confirmed EXIT back to CEC Dock and normal receive after exit. Physical la
 ## C2 emulator and update/rollback verification - 2026-12-29
 
 Production Hub 0.2.0 exact candidate hash 07734ff45abc0b89f0875dd34c1230e8e4f3f90cf5e6358f3af0feb7aab000d8 compiled and passed both emulator firmware suites. Fixture manifest-only correction and both fixture emulator suites passed; screenshot review and Dock 1.9 same-name update/rollback passed. See C2_ACCEPTANCE.md for evidence, limits and installer safety. C1 remains installed physically until owner approves guarded C2 replacement.
+
+## Hub C2 physical package replacement passed - 2026-12-29
+
+Owner approved and completed guarded 0.1.1 to 0.2.0 upgrade. Exact readback, zero package permissions, identical pre/post Dock API 12 storage summary (900 KiB free, 4 packages), other app inventory unchanged verified in local private report. See C2_ACCEPTANCE.md. Physical runtime smoke and real APRS reception still pending. No TX.
