@@ -92,3 +92,7 @@ Owner ran full validate_c35.py, ALL PASSED on pinned SDK and Dock 1.9 emulator i
 ### C3.5 physical installation checkpoint - 2026-12-29 21:06 WIB
 
 Owner approved and installed C3.5. Local guarded installer report confirms exact production SHA256 readback, prior package inventory preserved (5 packages before/after), 868 -> 864 KiB free, expected 16 -> 20 KiB Hub allocation, GPS-only permission 8. Exact installed 17056-byte artifact archived as stable/zlinkhub-0.3.5.cpk and SHA256 verified. C3.4 rollback retained. Physical typography, satellite count, live GPS motion/course, selection/zoom, exit and normal RX still pending; no TX testing or base firmware/calibration writes.
+
+### C3.5 physical display checkpoint
+
+Owner photograph confirms standard anti-aliased typography visible on the RT950 Pro, selected-station header, compass labels and clean empty-state message (no divider running through text). GPS status displays Last GPS | SAT 0, North Up, 5 km range; no stations heard. This supports correct no-fix status and physical font rendering, not live satellite acquisition or APRS motion. Actual numeric distance/bearing text with a received station, live SAT count, GPS motion/course-up, key response and normal RX remain to be assessed. Retain installed C3.5 unchanged for outdoor acceptance.
