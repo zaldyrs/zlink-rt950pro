@@ -1,0 +1,69 @@
+[
+  {
+    "install": "hub_c36/build/zlinkhub.cpk"
+  },
+  {
+    "expect_pkg": {
+      "name": "Z-Link Hub",
+      "version": "0.3.6",
+      "size": 17164,
+      "perms": 8
+    }
+  },
+  {
+    "install": "hub_c37/build/zlinkhub.cpk"
+  },
+  {
+    "expect_pkg": {
+      "name": "Z-Link Hub",
+      "version": "0.3.7",
+      "perms": 8
+    }
+  },
+  {
+    "run": "Z-Link Hub",
+    "entry": 0,
+    "seconds": 2
+  },
+  {
+    "expect_log": "home 0"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_running": false
+  },
+  {
+    "install": "hub_c36/build/zlinkhub.cpk"
+  },
+  {
+    "expect_pkg": {
+      "name": "Z-Link Hub",
+      "version": "0.3.6",
+      "size": 17164,
+      "perms": 8
+    }
+  },
+  {
+    "run": "Z-Link Hub",
+    "entry": 0,
+    "seconds": 2
+  },
+  {
+    "expect_log": "home 0"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_running": false
+  },
+  {
+    "expect_stack_free_min": 1024
+  },
+  {
+    "tool": "emulator_status",
+    "expect": "\"led_red_tx\"\\s*:\\s*false"
+  }
+]
