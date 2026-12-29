@@ -269,13 +269,13 @@
     "press": "MENU"
   },
   {
+    "expect_log": "station grid JJ00aa"
+  },
+  {
     "expect_log": "station valid 1 pos 1 geo 1"
   },
   {
     "screenshot": "build/shots/detail.png"
-  },
-  {
-    "expect_log": "station grid JJ00aa"
   },
   {
     "press": "RIGHT"
