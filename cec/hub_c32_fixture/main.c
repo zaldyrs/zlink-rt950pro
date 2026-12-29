@@ -6,7 +6,8 @@
 static int total=9, offset=0, gps_mode=1;
 static int32_t gps_lat,remote_delta;
 static int motion_test;
-static radar_frame prior_frame;
+static char prior_station[48];
+static radar_dot prior_selected,prior_other;
 static int fixture_count(void) { return total; }
 static bool fixture_heard(int i,cec_aprs_st_t *st) {
     if(i<0 || i>=total) return false;
@@ -41,7 +42,8 @@ static void fixture_key(uint8_t type,uint8_t key) {
     if(type==EV_PRESS && detail==3) {
         if(key==K_4 || key==K_5 || key==K_6) {gps_mode=key==K_4?0:key==K_5?2:1;return;}
         if(key==K_7 || key==K_8 || key==K_9) {
-            prior_frame=shown;
+            memcpy(prior_station,shown.station,sizeof prior_station);
+            prior_selected=shown.dots[0];prior_other=shown.dots[1];
             if(key==K_7) gps_lat=5000;
             else if(key==K_8) remote_delta=5000;
             else {gps_lat=0;remote_delta=0;}
@@ -55,8 +57,10 @@ static void fixture_key(uint8_t type,uint8_t key) {
 }
 static void fixture_tick(void) {
     radar_tick();
-    if(motion_test && !paint_mask && (motion_test==3 || strcmp(shown.station,prior_frame.station)) &&
-        memcmp(shown.dots,prior_frame.dots,sizeof shown.dots)) {
+    if(motion_test && !paint_mask && shown.used>=2 && shown.dots[0].selected &&
+        ((motion_test==3 && memcmp(&shown.dots[1],&prior_other,sizeof prior_other)) ||
+         (motion_test!=3 && strcmp(shown.station,prior_station) &&
+          memcmp(&shown.dots[0],&prior_selected,sizeof prior_selected)))) {
         dk_log("fixture motion %d PASS",motion_test);motion_test=0;
     }
 }
