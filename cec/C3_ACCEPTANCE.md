@@ -14,3 +14,13 @@ Use frozen Hub 0.2.0 C2 baseline, Dock 1.9 and pinned SDK. Live APRS packet list
 3. Pinned SDK clean build, exact Dock 1.9 and SDK emulator screens and stack/fault/zero-permission checks, same-name upgrade/rollback test. Review visible layout and actual logs. No physical package install without separately reviewed artifact and operator approval.
 
 Status: design checkpoint only; no C3 build or install yet.
+
+## C3 development checkpoint - 2026-12-29
+
+Owner photograph shows a recent received APRS station (2 s), Live GPS, credible local distance 1.413 km and true bearing 201 deg after the earlier test-reference diagnosis. Live C2 station/detail and plausible navigation output observed; not an independent metre-level verification because actual observer coordinates were not supplied. Do not publish received station coordinates or callsign. No device settings or package changes made by assistant. C2 frozen artifact rechecked, SHA unchanged. C3 candidate source 0.3.0 created separately in hub_c3 and hub_c3_fixture. Original hub_c2 and geo.h unchanged. North-up radar from APRS list via HASH, UP/DOWN or dial selection, LEFT/RIGHT zoom, STAR refresh, MENU detail, HASH observer position, EXIT back. Range 1/5/20/50/200 km, draw cap 48 with separate count, selected plotted first; off-range/invalid/ambiguous locations not placed. Source/coordinate page displays SDK observer, no position writes. Manual refresh only. Two 72-row canvases, individually clipped markers and rings, 1 KiB RAM-top linker. Synthetic fixture validates cardinal projections, centre, invalid and out-of-range, zoom, reference absent/fallback and key paths. Fixture never for hardware.
+
+Static JSON/Python syntax, permission manifest, stable C2 hashes and unchanged geometry header checks passed. C3 compiler, both emulator runs, screenshot review, update and rollback remain pending normal PowerShell validator:
+
+    & "C:\workspace\cec-tools\venv\Scripts\python.exe" -I "C:\workspace\zlink-rt950pro\cec\validate_c3.py"
+
+No C3 CPK release or physical update yet. Owner can compare actual observer coordinates to known GPS when C3 position page is validated; C2 numerical accuracy still not independently established.
