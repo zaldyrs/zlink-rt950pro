@@ -140,8 +140,15 @@ def main():
                             im.verify()
                         with Image.open(shot) as im:
                             rgb=im.convert("RGB")
-                            if name=="radar" and not all(max(rgb.getpixel((x,156)))>60 for x in (41,199)):
-                                raise RuntimeError("Expanded radar rim missing")
+                            if name=="radar":
+                                # SDK circle stroke is inset by one pixel (observed x42/x198),
+                                # while the filled radius reaches x41/x199. Verify the ring
+                                # palette on both edges and across three adjacent scanlines.
+                                for center in (41,199):
+                                    for y in (155,156,157):
+                                        if not any(all(abs(a-b)<=8 for a,b in zip(rgb.getpixel((x,y)),(118,145,157)))
+                                                   for x in range(center-2,center+3)):
+                                            raise RuntimeError("Expanded radar rim missing")
                             if name in ("radar","radar_moving","course_up","north_up"):
                                 for x,y in ((2,22),(2,254),(2,315)):
                                     if any(abs(a-b)>8 for a,b in zip(rgb.getpixel((x,y)),(24,42,54))):
