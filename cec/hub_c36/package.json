@@ -1,0 +1,32 @@
+{
+  "name": "Z-Link Hub",
+  "version": "0.3.6",
+  "author": "Z-Link",
+  "desc": "Live APRS station navigation",
+  "kind": "app",
+  "categories": [
+    "utility"
+  ],
+  "description": "Selected station navigation, live GPS, automatic course-up / north-up, range and true bearing. GPS power permission only; no radio control.",
+  "icon": "../../docs/visual-references/zlink-boot.png",
+  "icon_style": "color",
+  "perms": [
+    "gps"
+  ],
+  "data_kb": 0,
+  "components": [
+    {
+      "kind": "app",
+      "bin": "build/main.bin"
+    }
+  ],
+  "entries": [
+    {
+      "name": "Z-Link Hub",
+      "comp": 0,
+      "id": 0,
+      "menu": true,
+      "size": "standard"
+    }
+  ]
+}
