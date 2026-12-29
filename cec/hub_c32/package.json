@@ -1,0 +1,30 @@
+{
+  "name": "Z-Link Hub",
+  "version": "0.3.2",
+  "author": "Z-Link",
+  "desc": "Read-only APRS radar and navigation",
+  "kind": "app",
+  "categories": [
+    "utility"
+  ],
+  "description": "Browse received stations, view north-up APRS radar, range rings and observer position. No radio control.",
+  "icon": "../../docs/visual-references/zlink-boot.png",
+  "icon_style": "color",
+  "perms": [],
+  "data_kb": 0,
+  "components": [
+    {
+      "kind": "app",
+      "bin": "build/main.bin"
+    }
+  ],
+  "entries": [
+    {
+      "name": "Z-Link Hub",
+      "comp": 0,
+      "id": 0,
+      "menu": true,
+      "size": "standard"
+    }
+  ]
+}
