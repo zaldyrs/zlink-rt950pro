@@ -1,0 +1,32 @@
+{
+  "name": "Z-Link Hub",
+  "version": "0.3.9",
+  "author": "Z-Link",
+  "desc": "Live APRS station navigation",
+  "kind": "app",
+  "categories": [
+    "utility"
+  ],
+  "description": "Live APRS station navigation and single-screen station summary, grid, beacon comment and received messages. GPS-only permission; no radio control.",
+  "icon": "../../docs/visual-references/zlink-boot.png",
+  "icon_style": "color",
+  "perms": [
+    "gps"
+  ],
+  "data_kb": 0,
+  "components": [
+    {
+      "kind": "app",
+      "bin": "build/main.bin"
+    }
+  ],
+  "entries": [
+    {
+      "name": "Z-Link Hub",
+      "comp": 0,
+      "id": 0,
+      "menu": true,
+      "size": "standard"
+    }
+  ]
+}
