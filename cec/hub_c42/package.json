@@ -1,0 +1,34 @@
+{
+  "name": "Z-Link Hub",
+  "version": "0.4.2",
+  "author": "Z-Link",
+  "desc": "Live APRS station navigation",
+  "kind": "app",
+  "categories": [
+    "utility"
+  ],
+  "description": "Native APRS settings and explicit manual beacon/SMS; no background TX",
+  "icon": "../../docs/visual-references/zlink-boot.png",
+  "icon_style": "color",
+  "perms": [
+    "gps",
+    "radio",
+    "tx"
+  ],
+  "data_kb": 0,
+  "components": [
+    {
+      "kind": "app",
+      "bin": "build/main.bin"
+    }
+  ],
+  "entries": [
+    {
+      "name": "Z-Link Hub",
+      "comp": 0,
+      "id": 0,
+      "menu": true,
+      "size": "standard"
+    }
+  ]
+}
