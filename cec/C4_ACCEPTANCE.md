@@ -15,6 +15,11 @@ Pinned SDK 47115b38ff8354b0116bc1a3c13e701db01a58fe. Agent Windows process launc
 - C4.2 production build SHA256: 34f0abb53909b39bc9109c29d8be19214ca68fa62960bf7113f778362c604bd7; both production emulator runs passed in the user's prior validation log.
 - C4.2 fixture SHA256: ac5c9bdf221ac6d002dad59418490350f13f3c01d2d14a2f6a74213c5b08a881. Reused the exact compiled package; corrected only the fixture JSON (log ordering, 7 DOWN presses and no request before confirmation). Both SDK and Dock 1.9 emulator fixture runs ALL PASSED. The actual manual beacon preview, guard checks and mocked request after confirmation passed; no RF transmission.
 - C4.2 production and fixture screenshot checks passed; Dock 1.9 upgrade from C3.10 and rollback to C3.10 ALL PASSED (stack free 2440 bytes, no CPU fault).
-- Physical installation approved; guarded installer prepared but not yet executed. Native on-air beacon/SMS, native setting persistence on physical hardware and APRS package replacement remain unverified.
+- Physical installation and exact package readback PASS; physical UI/RX acceptance pending. Native on-air beacon/SMS, native setting persistence on physical hardware and APRS package replacement remain unverified.
 
 - Installer: cec/install_hub_042.py, exact C4.2 candidate 26128 bytes, SHA256 and metadata/CRC verified; exact C3.10 rollback retained. Requires backup verification, original Hub package readback, preserved Dock apps, free capacity and READY confirmation. Initial physical check is UI/RX only; no settings write or TX test.
+
+## Physical installation (2026-12-31)
+- Exact Hub 0.4.2 SHA256 readback and prior package inventory preservation PASS. Local report: hub-c42-physical-20261231-102903.json (not committed).
+- Dock API 12; 856 KiB free; packages: Basic Skin 1.29, Voice Recorder 2.4, APRS 1.4, Z-Link Hub 0.4.2, CEC Radio 1.9.
+- Physical UI/RX test pending; no manual TX confirmation or setting writes yet. Keep native APRS 1.4 installed.
