@@ -43,7 +43,7 @@ def check_screen(image, name):
             # labels have 11-14 bright rows and 131-229 bright pixels in the
             # inspected Dock 1.9 screenshot; the previous S14 had 8-10 rows.
             crop=rgb.crop((x+8,y+49,x+112,y+73)).convert("L")
-            bright=[sum(pixel>170 for pixel in crop.crop((0,yy,crop.width,yy+1)).getdata())
+            bright=[sum(pixel>170 for pixel in crop.crop((0,yy,crop.width,yy+1)).get_flattened_data())
                     for yy in range(crop.height)]
             if sum(count>0 for count in bright)<11 or sum(bright)<100:
                 raise ValueError(f"{name}: tile {i} label too small")
@@ -167,7 +167,7 @@ def main():
                                 for x,y in ((2,22),(2,254),(2,315)):
                                     if any(abs(a-b)>8 for a,b in zip(rgb.getpixel((x,y)),(24,42,54))):
                                         raise RuntimeError("Navigation panel palette mismatch")
-                                if not any(rr>190 and gg>100 and bb<130 for rr,gg,bb in rgb.crop((121,270,240,294)).getdata()):
+                                if not any(rr>190 and gg>100 and bb<130 for rr,gg,bb in rgb.crop((121,270,240,294)).get_flattened_data()):
                                     raise RuntimeError("Amber selected bearing missing")
                                 for bounds in ((0,270,119,294),(121,270,240,294)):
                                     if max(rgb.crop(bounds).convert("L").getextrema())<110:
@@ -201,8 +201,10 @@ def main():
                                         diff.paste((0,0,0),(cx-r,cy-r,cx+r+1,cy+r+1))
                                     for box in ((0,60,70,86),(170,60,240,86)):
                                         diff.paste((0,0,0),box)
-                                    if diff.crop((0,60,240,252)).getbbox():
-                                        raise RuntimeError("Unexpected change outside received-station markers")
+                                    remaining=diff.crop((0,60,240,252)).getbbox()
+                                    if remaining:
+                                        x0,y0,x1,y1=remaining
+                                        raise RuntimeError(f"Unexpected change outside station markers and shortcut areas: {(x0,y0+60,x1,y1+60)}")
                             report("PASS - compact station marker geometry (7/5 pixels)")
                             prior=hub.parent / "hub_c310_fixture/build/shots/radar.png"
                             if prior.is_file():
@@ -210,8 +212,10 @@ def main():
                                     diff=ImageChops.difference(old_img.convert("RGB"),rgb)
                                     for box in ((0,60,70,86),(170,60,240,86)):
                                         diff.paste((0,0,0),box)
-                                    if diff.crop((0,60,240,252)).getbbox():
-                                        raise RuntimeError("C4.0 A must preserve the installed radar plot")
+                                    remaining=diff.crop((0,60,240,252)).getbbox()
+                                    if remaining:
+                                        x0,y0,x1,y1=remaining
+                                        raise RuntimeError(f"Mode A must preserve the installed radar plot outside shortcut areas: {(x0,y0+60,x1,y1+60)}")
                         with Image.open(folder / "build/shots/detail.png") as a, Image.open(folder / "build/shots/message2.png") as b:
                             a,b=a.convert("RGB"),b.convert("RGB")
                             for box in ((0,20,240,68),(0,68,240,148),(0,148,240,220),(0,220,240,292),(0,296,240,320)):
