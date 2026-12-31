@@ -23,6 +23,14 @@
     {
       "name": "Station details",
       "what": "Single station details screen: call, heard age, reference, derived six-character grid, distance/bearing, motion if known, beacon comment and matching received message if present. Raw coordinates, packet format and unavailable fields are omitted here."
+    },
+    {
+      "name": "APRS options",
+      "what": "Native APRS overview, beacon setup, beacon type, advanced options, read-only native setup tree and received message inbox."
+    },
+    {
+      "name": "Manual beacon / SMS",
+      "what": "Explicit confirmation screen for a single native APRS request. Transmission is blocked if conditions are not met; a queued result is not confirmation of delivery."
     }
   ],
   "keys": [
@@ -68,11 +76,11 @@
     },
     {
       "key": "5",
-      "what": "APRS menu from radar or heard list"
+      "action": "APRS menu from radar or heard list"
     },
     {
       "key": "0",
-      "what": "Manual beacon preview; requires separate MENU confirmation"
+      "action": "Manual beacon preview; requires separate MENU confirmation"
     }
   ],
   "how_to": [
@@ -98,11 +106,11 @@
   "faq": [
     {
       "q": "Can I send a beacon?",
-      "a": "No. The Hub only reads the existing list."
+      "a": "Yes, only after explicit confirmation and the native APRS checks. Automatic beaconing, ACK/retry and digipeater/TNC remain unsupported by the Hub."
     }
   ],
   "limits": [
-    "No tuning, transmission, web connection, setting changes or satellite tracking.",
+    "No direct tuning, automatic beaconing, automatic message retries, APRS package removal, web connection or satellite tracking. Native APRS ON, timing, ACK and unsupported options are read-only. Manual TX requires the configured native APRS settings, allowed low-power FM simplex and explicit confirmation; beacon requires live GPS.",
     "Received path and structured telemetry are not available through the APRS station API. No decoder service is started."
   ]
 }

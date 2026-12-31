@@ -23,6 +23,10 @@
     {
       "name": "Station details",
       "what": "Single station details screen: call, heard age, reference, derived six-character grid, distance/bearing, motion if known, beacon comment and matching received message if present. Raw coordinates, packet format and unavailable fields are omitted here."
+    },
+    {
+      "name": "APRS options",
+      "what": "Native APRS overview, beacon setup, beacon type, advanced options, read-only native setup tree and received message inbox."
     }
   ],
   "keys": [
@@ -68,11 +72,11 @@
     },
     {
       "key": "5",
-      "what": "APRS menu from radar or heard list"
+      "action": "APRS menu from radar or heard list"
     },
     {
       "key": "0",
-      "what": "Manual beacon preview; read only"
+      "action": "Manual beacon preview; read only"
     }
   ],
   "how_to": [
@@ -98,7 +102,7 @@
   "faq": [
     {
       "q": "Can I send a beacon?",
-      "a": "No. The Hub only reads the existing list."
+      "a": "No. Manual beacon and SMS are previews only in v0.4.1; settings and messages are read-only."
     }
   ],
   "limits": [
