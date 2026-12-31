@@ -1,0 +1,256 @@
+[
+  {
+    "install": "build/zlinkhub.cpk"
+  },
+  {
+    "expect_pkg": {
+      "name": "Z-Link Hub",
+      "entries": 1,
+      "settings": 0,
+      "kind": "app"
+    }
+  },
+  {
+    "run": "Z-Link Hub",
+    "entry": 0,
+    "seconds": 2
+  },
+  {
+    "expect_log": "nav std fonts 15"
+  },
+  {
+    "expect_running": true
+  },
+  {
+    "expect_log": "home 0"
+  },
+  {
+    "screenshot": "build/shots/home.png"
+  },
+  {
+    "press": "MENU"
+  },
+  {
+    "expect_log": "page 0 heard 0"
+  },
+  {
+    "screenshot": "build/shots/page0.png"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_log": "home 0"
+  },
+  {
+    "press": "RIGHT"
+  },
+  {
+    "expect_log": "focus 1"
+  },
+  {
+    "press": "MENU"
+  },
+  {
+    "expect_log": "page 1 heard 0"
+  },
+  {
+    "screenshot": "build/shots/page1.png"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_log": "home 1"
+  },
+  {
+    "press": "RIGHT"
+  },
+  {
+    "expect_log": "focus 2"
+  },
+  {
+    "press": "MENU"
+  },
+  {
+    "expect_log": "page 2 heard 0"
+  },
+  {
+    "screenshot": "build/shots/page2.png"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_log": "home 2"
+  },
+  {
+    "press": "RIGHT"
+  },
+  {
+    "expect_log": "focus 3"
+  },
+  {
+    "press": "MENU"
+  },
+  {
+    "expect_log": "radar range 2000 plots 0 out 0 missing 0 capped 0 ref [01]"
+  },
+  {
+    "screenshot": "build/shots/radar_empty.png"
+  },
+  {
+    "press": "HASH"
+  },
+  {
+    "expect_log": "observer page valid [01]"
+  },
+  {
+    "screenshot": "build/shots/observer.png"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_log": "page 3 heard 0"
+  },
+  {
+    "screenshot": "build/shots/page3.png"
+  },
+  {
+    "press": "MENU"
+  },
+  {
+    "expect_log": "radar range 2000 plots 0 out 0 missing 0 capped 0 ref [01]"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_log": "page 3 heard 0"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_log": "home 3"
+  },
+  {
+    "screenshot": "build/shots/home_restored.png"
+  },
+  {
+    "press": "HASH"
+  },
+  {
+    "expect_log": "radar range 2000 plots 0 out 0 missing 0 capped 0 ref [01]"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_log": "page 3 heard 0"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_log": "home 3"
+  },
+  {
+    "press": "RIGHT"
+  },
+  {
+    "expect_log": "focus 4"
+  },
+  {
+    "press": "MENU"
+  },
+  {
+    "expect_log": "page 4 heard 0"
+  },
+  {
+    "screenshot": "build/shots/page4.png"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_log": "home 4"
+  },
+  {
+    "press": "RIGHT"
+  },
+  {
+    "expect_log": "focus 5"
+  },
+  {
+    "press": "MENU"
+  },
+  {
+    "expect_log": "page 5 heard 0"
+  },
+  {
+    "screenshot": "build/shots/page5.png"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_log": "home 5"
+  },
+  {
+    "press": "RIGHT"
+  },
+  {
+    "expect_log": "focus 0"
+  },
+  {
+    "press": "DOWN"
+  },
+  {
+    "expect_log": "focus 2"
+  },
+  {
+    "press": "UP"
+  },
+  {
+    "expect_log": "focus 0"
+  },
+  {
+    "press": "LEFT"
+  },
+  {
+    "expect_log": "focus 5"
+  },
+  {
+    "encoder": 1
+  },
+  {
+    "expect_log": "focus 0"
+  },
+  {
+    "encoder": -1
+  },
+  {
+    "expect_log": "focus 5"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "wait": 0.5
+  },
+  {
+    "expect_running": false
+  },
+  {
+    "expect_stack_free_min": 1024
+  },
+  {
+    "tool": "emulator_status",
+    "expect": "\"led_red_tx\"\\s*:\\s*false"
+  }
+]
