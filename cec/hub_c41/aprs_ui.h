@@ -47,7 +47,7 @@ static void ui_clip(int y,int x,int w,const char *s,int f,uint16_t bg,uint16_t f
 }
 static void ui_line(int y,const char *a,const char *b,bool sel) {
     uint16_t bg=sel?UI_SEL:UI_BG;
-    gfx->canvas_open(0,240,y,38,bg);
+    gfx->canvas_open(0,240,y,y+38,bg);
     ui_clip(y+3,8,224,a,NAV_BODY,bg,sel?TEAL:C_WHITE);
     if(b && *b)ui_clip(y+20,8,224,b,NAV_LABEL,bg,ICE);
     gfx->canvas_flush();
@@ -60,15 +60,15 @@ static void ui_wrap(int top,const char *s,uint16_t fg) {
             if(nav_width(line,NAV_BODY)>224){line[--n]=0;break;}s++;
         }
         if(!n)break;
-        gfx->canvas_open(0,240,y,20,UI_BG);nav_text(y+2,8,line,NAV_BODY,UI_BG,fg);gfx->canvas_flush();
+        gfx->canvas_open(0,240,y,y+20,UI_BG);nav_text(y+2,8,line,NAV_BODY,UI_BG,fg);gfx->canvas_flush();
     }
 }
 static void ui_heading(const char *s,const char *help) {
     gfx->fill(20,0,240,300,UI_BG);
-    gfx->canvas_open(0,240,20,36,UI_BG);
+    gfx->canvas_open(0,240,20,56,UI_BG);
     ui_clip(23,8,224,s,NAV_TITLE,UI_BG,C_WHITE);
     gfx->hline(54,8,224,TEAL);gfx->canvas_flush();
-    gfx->canvas_open(0,240,286,34,UI_BG);
+    gfx->canvas_open(0,240,286,320,UI_BG);
     hub_center(120,286,17,232,help,NAV_LABEL,UI_BG,TEAL);
     hub_center(120,303,17,232,"EXIT Back",NAV_LABEL,UI_BG,ICE);
     gfx->canvas_flush();

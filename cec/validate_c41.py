@@ -138,7 +138,7 @@ def main():
                             with Image.open(shot) as image:
                                 check_screen(image, name)
                             report(str(shot))
-                    names = (["radar_empty", "observer"] if folder == hub else
+                    names = (["radar_empty", "observer", "aprs_menu"] if folder == hub else
                              ["radar", "radar_moving", "radar_sat11", "course_up", "north_up", "radar_close", "radar_zoom", "radar_no_reference", "radar_fallback", "observer", "detail", "message2", "invalid", "list_restored", "radar_empty_live", "radar_first_station", "aprs_menu", "inbox", "inbox_detail", "beacon_setup", "ticker_scroll", "mode_a", "mode_b", "mode_c", "mode_d"] if folder == fixture else [])
                     for name in names:
                         shot = folder / "build/shots" / (name + ".png")
@@ -149,6 +149,10 @@ def main():
                             im.verify()
                         with Image.open(shot) as im:
                             rgb=im.convert("RGB")
+                            if name in ("aprs_menu","inbox","inbox_detail","beacon_setup","confirm_beacon"):
+                                for box in ((4,20,236,55),(4,56,236,118),(4,286,236,320)):
+                                    if max(rgb.crop(box).convert("L").getextrema())<110:
+                                        raise RuntimeError("APRS page is missing readable title, content or footer")
                             if name=="radar":
                                 # SDK circle stroke is inset by one pixel (observed x42/x198),
                                 # while the filled radius reaches x41/x199. Verify the ring
