@@ -11,10 +11,10 @@
     "expect_log": "nav std fonts 15"
   },
   {
-    "expect_log": "C3 fixtures PASS"
+    "expect_log": "C4.2 TX guard PASS"
   },
   {
-    "expect_log": "C4.2 TX guard PASS"
+    "expect_log": "C3 fixtures PASS"
   },
   {
     "press": "DOWN"
@@ -536,31 +536,16 @@
     "press": "DOWN"
   },
   {
-    "press": "DOWN"
-  },
-  {
-    "press": "DOWN"
-  },
-  {
-    "press": "DOWN"
-  },
-  {
-    "press": "DOWN"
-  },
-  {
-    "press": "DOWN"
-  },
-  {
-    "press": "DOWN"
-  },
-  {
-    "press": "DOWN"
+    "expect_log": "aprs ui page 0 row 7"
   },
   {
     "press": "MENU"
   },
   {
     "screenshot": "build/shots/confirm_beacon.png"
+  },
+  {
+    "expect_no_log": "fixture beacon queued|aprs explicit request rc"
   },
   {
     "press": "MENU"
