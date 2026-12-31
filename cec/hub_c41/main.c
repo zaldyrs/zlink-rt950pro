@@ -493,8 +493,8 @@ static void nav_xy(int deg,int r,int *x,int *y) {
 }
 // Key hints occupy only the unused upper corners, outside the compass rim.
 static void nav_key_guide(void) {
-    static const char *const left[]={"1/2 Zoom","3Mode 4Up"};
-    static const char *const right[]={"Arrow Sel","5APRS 0Bcn"};
+    static const char *const left[]={"1/2 Zoom","3.Mode 4.Up"};
+    static const char *const right[]={"Arrow Sel","5.APRS 0.Bcn"};
     for(int i=0;i<2;i++) {
         int y=61+12*i;
         if(nav_width(left[i],NAV_LABEL)<=65)
