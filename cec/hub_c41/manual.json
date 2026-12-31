@@ -90,7 +90,8 @@
         "Select APRS and press # at Home or in the list; MENU opens radar directly if the list is empty.",
         "All arrows select stations, 1 zooms in, 2 zooms out. Radar reads GPS and received stations every second while open; * forces refresh.",
         "MENU opens detail; # shows observer position. EXIT back.",
-        "3 changes style; 4 toggles orientation. No calibrated compass: course requires GPS movement."
+        "3 changes style; 4 toggles orientation. No calibrated compass: course requires GPS movement.",
+        "Compact upper-corner key hints remain visible in all navigation modes, even without GPS or stations."
       ]
     }
   ],

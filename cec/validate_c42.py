@@ -153,6 +153,11 @@ def main():
                                 for box in ((4,20,236,55),(4,56,236,118),(4,286,236,320)):
                                     if max(rgb.crop(box).convert("L").getextrema())<110:
                                         raise RuntimeError("APRS page is missing readable title, content or footer")
+                            if name in ("radar","radar_empty","radar_no_reference","mode_a","mode_b","mode_c","mode_d"):
+                                for box in ((3,61,70,73),(3,73,70,85),(170,61,237,73),(170,73,237,85)):
+                                    lo,hi=rgb.crop(box).convert("L").getextrema()
+                                    if hi-lo<55:
+                                        raise RuntimeError("Navigation shortcut text missing")
                             if name=="radar":
                                 # SDK circle stroke is inset by one pixel (observed x42/x198),
                                 # while the filled radius reaches x41/x199. Verify the ring
@@ -198,13 +203,18 @@ def main():
                                     diff=ImageChops.difference(old_im.convert("RGB"),rgb)
                                     for cx,cy,r in ((164,112,6),(120,112,3),(164,156,3),(120,200,3),(76,156,3),(120,156,3)):
                                         diff.paste((0,0,0),(cx-r,cy-r,cx+r+1,cy+r+1))
+                                    for box in ((0,60,70,86),(170,60,240,86)):
+                                        diff.paste((0,0,0),box)
                                     if diff.crop((0,60,240,252)).getbbox():
                                         raise RuntimeError("Unexpected change outside received-station markers")
                             report("PASS - compact station marker geometry (7/5 pixels)")
                             prior=hub.parent / "hub_c310_fixture/build/shots/radar.png"
                             if prior.is_file():
                                 with Image.open(prior) as old_img:
-                                    if ImageChops.difference(old_img.convert("RGB").crop((0,60,240,252)),rgb.crop((0,60,240,252))).getbbox():
+                                    diff=ImageChops.difference(old_img.convert("RGB"),rgb)
+                                    for box in ((0,60,70,86),(170,60,240,86)):
+                                        diff.paste((0,0,0),box)
+                                    if diff.crop((0,60,240,252)).getbbox():
                                         raise RuntimeError("C4.2 A must preserve the installed radar plot")
                         with Image.open(folder / "build/shots/detail.png") as a, Image.open(folder / "build/shots/message2.png") as b:
                             a,b=a.convert("RGB"),b.convert("RGB")
@@ -232,7 +242,7 @@ def main():
                             a,b,c,d=[i.convert("RGB") for i in (a,b,c,d)]
                             if not ImageChops.difference(a.crop((0,60,240,252)),b.crop((0,60,240,252))).getbbox():
                                 raise RuntimeError("Direct arrow mode identical to radar")
-                            if min(c.getpixel((5,70)))<180 or max(a.getpixel((5,70)))>100:
+                            if min(c.getpixel((1,70)))<180 or max(a.getpixel((1,70)))>100:
                                 raise RuntimeError("Daylight palette missing")
                             if not ImageChops.difference(a.crop((120,252,240,300)),d.crop((120,252,240,300))).getbbox():
                                 raise RuntimeError("Vehicle speed field missing")

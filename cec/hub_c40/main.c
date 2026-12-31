@@ -482,6 +482,18 @@ static void nav_xy(int deg,int r,int *x,int *y) {
     float a=deg*0.017453292519943295f;
     *x=CX+(int)(r*mathf->sinf(a));*y=CY-(int)(r*mathf->cosf(a));
 }
+// Key hints occupy only the unused upper corners, outside the compass rim.
+static void nav_key_guide(void) {
+    static const char *const left[]={"1/2 Zoom","3Mode 4Up"};
+    static const char *const right[]={"Arrow Sel","OK Info"};
+    for(int i=0;i<2;i++) {
+        int y=61+12*i;
+        if(nav_width(left[i],NAV_LABEL)<=65)
+            nav_text(y,4,left[i],NAV_LABEL,NAV_BG,NAV_INK);
+        if(nav_width(right[i],NAV_LABEL)<=65)
+            nav_right(y,236,right[i],NAV_LABEL,NAV_BG,NAV_INK);
+    }
+}
 static void radar_band(int top,int bottom,const radar_dot *dots,int used,int rotation,int course,unsigned range,int target) {
     gfx->canvas_open(0,240,top,bottom,NAV_BG);
     // Filled map field with two rings, solid major ticks and minor tick marks.
@@ -558,6 +570,7 @@ static void radar_band(int top,int bottom,const radar_dot *dots,int used,int rot
             nav_right(231,230,cog,NAV_BODY,NAV_PANEL,NAV_INK);
         }
     }
+    if(top==60) nav_key_guide();
     gfx->canvas_flush();
 }
 typedef struct {
@@ -649,6 +662,7 @@ static void radar_paint(const radar_frame *f,unsigned part) {
         if(f->have) radar_band(top,top+64,f->dots,f->used,f->rotation,f->course,f->range,f->target);
         else {
             gfx->canvas_open(0,240,top,top+64,NAV_BG);
+            if(part==1) nav_key_guide();
             if(part==2) nav_text(143,120-nav_width("Observer unavailable",NAV_BODY)/2,"Observer unavailable",NAV_BODY,NAV_BG,NAV_INK);
             gfx->canvas_flush();
         }
