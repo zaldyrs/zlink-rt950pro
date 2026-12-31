@@ -39,9 +39,13 @@ def check_screen(image, name):
                 lo,hi=rgb.crop((x+8,y+top,x+112,y+bottom)).convert("L").getextrema()
                 if hi-lo<60:
                     raise ValueError(f"{name}: tile {i} missing graphic or label")
-            # Text is a full S20 label, not the small S14 used previously.
+            # S20 is the font's nominal size, not the ink height. Actual S20
+            # labels have 11-14 bright rows and 131-229 bright pixels in the
+            # inspected Dock 1.9 screenshot; the previous S14 had 8-10 rows.
             crop=rgb.crop((x+8,y+49,x+112,y+73)).convert("L")
-            if sum(max(crop.crop((0,yy,crop.width,yy+1)).getextrema())>170 for yy in range(crop.height)) < 12:
+            bright=[sum(pixel>170 for pixel in crop.crop((0,yy,crop.width,yy+1)).getdata())
+                    for yy in range(crop.height)]
+            if sum(count>0 for count in bright)<11 or sum(bright)<100:
                 raise ValueError(f"{name}: tile {i} label too small")
         ink((20,272,220,320))
     else:
