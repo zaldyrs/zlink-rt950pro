@@ -1,6 +1,6 @@
 # C4 staged candidates ? 2026-12-31
 Installed baseline: 0.3.10, SHA256 abb60b43054c543e51fb81a61c10b65f4cb981fca7887e9680d9e6c5ae39f39c.
-Status: **source candidates only; no compiler/emulator result yet, no physical install**.
+Status: **C4.0, C4.1 and C4.2 emulator validation passed; no physical install**.
 Pinned SDK 47115b38ff8354b0116bc1a3c13e701db01a58fe. Agent Windows process launch of ARM GCC 14.2.1 is blocked by Illegal System DLL Relocation; validate in normal PowerShell.
 - 0.4.0: 1/2 zoom; arrows select; 3 cycles original A radar, B direct, C daylight, D vehicle; 4 changes north/course orientation. Nearest positioned station scrolls at bottom independently of selected station. GPS only permissions.
 - 0.4.1: 5 opens native APRS overview, read-only beacon setup/type/advanced, native APRS subtree browser (if host exposes it), received inbox and selected message. 0 opens read-only beacon preview. GPS only.
@@ -9,3 +9,10 @@ Pinned SDK 47115b38ff8354b0116bc1a3c13e701db01a58fe. Agent Windows process launc
 - Run validate_c4.py (all three, halt on first failure) in user PowerShell. Review 240x320 screenshots and permission/CRC/hash checks; rollback emulator candidate to C3.10. No physical installer until validation and separate approval, and no RF test without authorization.
 
 - Compact navigation key hints: top map corners, visible across all four layouts and without GPS. Radar radius, numeric fields and independent ticker unchanged.
+
+## Validation results (2026-12-31)
+- C4.0 and C4.1 full validator logs: ALL PASSED, including upgrade and rollback.
+- C4.2 production build SHA256: 34f0abb53909b39bc9109c29d8be19214ca68fa62960bf7113f778362c604bd7; both production emulator runs passed in the user's prior validation log.
+- C4.2 fixture SHA256: ac5c9bdf221ac6d002dad59418490350f13f3c01d2d14a2f6a74213c5b08a881. Reused the exact compiled package; corrected only the fixture JSON (log ordering, 7 DOWN presses and no request before confirmation). Both SDK and Dock 1.9 emulator fixture runs ALL PASSED. The actual manual beacon preview, guard checks and mocked request after confirmation passed; no RF transmission.
+- C4.2 production and fixture screenshot checks passed; Dock 1.9 upgrade from C3.10 and rollback to C3.10 ALL PASSED (stack free 2440 bytes, no CPU fault).
+- Physical installation is not yet approved. Native on-air beacon/SMS, native setting persistence on physical hardware and APRS package replacement remain unverified.
