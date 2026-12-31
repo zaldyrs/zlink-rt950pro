@@ -1,0 +1,123 @@
+"""Run the pinned CEC Hub template and application in the bundled emulator only."""
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+ROOT = Path(r"C:\workspace")
+SDK = ROOT / "CECDockSDK"
+TOOLS = ROOT / "cec-tools"
+ARM = TOOLS / "arm-gnu-14.2-x64/bin"
+MAKE = TOOLS / "make-4.4.1/bin"
+PY = TOOLS / "venv/Scripts/python.exe"
+FW = SDK / "firmware/CECRT950ProBase.BTF"
+PIN = "47115b38ff8354b0116bc1a3c13e701db01a58fe"
+
+
+
+def check_screen(image, name):
+    # A 16-row app canvas used to truncate every band despite successful key logs.
+    rgb = image.convert("RGB")
+    if rgb.size != (240, 320):
+        raise ValueError(f"{name}: unexpected screen size")
+    def background(x, y, expected):
+        if any(abs(a-b) > 8 for a, b in zip(rgb.getpixel((x, y)), expected)):
+            raise ValueError(f"{name}: wrong background at {x},{y}")
+    def ink(box):
+        if max(rgb.crop(box).convert("L").getextrema()) < 110:
+            raise ValueError(f"{name}: missing text or icon at {box}")
+    base = (3, 12, 23)
+    background(18, 66, (34, 225, 193))
+    ink((40, 34, 200, 58))
+    if name == "home":
+        for i in range(6):
+            x, y = 80*(i%3), 72+76*(i//3)
+            background(x+8, y+68, (34, 225, 193) if i == 0 else (15, 36, 57))
+            # Check contrast against the selected or unselected tile.
+            for top, bottom in [(8, 43), (48, 60)]:
+                lo, hi = rgb.crop((x+4, y+top, x+76, y+bottom)).convert("L").getextrema()
+                if hi-lo < 80:
+                    raise ValueError(f"{name}: tile {i} missing graphic or label")
+        ink((20, 300, 220, 316))
+    else:
+        for y in (94, 142, 166, 214, 262, 286, 310):
+            background(10, y, base)
+        ink((30, 76, 210, 92))
+        ink((12, 124, 228, 140))
+        ink((20, 292, 220, 308))
+
+
+def main():
+    env = os.environ.copy()
+    env.update(PATH=os.pathsep.join(map(str, [PY.parent, MAKE, ARM, env["PATH"]])),
+               TOOLCHAIN=ARM.as_posix(), DOCK_EMU=str(SDK / "emulator/Rt950Cli.exe"),
+               DOCK_FIRMWARE=str(FW), PYTHONIOENCODING="utf-8")
+    with (TOOLS / "hub-validation.log").open("w", encoding="utf-8") as log:
+        def report(line):
+            print(line, flush=True)
+            print(line, file=log, flush=True)
+
+        def run(*args):
+            report(subprocess.list2cmdline(list(map(str, args))))
+            result = subprocess.run(args, cwd=SDK, env=env, stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, encoding="utf-8",
+                                    errors="replace", timeout=180)
+            report(result.stdout.rstrip())
+            if result.returncode:
+                raise RuntimeError(f"{args[0]} exited {result.returncode}")
+            return result.stdout.strip()
+
+        try:
+            if run("git", "rev-parse", "HEAD") != PIN or run("git", "status", "--porcelain"):
+                raise RuntimeError("Expected a clean pinned SDK checkout")
+            if hashlib.sha256(FW.read_bytes()).hexdigest() != "29c95065c3a8567d5326d949f118ccbf2f64ed15b8512fbfbc8c80b270adaf47":
+                raise RuntimeError("Unexpected emulator firmware")
+            run(PY, "-I", "sdk/tools/checkenv.py")
+            import tempfile
+            import struct
+            from PIL import Image
+            hub = Path(__file__).resolve().parent / "hub"
+            with tempfile.TemporaryDirectory(dir=TOOLS) as tmp:
+                template = Path(tmp) / "template"
+                run(PY, "-I", "sdk/tools/newpkg.py", template, "Z-Link Hub", "--kind", "app")
+                for folder in (template, hub):
+                    start = time.time_ns()
+                    output = run(MAKE / "make.exe", "-B", "-C", folder, "all")
+                    if "warning:" in output.lower():
+                        raise RuntimeError("Compiler warning requires review")
+                    if folder == hub and "apptop.ld" not in output:
+                        raise RuntimeError("Hub must use the SDK 76-row canvas linker script")
+                    package = folder / "build/zlinkhub.cpk"
+                    data = package.read_bytes()
+                    info = run(PY, "-I", "sdk/tools/mkcpk.py", "--info", package)
+                    if (package.stat().st_mtime_ns < start or "CRC ok" not in info or
+                            struct.unpack_from("<I", data, 8)[0] != len(data) or
+                            struct.unpack_from("<HHI", data, 124) != (0, 0, 0)):
+                        raise RuntimeError("Package freshness, length, CRC, storage or permission check failed")
+                    report("SHA256 " + hashlib.sha256(data).hexdigest())
+                    result = run(PY, "-I", "sdk/tools/docktest.py", folder / "test.json")
+                    if not result.endswith("== ALL PASSED"):
+                        raise RuntimeError("Missing emulator success marker")
+                    if folder == hub:
+                        for name in ["home"] + [f"page{i}" for i in range(6)]:
+                            shot = hub / "build/shots" / (name + ".png")
+                            if shot.stat().st_mtime_ns < start:
+                                raise RuntimeError(f"Stale screenshot {shot}")
+                            with Image.open(shot) as image:
+                                if image.size != (240, 320):
+                                    raise RuntimeError(f"Unexpected size {shot}")
+                                image.verify()
+                            with Image.open(shot) as image:
+                                check_screen(image, name)
+                            report(str(shot))
+            report("PASS - template and Hub emulator checks completed. Review screenshots before release.")
+        except Exception as error:
+            report(f"STOP - {error}")
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

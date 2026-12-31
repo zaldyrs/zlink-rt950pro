@@ -1,0 +1,464 @@
+[
+  {
+    "install": "build/zlc3fixture.cpk"
+  },
+  {
+    "run": "ZL C3 Fixture",
+    "entry": 0,
+    "seconds": 2
+  },
+  {
+    "expect_log": "nav std fonts 15"
+  },
+  {
+    "expect_log": "C3 fixtures PASS"
+  },
+  {
+    "press": "DOWN"
+  },
+  {
+    "press": "RIGHT"
+  },
+  {
+    "expect_log": "focus 3"
+  },
+  {
+    "press": "MENU"
+  },
+  {
+    "expect_log": "page 3 heard 9"
+  },
+  {
+    "screenshot": "build/shots/list.png"
+  },
+  {
+    "press": "HASH"
+  },
+  {
+    "expect_log": "nearest TEST0"
+  },
+  {
+    "expect_log": "radar range 2000 plots 6 out 1 missing 2 capped 0 ref 1"
+  },
+  {
+    "screenshot": "build/shots/radar.png"
+  },
+  {
+    "expect_log": "nav satellites used 8"
+  },
+  {
+    "expect_log": "nav mode 0"
+  },
+  {
+    "wait": 2
+  },
+  {
+    "screenshot": "build/shots/ticker_scroll.png"
+  },
+  {
+    "press": "3"
+  },
+  {
+    "expect_log": "nav mode 1"
+  },
+  {
+    "screenshot": "build/shots/mode_b.png"
+  },
+  {
+    "press": "3"
+  },
+  {
+    "expect_log": "nav mode 2"
+  },
+  {
+    "screenshot": "build/shots/mode_c.png"
+  },
+  {
+    "press": "3"
+  },
+  {
+    "expect_log": "nav mode 3"
+  },
+  {
+    "screenshot": "build/shots/mode_d.png"
+  },
+  {
+    "press": "3"
+  },
+  {
+    "expect_log": "nav mode 0"
+  },
+  {
+    "screenshot": "build/shots/mode_a.png"
+  },
+  {
+    "press": "VM"
+  },
+  {
+    "wait": 2
+  },
+  {
+    "expect_log": "nav satellites used 11"
+  },
+  {
+    "screenshot": "build/shots/radar_sat11.png"
+  },
+  {
+    "press": "VM"
+  },
+  {
+    "wait": 2
+  },
+  {
+    "expect_log": "nav satellites used 8"
+  },
+  {
+    "press": "7"
+  },
+  {
+    "wait": 2
+  },
+  {
+    "expect_log": "fixture motion 1 PASS"
+  },
+  {
+    "screenshot": "build/shots/radar_moving.png"
+  },
+  {
+    "press": "8"
+  },
+  {
+    "wait": 2
+  },
+  {
+    "expect_log": "fixture motion 2 PASS"
+  },
+  {
+    "press": "9"
+  },
+  {
+    "wait": 2
+  },
+  {
+    "expect_log": "fixture motion 3 PASS"
+  },
+  {
+    "press": "0"
+  },
+  {
+    "wait": 2
+  },
+  {
+    "expect_log": "nav rotation 90 course 90"
+  },
+  {
+    "expect_log": "fixture rotation PASS"
+  },
+  {
+    "screenshot": "build/shots/course_up.png"
+  },
+  {
+    "press": "4"
+  },
+  {
+    "expect_log": "nav rotation 0 course 90"
+  },
+  {
+    "screenshot": "build/shots/north_up.png"
+  },
+  {
+    "press": "0"
+  },
+  {
+    "wait": 2
+  },
+  {
+    "expect_log": "nav rotation 0 course -1"
+  },
+  {
+    "press": "4"
+  },
+  {
+    "press": "DOWN"
+  },
+  {
+    "expect_log": "fixture selected 7 range 2000"
+  },
+  {
+    "press": "RIGHT"
+  },
+  {
+    "expect_log": "fixture selected 6 range 2000"
+  },
+  {
+    "press": "UP"
+  },
+  {
+    "expect_log": "fixture selected 7 range 2000"
+  },
+  {
+    "press": "LEFT"
+  },
+  {
+    "expect_log": "fixture selected 8 range 2000"
+  },
+  {
+    "press": "1"
+  },
+  {
+    "expect_log": "radar range 1000 plots 1 out 6 missing 2 capped 0 ref 1"
+  },
+  {
+    "screenshot": "build/shots/radar_close.png"
+  },
+  {
+    "press": "1"
+  },
+  {
+    "expect_log": "radar range 500 plots 1 out 6 missing 2 capped 0 ref 1"
+  },
+  {
+    "press": "1"
+  },
+  {
+    "expect_log": "radar range 250 plots 1 out 6 missing 2 capped 0 ref 1"
+  },
+  {
+    "press": "2"
+  },
+  {
+    "press": "2"
+  },
+  {
+    "press": "2"
+  },
+  {
+    "expect_log": "radar range 2000 plots 6 out 1 missing 2 capped 0 ref 1"
+  },
+  {
+    "press": "2"
+  },
+  {
+    "expect_log": "radar range 5000 plots 6 out 1 missing 2 capped 0 ref 1"
+  },
+  {
+    "press": "2"
+  },
+  {
+    "expect_log": "radar range 10000 plots 6 out 1 missing 2 capped 0 ref 1"
+  },
+  {
+    "press": "2"
+  },
+  {
+    "expect_log": "radar range 20000 plots 7 out 0 missing 2 capped 0 ref 1"
+  },
+  {
+    "screenshot": "build/shots/radar_zoom.png"
+  },
+  {
+    "press": "SIDE_A"
+  },
+  {
+    "wait": 2
+  },
+  {
+    "expect_log": "radar range 20000 plots 0 out 0 missing 9 capped 0 ref 0"
+  },
+  {
+    "expect_log": "nav satellites used -1"
+  },
+  {
+    "screenshot": "build/shots/radar_no_reference.png"
+  },
+  {
+    "press": "SIDE_B"
+  },
+  {
+    "wait": 2
+  },
+  {
+    "expect_log": "radar range 20000 plots 7 out 0 missing 2 capped 0 ref 1"
+  },
+  {
+    "expect_log": "nav satellites used 0"
+  },
+  {
+    "screenshot": "build/shots/radar_fallback.png"
+  },
+  {
+    "press": "HASH"
+  },
+  {
+    "expect_log": "observer page valid 1"
+  },
+  {
+    "screenshot": "build/shots/observer.png"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "press": "6"
+  },
+  {
+    "wait": 2
+  },
+  {
+    "press": "MENU"
+  },
+  {
+    "expect_log": "station valid 1 pos 1 geo 1"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "screenshot": "build/shots/list_restored.png"
+  },
+  {
+    "press": "MENU"
+  },
+  {
+    "expect_log": "station grid JJ00aa"
+  },
+  {
+    "expect_log": "station packet comment 1"
+  },
+  {
+    "expect_log": "station messages 2 index 0"
+  },
+  {
+    "expect_log": "station valid 1 pos 1 geo 1"
+  },
+  {
+    "screenshot": "build/shots/detail.png"
+  },
+  {
+    "press": "DOWN"
+  },
+  {
+    "expect_log": "station messages 2 index 1"
+  },
+  {
+    "screenshot": "build/shots/message2.png"
+  },
+  {
+    "press": "UP"
+  },
+  {
+    "expect_log": "station messages 2 index 0"
+  },
+  {
+    "press": "STAR"
+  },
+  {
+    "expect_log": "station grid JJ00aa"
+  },
+  {
+    "expect_log": "station messages 2 index 0"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "press": "DOWN"
+  },
+  {
+    "press": "DOWN"
+  },
+  {
+    "press": "DOWN"
+  },
+  {
+    "press": "DOWN"
+  },
+  {
+    "press": "DOWN"
+  },
+  {
+    "press": "DOWN"
+  },
+  {
+    "press": "MENU"
+  },
+  {
+    "expect_log": "station grid --"
+  },
+  {
+    "expect_log": "station packet comment 0"
+  },
+  {
+    "expect_log": "station messages 0 index 0"
+  },
+  {
+    "expect_log": "station valid 1 pos 0 geo 0"
+  },
+  {
+    "screenshot": "build/shots/invalid.png"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_log": "home 3"
+  },
+  {
+    "press": "AB"
+  },
+  {
+    "press": "MENU"
+  },
+  {
+    "expect_log": "radar range 20000 plots 0 out 0 missing 0 capped 0 ref 1"
+  },
+  {
+    "screenshot": "build/shots/radar_empty_live.png"
+  },
+  {
+    "press": "AB"
+  },
+  {
+    "wait": 2
+  },
+  {
+    "expect_log": "radar range 20000 plots 7 out 0 missing 2 capped 0 ref 1"
+  },
+  {
+    "expect_log": "radar auto updated"
+  },
+  {
+    "screenshot": "build/shots/radar_first_station.png"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_log": "page 3 heard 9"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_log": "home 3"
+  },
+  {
+    "press": "EXIT"
+  },
+  {
+    "expect_running": false
+  },
+  {
+    "expect_stack_free_min": 1024
+  },
+  {
+    "tool": "emulator_status",
+    "expect": "\"led_red_tx\"\\s*:\\s*false"
+  }
+]

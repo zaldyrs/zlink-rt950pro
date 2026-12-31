@@ -1,0 +1,56 @@
+{
+  "summary": "Browse six Z-Link tiles and inspect the Dock APRS heard list.",
+  "requires": [
+    "CEC Dock with a compatible API. APRS data requires the Dock APRS module."
+  ],
+  "screens": [
+    {
+      "name": "Home",
+      "what": "Comm, Receiver, Satellite, APRS, Settings and Web."
+    },
+    {
+      "name": "APRS",
+      "what": "Up to six callsigns per page with age in seconds. Refresh to update."
+    },
+    {
+      "name": "Status",
+      "what": "Module presence or planned features. Presence does not imply active reception."
+    }
+  ],
+  "keys": [
+    {
+      "key": "UP / DOWN",
+      "action": "Switch rows or change station pages."
+    },
+    {
+      "key": "LEFT / RIGHT or dial",
+      "action": "Previous or next tile or station page."
+    },
+    {
+      "key": "MENU",
+      "action": "Open or refresh."
+    },
+    {
+      "key": "EXIT",
+      "action": "Go back or quit."
+    }
+  ],
+  "how_to": [
+    {
+      "task": "View stations",
+      "steps": [
+        "From Comm press DOWN and MENU.",
+        "Press MENU for a fresh snapshot."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I send a beacon?",
+      "a": "No. The Hub only reads the existing list."
+    }
+  ],
+  "limits": [
+    "No tuning, transmission, web connection, setting changes or satellite tracking."
+  ]
+}

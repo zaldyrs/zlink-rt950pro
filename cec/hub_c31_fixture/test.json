@@ -1,0 +1,194 @@
+[
+ {
+  "install": "build/zlc3fixture.cpk"
+ },
+ {
+  "run": "ZL C3 Fixture",
+  "entry": 0,
+  "seconds": 2
+ },
+ {
+  "expect_log": "C3 fixtures PASS"
+ },
+ {
+  "press": "DOWN"
+ },
+ {
+  "press": "MENU"
+ },
+ {
+  "expect_log": "page 3 heard 9"
+ },
+ {
+  "screenshot": "build/shots/list.png"
+ },
+ {
+  "press": "HASH"
+ },
+ {
+  "expect_log": "radar range 2000 plots 6 out 1 missing 2 capped 0 ref 1"
+ },
+ {
+  "screenshot": "build/shots/radar.png"
+ },
+ {
+  "press": "LEFT"
+ },
+ {
+  "expect_log": "radar range 1000 plots 1 out 6 missing 2 capped 0 ref 1"
+ },
+ {
+  "screenshot": "build/shots/radar_close.png"
+ },
+ {
+  "press": "LEFT"
+ },
+ {
+  "expect_log": "radar range 500 plots 1 out 6 missing 2 capped 0 ref 1"
+ },
+ {
+  "press": "LEFT"
+ },
+ {
+  "expect_log": "radar range 250 plots 1 out 6 missing 2 capped 0 ref 1"
+ },
+ {
+  "press": "RIGHT"
+ },
+ {
+  "press": "RIGHT"
+ },
+ {
+  "press": "RIGHT"
+ },
+ {
+  "expect_log": "radar range 2000 plots 6 out 1 missing 2 capped 0 ref 1"
+ },
+ {
+  "press": "RIGHT"
+ },
+ {
+  "expect_log": "radar range 5000 plots 6 out 1 missing 2 capped 0 ref 1"
+ },
+ {
+  "press": "RIGHT"
+ },
+ {
+  "expect_log": "radar range 10000 plots 6 out 1 missing 2 capped 0 ref 1"
+ },
+ {
+  "press": "RIGHT"
+ },
+ {
+  "expect_log": "radar range 20000 plots 7 out 0 missing 2 capped 0 ref 1"
+ },
+ {
+  "screenshot": "build/shots/radar_zoom.png"
+ },
+ {
+  "press": "1"
+ },
+ {
+  "expect_log": "radar range 20000 plots 0 out 0 missing 9 capped 0 ref 0"
+ },
+ {
+  "screenshot": "build/shots/radar_no_reference.png"
+ },
+ {
+  "press": "2"
+ },
+ {
+  "expect_log": "radar range 20000 plots 7 out 0 missing 2 capped 0 ref 1"
+ },
+ {
+  "screenshot": "build/shots/radar_fallback.png"
+ },
+ {
+  "press": "HASH"
+ },
+ {
+  "expect_log": "observer page valid 1"
+ },
+ {
+  "screenshot": "build/shots/observer.png"
+ },
+ {
+  "press": "EXIT"
+ },
+ {
+  "press": "3"
+ },
+ {
+  "press": "MENU"
+ },
+ {
+  "expect_log": "station valid 1 pos 1 geo 1"
+ },
+ {
+  "press": "EXIT"
+ },
+ {
+  "press": "EXIT"
+ },
+ {
+  "screenshot": "build/shots/list_restored.png"
+ },
+ {
+  "press": "MENU"
+ },
+ {
+  "expect_log": "station valid 1 pos 1 geo 1"
+ },
+ {
+  "screenshot": "build/shots/detail.png"
+ },
+ {
+  "press": "EXIT"
+ },
+ {
+  "press": "DOWN"
+ },
+ {
+  "press": "DOWN"
+ },
+ {
+  "press": "DOWN"
+ },
+ {
+  "press": "DOWN"
+ },
+ {
+  "press": "DOWN"
+ },
+ {
+  "press": "DOWN"
+ },
+ {
+  "press": "MENU"
+ },
+ {
+  "expect_log": "station valid 1 pos 0 geo 0"
+ },
+ {
+  "screenshot": "build/shots/invalid.png"
+ },
+ {
+  "press": "EXIT"
+ },
+ {
+  "press": "EXIT"
+ },
+ {
+  "press": "EXIT"
+ },
+ {
+  "expect_running": false
+ },
+ {
+  "expect_stack_free_min": 1024
+ },
+ {
+  "tool": "emulator_status",
+  "expect": "\"led_red_tx\"\\s*:\\s*false"
+ }
+]

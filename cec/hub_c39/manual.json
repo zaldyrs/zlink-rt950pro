@@ -1,0 +1,95 @@
+{
+  "summary": "Live APRS station navigation with GPS course-up or north-up. Shared Barlow S11/S14/S20 and JetBrains Mono M26 navigation typography across the Hub.",
+  "requires": [
+    "CEC Dock with a compatible API. APRS data requires the Dock APRS module."
+  ],
+  "screens": [
+    {
+      "name": "Home",
+      "what": "Comm, Receiver, Satellite, APRS, Settings and Web."
+    },
+    {
+      "name": "APRS",
+      "what": "Newest-added first; select a station to view position, reference source and navigation."
+    },
+    {
+      "name": "Status",
+      "what": "Module presence or planned features. Presence does not imply active reception."
+    },
+    {
+      "name": "Radar",
+      "what": "Navigation display: selected callsign, compass plot, compact received-station markers, route line, large distance and true bearing. Default course-up when moving; north-up otherwise. Uses CEC shared Barlow and JetBrains Mono fonts; SAT is satellites used by the current fix, -- means unknown."
+    },
+    {
+      "name": "Station details",
+      "what": "Single station details screen: call, heard age, reference, derived six-character grid, distance/bearing, motion if known, beacon comment and matching received message if present. Raw coordinates, packet format and unavailable fields are omitted here."
+    }
+  ],
+  "keys": [
+    {
+      "key": "UP / DOWN",
+      "action": "Switch rows or select station."
+    },
+    {
+      "key": "LEFT / RIGHT or dial",
+      "action": "Select previous/next tile or station; radar arrows select stations."
+    },
+    {
+      "key": "MENU",
+      "action": "Open station detail or refresh detail/empty list."
+    },
+    {
+      "key": "*",
+      "action": "Refresh APRS without changing selected callsign."
+    },
+    {
+      "key": "EXIT",
+      "action": "Go back or quit."
+    },
+    {
+      "key": "#",
+      "action": "From station list open radar; from radar open observer position."
+    },
+    {
+      "key": "1 / 2",
+      "action": "Radar zoom in / out."
+    },
+    {
+      "key": "3",
+      "action": "Toggle automatic course-up / north-up."
+    },
+    {
+      "key": "UP / DOWN in station details",
+      "action": "Select matching received messages without leaving the screen. MENU or * refreshes; EXIT back."
+    }
+  ],
+  "how_to": [
+    {
+      "task": "View stations",
+      "steps": [
+        "From Comm press DOWN and MENU.",
+        "Select with UP/DOWN; MENU opens detail.",
+        "Press * to refresh the list."
+      ]
+    },
+    {
+      "task": "Use radar",
+      "steps": [
+        "Open APRS and press #.",
+        "All arrows select stations, 1 zooms in, 2 zooms out. Radar reads GPS and received stations every second while open; * forces refresh.",
+        "MENU opens detail; # shows observer position. EXIT back.",
+        "3 toggles orientation. GPS permission powers GPS while Hub runs; GPS course requires movement."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I send a beacon?",
+      "a": "No. The Hub only reads the existing list."
+    }
+  ],
+  "limits": [
+    "No tuning, transmission, web connection, setting changes or satellite tracking.",
+    "Received path and structured telemetry are not available through the APRS station API. No decoder service is started."
+  ]
+}

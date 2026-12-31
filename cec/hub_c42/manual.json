@@ -1,0 +1,116 @@
+{
+  "summary": "Four navigation modes plus explicit-confirm native APRS setup and manual TX",
+  "requires": [
+    "CEC Dock with a compatible API. APRS data requires the Dock APRS module."
+  ],
+  "screens": [
+    {
+      "name": "Home",
+      "what": "Two-column title-free Home with large Barlow labels and original icons."
+    },
+    {
+      "name": "APRS",
+      "what": "Newest-added first; select a station to view position, reference source and navigation."
+    },
+    {
+      "name": "Status",
+      "what": "Module presence or planned features. Presence does not imply active reception."
+    },
+    {
+      "name": "Radar",
+      "what": "Navigation display: selected callsign, compass plot, compact received-station markers, route line, large distance and true bearing. Default course-up when moving; north-up otherwise. Uses CEC shared Barlow and JetBrains Mono fonts; SAT is satellites used by the current fix, -- means unknown."
+    },
+    {
+      "name": "Station details",
+      "what": "Single station details screen: call, heard age, reference, derived six-character grid, distance/bearing, motion if known, beacon comment and matching received message if present. Raw coordinates, packet format and unavailable fields are omitted here."
+    },
+    {
+      "name": "APRS options",
+      "what": "Native APRS overview, beacon setup, beacon type, advanced options, read-only native setup tree and received message inbox."
+    },
+    {
+      "name": "Manual beacon / SMS",
+      "what": "Explicit confirmation screen for a single native APRS request. Transmission is blocked if conditions are not met; a queued result is not confirmation of delivery."
+    }
+  ],
+  "keys": [
+    {
+      "key": "UP / DOWN",
+      "action": "Switch rows (two columns) or select station."
+    },
+    {
+      "key": "LEFT / RIGHT or dial",
+      "action": "Select previous/next tile or station; radar arrows select stations."
+    },
+    {
+      "key": "MENU",
+      "action": "Open selected tile; on an empty APRS list open navigation directly; open station details or refresh."
+    },
+    {
+      "key": "*",
+      "action": "Refresh APRS without changing selected callsign."
+    },
+    {
+      "key": "EXIT",
+      "action": "Go back or quit."
+    },
+    {
+      "key": "#",
+      "action": "From selected APRS Home tile or station list open radar; from radar open observer position."
+    },
+    {
+      "key": "1 / 2",
+      "action": "Radar zoom in / out."
+    },
+    {
+      "key": "3",
+      "action": "Cycle A Radar / B Direct / C Daylight / D Vehicle."
+    },
+    {
+      "key": "UP / DOWN in station details",
+      "action": "Select matching received messages without leaving the screen. MENU or * refreshes; EXIT back."
+    },
+    {
+      "key": "4",
+      "action": "Toggle course-up / north-up."
+    },
+    {
+      "key": "5",
+      "action": "APRS menu from radar or heard list"
+    },
+    {
+      "key": "0",
+      "action": "Manual beacon preview; requires separate MENU confirmation"
+    }
+  ],
+  "how_to": [
+    {
+      "task": "View stations",
+      "steps": [
+        "Select APRS (from Comm: DOWN, RIGHT), press MENU. If no stations are heard navigation opens directly.",
+        "Select with UP/DOWN; MENU opens detail.",
+        "Press * to refresh the list."
+      ]
+    },
+    {
+      "task": "Use radar",
+      "steps": [
+        "Select APRS and press # at Home or in the list; MENU opens radar directly if the list is empty.",
+        "All arrows select stations, 1 zooms in, 2 zooms out. Radar reads GPS and received stations every second while open; * forces refresh.",
+        "MENU opens detail; # shows observer position. EXIT back.",
+        "3 changes style; 4 toggles orientation. No calibrated compass: course requires GPS movement.",
+        "Compact upper-corner key hints remain visible in all navigation modes, even without GPS or stations."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I send a beacon?",
+      "a": "Yes, only after explicit confirmation and the native APRS checks. Automatic beaconing, ACK/retry and digipeater/TNC remain unsupported by the Hub."
+    }
+  ],
+  "limits": [
+    "No direct tuning, automatic beaconing, automatic message retries, APRS package removal, web connection or satellite tracking. Native APRS ON, timing, ACK and unsupported options are read-only. Manual TX requires the configured native APRS settings, allowed low-power FM simplex and explicit confirmation; beacon requires live GPS.",
+    "Received path and structured telemetry are not available through the APRS station API. No decoder service is started."
+  ]
+}

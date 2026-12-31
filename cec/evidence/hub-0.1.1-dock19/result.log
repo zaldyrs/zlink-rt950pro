@@ -1,0 +1,76 @@
+== C:\workspace\cec-tools\dock19-emulator\test.json  (firmware CECRT950ProBase.BTF)
+  standard fonts written (28408 bytes at 0x038000)
+  [PASS] install C:\workspace\zlink-rt950pro\cec\hub\build\zlinkhub.cpk  (at 0x70000, 12 KB)
+  [PASS] installed {'name': 'Z-Link Hub', 'entries': 1, 'settings': 0, 'kind': 'app'}  ({'name': 'Z-Link Hub', 'entries': 1, 'settings': 0, 'kind': 'app'})
+  [PASS] run Z-Link Hub
+  [PASS] app running = True  (0)
+  [PASS] log has /home 0/
+  screenshot C:\workspace\cec-tools\dock19-emulator\shots/home.png
+  [PASS] log has /page 0 heard 0/
+  screenshot C:\workspace\cec-tools\dock19-emulator\shots/page0.png
+  [PASS] log has /home 0/
+  [PASS] log has /focus 1/
+  [PASS] log has /page 1 heard 0/
+  screenshot C:\workspace\cec-tools\dock19-emulator\shots/page1.png
+  [PASS] log has /home 1/
+  [PASS] log has /focus 2/
+  [PASS] log has /page 2 heard 0/
+  screenshot C:\workspace\cec-tools\dock19-emulator\shots/page2.png
+  [PASS] log has /home 2/
+  [PASS] log has /focus 3/
+  [PASS] log has /page 3 heard 0/
+  screenshot C:\workspace\cec-tools\dock19-emulator\shots/page3.png
+  [PASS] log has /page 3 heard 0/
+  [PASS] log has /home 3/
+  [PASS] log has /focus 4/
+  [PASS] log has /page 4 heard 0/
+  screenshot C:\workspace\cec-tools\dock19-emulator\shots/page4.png
+  [PASS] log has /home 4/
+  [PASS] log has /focus 5/
+  [PASS] log has /page 5 heard 0/
+  screenshot C:\workspace\cec-tools\dock19-emulator\shots/page5.png
+  [PASS] log has /home 5/
+  [PASS] log has /focus 0/
+  [PASS] log has /focus 3/
+  [PASS] log has /focus 0/
+  [PASS] log has /focus 5/
+  [PASS] log has /focus 0/
+  [PASS] log has /focus 5/
+  [PASS] app running = False  (-1)
+  [PASS] Dock stack never used >= 1024 B  (2456)
+  {
+   "state": "RUN",
+   "virtual_seconds": 35.7981,
+   "pc": "0x08055B70",
+   "exception": 0,
+   "fault": "",
+   "led_red_tx": false,
+   "led_green_rx": false,
+   "backlight": true,
+   "lcd_on": true,
+   "speaker_amp": false,
+   "apc_dac": 0,
+   "rf_path": "RX_UHF",
+   "antenna_relay_pc4": 0,
+   "ex
+  [PASS] emulator_status result matches /"led_red_tx"\s*:\s*false/  ({
+
+  "state": "RUN",
+
+  "virtual_seconds": 35.7981,
+
+  "pc": "0x08055B70",
+
+  "exception": 0,
+
+  "fault": "",
+
+  "led_red_tx": false,
+
+  "led_green_rx": false,
+
+  "backlight": true,
+
+  "lcd_on": true,)
+  [PASS] no CPU fault
+== ALL PASSED

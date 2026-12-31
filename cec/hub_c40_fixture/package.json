@@ -1,0 +1,30 @@
+{
+  "name": "ZL C3 Fixture",
+  "version": "0.4.0",
+  "author": "Z-Link",
+  "desc": "EMULATOR ONLY - synthetic APRS tests",
+  "kind": "app",
+  "categories": [
+    "utility"
+  ],
+  "perms": [
+    "gps"
+  ],
+  "data_kb": 0,
+  "components": [
+    {
+      "kind": "app",
+      "bin": "build/main.bin"
+    }
+  ],
+  "entries": [
+    {
+      "name": "ZL C3 Fixture",
+      "comp": 0,
+      "id": 0,
+      "menu": true,
+      "size": "standard"
+    }
+  ],
+  "description": "Emulator-only radar and synthetic APRS navigation tests. Never install on a physical radio."
+}
